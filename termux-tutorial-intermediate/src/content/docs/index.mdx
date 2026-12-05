@@ -1,4 +1,47 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Termux: Intermediate (Termux Tutorial Edition - v1.1)
+#     - File Name: index.mdx
+#     - Relative Path: termux-tutorial-intermediate/src/content/docs/index.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — From the
+#       learner-path audit Dennis asked for so a learner can work start to
+#       finish without gaps. This landing page named the beginner course as a
+#       prerequisite but never linked it; it now links course one (URL built
+#       from BASE_URL) and says prompt commands are written for fish.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic -
+#       Claude Opus 5] — The page as written before this header; that history
+#       is in git log.
+#
+# ✒ Description:
+#     The landing page of course two. It tells a learner arriving from the
+#     beginner course what this course assumes, what they need on the phone, and
+#     which of the three places to type things can run which commands.
+#
+# ✒ Key Features:
+#     - Prerequisite statement with a derived link to the beginner course
+#     - A practice terminal with one warm-up hint (pkg search termux), which the
+#       simulator can answer
+#     - The "Before you start" checklist: F-Droid Termux, Android 7+, the
+#       Termux:API app
+#     - Hero action and next link pointing at lesson one, bridge/api-setup
+#
+# ✒ Other Important Information:
+#     - Dependencies: the beginner course (fish, pkg, ~/storage, sessions,
+#       extra-keys); imports TermuxTerminal.tsx and astro-icon
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+, with
+#       the Termux:API app from the same source; rendered by Astro + Starlight
+# ==============================================================================
 # Quoted because the value contains ": " — an unquoted `title: Termux:
 # Intermediate` is a YAML mapping-in-mapping, not a string, and the build
 # fails on a type error that never mentions the colon.
@@ -41,6 +84,16 @@ import TermuxTerminal from '../../components/terminal/TermuxTerminal.tsx';
 
 export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
+{/* The beginner course is a sibling project: it sits OUTSIDE this course's own
+    base, so its URL is built from the series root (this base minus its last
+    segment) — the same derivation where-next.mdx uses for SERIES. A raw
+    <a href> in MDX bypasses rehypeBasePaths, and check-links.mjs defers this
+    link to the assembled-site check at the monorepo root. */}
+export const SERIES_ROOT = base.replace(/\/[^/]+$/, '');
+export const SERIES = {
+  beginner: `${SERIES_ROOT}/beginner/`,
+};
+
 <p class="tmx-lede">
   Course one gave you a Linux box. This one plugs it into the
   <strong class="tmx-gradient-text"> phone wrapped around it</strong> — sensors,
@@ -48,9 +101,12 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   while your screen is off and you are asleep.
 </p>
 
-This course assumes you finished the beginner course, or already live in a
+This course assumes you finished <a href={SERIES.beginner}>the beginner course</a>, or already live in a
 terminal. `pkg`, `~/storage`, fish, sessions and the extra-keys row are treated
-as things you know. Nothing here needs root, a computer, or money.
+as things you know — if any of those is new, start there. Commands you type at
+the prompt are written for fish, the shell course one set up; where bash spells
+something differently, the lesson shows both. Nothing here needs root, a
+computer, or money.
 
 <TermuxTerminal client:only="react" hint="Warm up: pkg search termux — the package this whole course runs on is in there." />
 

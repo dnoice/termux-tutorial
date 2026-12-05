@@ -1,4 +1,53 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Opening a Door to the Internet (Termux Tutorial Edition - v1.1)
+#     - File Name: tunnels.mdx
+#     - Relative Path: termux-tutorial-intermediate/src/content/docs/serving/tunnels.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — From the
+#       learner-path audit Dennis asked for so a learner can work start to
+#       finish without gaps. The lesson switched to an empty ~/www with no step
+#       to put the page in it, and its shutdown check looked only for
+#       cloudflared; it now copies the page across, serves with --directory, and
+#       checks tunnel and server together.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic -
+#       Claude Opus 5] — The page as written before this header; that history
+#       is in git log.
+#
+# ✒ Description:
+#     Lesson seven. The learner puts a public HTTPS URL in front of the local
+#     server with a Cloudflare quick tunnel (or localtunnel), and then shuts it
+#     all down and proves it is shut. It is the only lesson that exposes the
+#     phone to strangers.
+#
+# ✒ Key Features:
+#     - Why CGNAT rules out port forwarding and an outbound tunnel works
+#     - A purpose-made ~/www, filled with cp ~/site/index.html, served with
+#       --bind 127.0.0.1 --directory ~/www
+#     - cloudflared tunnel --url http://localhost:8080, and lt --port 8080 as
+#       the alternative
+#     - Closing the door: Ctrl-C in both sessions, then pgrep -af for tunnel and
+#       server
+#
+# ✒ Other Important Information:
+#     - Dependencies: serving/local-server (~/site/index.html, python); packages
+#       curl, cloudflared, procps, optionally npm localtunnel; imports
+#       LessonComplete.tsx and Starlight Steps
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+, with
+#       the Termux:API app from the same source; rendered by Astro + Starlight
+#     - Limitations: no practice terminal; quick-tunnel hostnames change on
+#       every start and carry no uptime promise.
+# ==============================================================================
 title: Opening a Door to the Internet
 description: Punch a safe outbound tunnel through your carrier's NAT with Cloudflare Tunnel or localtunnel, and close it again without leaving your phone exposed.
 sidebar:
@@ -101,19 +150,32 @@ mkdir -p ~/www
 cd ~/www
 ```
 
-Put your page in there, then look at what is actually in the directory — `-a`
-includes hidden files, which is the half people forget:
+Put your page in there — the one you wrote last lesson is `~/site/index.html`
+— then look at what is actually in the directory. `-a` includes hidden files,
+which is the half people forget:
 
 ```bash
+cp ~/site/index.html ~/www/
 ls -a
 ```
+
+You should see `.`, `..` and `index.html`, and nothing else.
+
+If last lesson's server is still running, stop it now: **Ctrl-C** in its
+session, or `pkill -f http.server` from any session (`pkg install procps` if
+`pkill` is missing). Left alone it keeps port
+8080, the new server fails with `Address already in use`, and the tunnel would
+reach the old one — the one that listens on the Wi-Fi.
 
 Only then start the server, using the command from [A Web Server in Your
 Pocket](/serving/local-server/):
 
 ```bash
-python -m http.server 8080 --bind 127.0.0.1
+python -m http.server 8080 --bind 127.0.0.1 --directory ~/www
 ```
+
+`--directory ~/www` names the folder outright, so the server publishes that
+folder no matter where the session happens to be standing.
 
 `--bind 127.0.0.1` matters here in a way it did not last lesson. Without it
 Python listens on **every** interface, so the folder is reachable over the Wi-Fi
@@ -249,7 +311,8 @@ account, use it. If you don't, don't open one for this.
 Two processes now have to stay alive: the server and the tunnel. Android
 disagrees.
 
-- **Run them in two sessions**, not one. Closing a session kills what is in it.
+- **Run them in two sessions**, not one, and leave both open. Closing a session
+  stops the program running in it.
 - **Android will put them to sleep or kill them outright.** Doze, App Standby
   and the phantom process killer are all covered in [Making It Run
   Itself](/automation/scheduling/) — the fixes there apply verbatim here.
@@ -287,13 +350,16 @@ The part people skip. Do it every time.
 
    ```bash
    pkg install procps
-   pgrep -a cloudflared
+   pgrep -af 'cloudflared|bin/lt|http.server'
    ```
 
-   No output means nothing is running. If something is listed, end it:
+   `-f` matches against each process's whole command line, which is what finds
+   `lt` (it runs as `node …/bin/lt`) and the server (it runs as `python`). No
+   output means the tunnel and the server are both gone. If something is
+   listed, end it, and run the `pgrep` line once more to see it empty:
 
    ```bash
-   pkill cloudflared
+   pkill -f 'cloudflared|bin/lt|http.server'
    ```
 
 4. **Give the wakelock back.**
@@ -334,13 +400,14 @@ blaming the tunnel — that is exactly why the previous lesson came first. The
 - That relay terminates HTTPS, so the padlock is theirs and your traffic is
   readable to them.
 - **Never serve `~` or `~/storage/shared`.** Make a folder on purpose, `ls -a`
-  it, and serve only that.
+  it, and serve only that — `--directory ~/www --bind 127.0.0.1`.
 - `cloudflared tunnel --url http://localhost:8080` is the no-account default.
   `lt --port 8080` is the no-install-fuss alternative, with a password gate to
   explain to visitors. ngrok wants an account first.
 - Anything that writes needs auth in front of it. The URL is not a password.
-- Ctrl-C (**Volume Down + C**) both sessions, confirm with `pgrep`, then
-  `termux-wake-unlock`. Close the door behind you.
+- Ctrl-C (**Volume Down + C**) both sessions, confirm with
+  `pgrep -af 'cloudflared|bin/lt|http.server'` that tunnel and server are both
+  gone, then `termux-wake-unlock`. Close the door behind you.
 
 That is the last thing this course teaches you to build. Next: what to do with
 all of it, in [Where to Next](/where-next/).

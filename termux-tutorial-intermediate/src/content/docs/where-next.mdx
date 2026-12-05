@@ -1,4 +1,47 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Where to Next (Termux Tutorial Edition - v1.1)
+#     - File Name: where-next.mdx
+#     - Relative Path: termux-tutorial-intermediate/src/content/docs/where-next.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — From the
+#       learner-path audit Dennis asked for so a learner can work start to
+#       finish without gaps. This page miscounted the lessons against the
+#       progress dashboard, named Termux:Boot as if it were a command, and
+#       promised more of the cheatsheet than it held; all three now match the
+#       course.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic -
+#       Claude Opus 5] — The page as written before this header; that history
+#       is in git log.
+#
+# ✒ Description:
+#     The last page of course two. It lists what the learner can now do, offers
+#     three projects that combine the lessons, names four commands worth meeting
+#     next, and links to the other two courses and the reference pages.
+#
+# ✒ Key Features:
+#     - A capability recap, one bullet per lesson
+#     - Three cross-lesson projects, with the tunnel one flagged as the risky
+#       one
+#     - ssh, rsync, tmux and sv as next commands
+#     - Series links to the beginner and advanced courses, built from BASE_URL
+#
+# ✒ Other Important Information:
+#     - Dependencies: all seven earlier lessons; imports LessonComplete.tsx and
+#       astro-icon
+#     - Compatible platforms: rendered by Astro + Starlight; cross-course links
+#       resolve only in the assembled site
+# ==============================================================================
 title: Where to Next
 description: You finished course two. Here's what your phone can now do on its own, projects that combine it, and where the Termux series goes from here.
 sidebar:
@@ -48,8 +91,9 @@ on a phone. You're finishing it with a phone that takes orders.
 
 ## What you can actually do
 
-Seven lessons, and none of them were theory — you ran all of it on real
-hardware.
+Seven lessons before this page, and none of them were theory — you ran all of
+it on real hardware. (Your progress dashboard says eight, because it counts
+this page too.)
 
 - **Bridge the shell to Android, and diagnose it when it doesn't.** Both halves
   installed — `pkg install termux-api` *and* the Termux:API app from the same
@@ -73,7 +117,7 @@ hardware.
   redirected somewhere real, and a straight answer for why it stopped
   overnight: Doze, App Standby, and the phantom process killer. Wake locks and
   what they cost you. `termux-job-scheduler`, where conditions beat clocks.
-  `termux-boot` for surviving a reboot.
+  The **Termux:Boot** app for surviving a reboot.
 - **Serve a directory over HTTP.** `python -m http.server`, the difference
   between listening on `0.0.0.0` and `127.0.0.1`, your phone's LAN address, and
   a page loading on your laptop from a device in your pocket.
@@ -183,11 +227,12 @@ before it.
 It will, and this course breaks in more interesting ways than the last one did —
 half of these failures are Android's opinion rather than your typo.
 
-- The [Command Cheatsheet](/reference/cheatsheet/) has every `termux-*` command,
-  cron field, scheduler flag and tunnel invocation from this course on one page.
+- The [Command Cheatsheet](/reference/cheatsheet/) has the `termux-*` commands,
+  cron fields, scheduler flags and tunnel invocations from this course on one
+  page, each section linked back to the lesson that explains it.
 - [Troubleshooting](/reference/troubleshooting/) covers the failures this course
   actually produces: the API command that hangs instead of erroring, a
-  permission denied once and never asked about again, the cron job that ran for
+  permission denied twice and never asked about again, the cron job that ran for
   a day and then quietly stopped, the script that works by hand and not from
   cron, the port that's already in use, and the tunnel that 502s because the
   server behind it died.
