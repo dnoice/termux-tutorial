@@ -19,8 +19,9 @@
  *       rows are now a label column and a badge column, so a badge can no
  *       longer break mid-word; badges take the 11px badge token; the rail is
  *       22.5rem from 90rem up while the table of contents keeps its width; the
- *       root font size steps up at 120rem and 160rem. Nothing below 90rem
- *       changes except the row layout and a thin rail scrollbar.
+ *       root font size steps up at 120rem and 160rem. Below 90rem only
+ *       the row layout and a thin rail scrollbar change, plus one phone fix:
+ *       the practice terminal's touch keys are two even rows of five.
  *     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The stylesheet
  *       as built before this header existed; that history is in git log.
  *
@@ -1851,6 +1852,24 @@ html[data-splash] {
 	color: var(--tmx-screen);
 	background: var(--tmx-screen-brand);
 	border-color: var(--tmx-screen-brand);
+}
+/* Phones: two even rows of five, not eight and a stretched two.
+   Ten keys at the 44px floor need about 480px. On a 360-412px phone the
+   wrapping flex row fitted eight and left `~` and CTRL to share the second
+   row, each grown to half the terminal's width — so the modifier, the key a
+   thumb aims for most, sat somewhere different from every other key and the
+   row read as broken. A five-column grid gives every key the same size and
+   CTRL a fixed corner. From 37.5rem up all ten fit on one line and the flex
+   row above is right. */
+@media (width < 37.5rem) {
+	.tmx-terminal__keys {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+	.tmx-terminal__key {
+		min-width: 0;
+		padding-inline: 0;
+	}
 }
 
 /* --- Sandbox state chrome -------------------------------------------
