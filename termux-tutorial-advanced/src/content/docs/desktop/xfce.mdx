@@ -1,4 +1,50 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Bringing Up XFCE (Termux Tutorial Edition - v1.1)
+#     - File Name: xfce.mdx
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/desktop/xfce.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — The closing
+#       handoff said Debian was installed in "Living in the Container"; it was
+#       installed in "Installing a Full Distro", so the link sent a learner to
+#       the wrong lesson. Also told the learner what to do in step one if the
+#       display server is still running from the lesson before.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson five of the advanced course, reached with the display server
+#     proven. The learner installs XFCE on the Termux side, starts it under a
+#     session bus, makes it readable on a phone screen, and shuts it down in the
+#     right order.
+#
+# ✒ Key Features:
+#     - The install: xfce4, xfce4-terminal, thunar and mousepad from x11-repo,
+#       with the disk-space line to read first.
+#     - The start sequence in two Termux sessions: termux-x11 :0 &, then export
+#       DISPLAY=:0 and dbus-launch --exit-with-session startxfce4.
+#     - What a first launch looks like and how long it takes, so the learner can
+#       tell slow from failed.
+#     - DPI and scaling with xfconf-query, and the shutdown order: Log Out, stop
+#       the server, release the wakelock.
+#
+# ✒ Other Important Information:
+#     - Dependencies: desktop/x11-server (Termux:X11 installed and tested);
+#       sessions and the wakelock from courses one and two; imports
+#       LessonComplete and Starlight Steps.
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 8+ (the
+#       floor for Termux:X11); rendered by Astro + Starlight
+# ==============================================================================
 title: Bringing Up XFCE
 description: 'XFCE4 on the Termux side: install, DISPLAY, the session bus, and what a first launch actually looks like.'
 sidebar:
@@ -243,6 +289,10 @@ programs shouting into one scrollback.
    termux-x11 :0 &
    ```
 
+   If the server from the last lesson is still running, leave it alone and
+   skip the command — `pgrep -f termux-x11` prints a number when it is, and a
+   second start only gets you `Make sure an X server isn't already running`.
+
    Switch to the Termux:X11 app once and confirm you get a blank display rather
    than an error. If that is not true, stop here: no desktop is going to fix it.
 
@@ -479,8 +529,8 @@ occasionally enthusiastic.
   wakelock.
 
 You now have a desktop running on your phone — and every part of it lives on the
-Termux side, where `apt`, your home directory and the distribution you installed
-back in [Living in the Container](/container/living-in-it/) are not. Next, the
+Termux side, where Debian's `apt`, its `/root` and the distribution you installed
+back in [Installing a Full Distro](/container/first-distro/) are not. Next, the
 hard one: putting the two halves together, in [The Desktop in the
 Container](/desktop/across-the-boundary/).
 

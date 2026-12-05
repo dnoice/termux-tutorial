@@ -1,4 +1,51 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Troubleshooting (Termux Tutorial Edition - v1.1)
+#     - File Name: troubleshooting.md
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/reference/troubleshooting.md
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Corrected
+#       entries that sent a learner the wrong way. The entry describing a fish
+#       "syntax error" for VAR=value prefixes is replaced by the three real
+#       reasons a variable does not take. The llvmpipe entry no longer says to
+#       put exports above the login line in the launch script, where they do
+#       nothing. The APK is named by its ending, and termux-change-repo says
+#       what its menu asks.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     The failures the advanced course reliably produces, ordered by how often
+#     they happen, with what each one means and the test that confirms it. A
+#     learner comes here when a lesson's own checks have not explained what they
+#     see.
+#
+# ✒ Key Features:
+#     - Display failures: cannot open display, the eight causes of a black
+#       screen, a missing --shared-tmp, no session bus.
+#     - Container failures: command not found on the wrong side, a lost --bind,
+#       no systemd, a full disk, DNS.
+#     - GPU and build failures: llvmpipe after setup, a server that exits at
+#       once, Permission denied on make install, missing headers, Killed.
+#     - A closing entry for device-level limits that no instruction can fix.
+#
+# ✒ Other Important Information:
+#     - Dependencies: all nine lessons of this course; no components imported.
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 8+ (the
+#       floor for Termux:X11); rendered by Astro + Starlight
+#     - Limitation: symptoms that depend on the handset (GPU drivers, drawing
+#       flags, process killers) are described, not guaranteed.
+# ==============================================================================
 title: Troubleshooting
 description: Fixes for the failures this course actually produces — black screens, missing sockets, and builds that will not link.
 sidebar:
@@ -298,8 +345,8 @@ What changes is *who does the checking*, and it changes the symptom completely:
   signature mismatch.
 
 So the fix is the same as ever and the diagnosis is much easier. Re-download
-`termux-x11-universal-debug.apk` from the project's own nightly release tag on
-[GitHub](https://github.com/termux/termux-x11) and install that. **It is not on
+the file ending in `universal-debug.apk` from the project's own nightly release
+tag on [GitHub](https://github.com/termux/termux-x11) and install that. **It is not on
 F-Droid**, and that is not an oversight — this is the one plugin in the series
 you sideload.
 
@@ -329,6 +376,10 @@ The fix is to stop typing the login by hand. In fish:
 ```fish
 alias --save debian 'proot-distro login debian --bind $HOME/code:/root/code'
 ```
+
+Extra flags typed after `debian` pass straight through, so the desktop lessons'
+`proot-distro login debian --shared-tmp` becomes `debian --shared-tmp` and the
+bind stays.
 
 If the work is already stranded inside the rootfs, it is not lost — the
 container is an ordinary directory, and you can copy it out from the Termux
@@ -374,8 +425,13 @@ Work down these, most likely first:
 
 1. **`GALLIUM_DRIVER` is not set in the process that is actually rendering.**
    `export` reaches only the shell you typed it in. Test it in one shell, start
-   the desktop from another, and the desktop inherits nothing. Put the exports
-   in the script that launches the session, above the line that starts it.
+   the desktop from another, and the desktop inherits nothing. A variable set
+   on the **Termux** side does not cross `proot-distro login` either, so an
+   `export` line added above the login in `~/desktop.sh` changes nothing. Put
+   it **inside the quoted command** in that script, next to `DISPLAY`:
+   `'export DISPLAY=:0 GALLIUM_DRIVER=virpipe; dbus-launch --exit-with-session
+   xfce4-session'` — or in the container's `~/.bashrc` for logins you type by
+   hand.
 2. **The server is not running**, or the container cannot see its socket.
    `ls -l $PREFIX/tmp/.virgl_test` outside and `ls -l /tmp/.virgl_test` inside.
    The leading dot makes it hidden, so a bare `ls` will not show it — name it.
@@ -514,8 +570,10 @@ you with a package manager that still has never heard of the thing.
 
 **The mirror is down or stale.** The graphical repo is mirrored separately from
 the main one and it can lag. If `pkg update` errors on the x11 lines, switch
-mirrors with `termux-change-repo` from course one, `pkg update` again, and
-retry. Nothing is wrong with your device.
+mirrors with `termux-change-repo` — it opens a full-screen menu that first asks
+**Mirror group** or **Single mirror**; pick one other than the one that is
+failing. Then `pkg update` again, and retry. Nothing is wrong with your device.
+Course one's troubleshooting page walks through that menu.
 
 Inside the container the equivalents are `apt update` first, and `apt search`
 to find what your release actually calls it.
@@ -686,24 +744,37 @@ If it still will not hold a context, nothing else on that page will fix it.
 Stop the server, drop the exports, and everything falls back to `llvmpipe` on
 its own with no residue.
 
-## An environment-variable prefix is a syntax error
+## A variable you set does not seem to have taken
 
-```bash
-GALLIUM_DRIVER=zink virgl_test_server_android
-```
+Three different things go wrong here, and none of them is the syntax you were
+probably warned about. In the fish from course one, `export NAME=value` works,
+and so does `NAME=value command` for a single command — the same as in bash.
 
-`VAR=value command` is **bash syntax**, and it is a syntax error in fish —
-which is the shell course one had you install. Fish complains about an unknown
-command rather than about the variables, so the error points nowhere useful.
+1. **A bare assignment on a line by itself.** This is the one form fish
+   refuses:
 
-`env` works in both, and is the version to keep:
+   ```fish
+   DISPLAY=:0
+   ```
 
-```bash
-env GALLIUM_DRIVER=zink virgl_test_server_android
-```
+   fish stops and tells you to use `set` instead. Type `set -x DISPLAY :0`, or
+   `export DISPLAY=:0`.
 
-Inside the container this never comes up, because Debian's shell is bash. It is
-only the Termux side that bites.
+2. **It was set in a different shell.** A variable belongs to the shell you
+   typed it in and to what that shell starts. A second Termux session, or a new
+   container login, starts without it. `echo $DISPLAY` in the shell that is
+   about to run the command is the check.
+
+3. **It was set on the wrong side.** Variables set in Termux do not cross
+   `proot-distro login`; the container starts with its own environment. A
+   variable the container needs — `DISPLAY`, `GALLIUM_DRIVER=virpipe` — has to
+   be set inside: in the container's `~/.bashrc`, or inside the quoted command
+   of `~/desktop.sh`.
+
+One more that looks like this and is not: `GALLIUM_DRIVER=zink` in front of
+`virgl_test_server_android` runs without complaint and changes nothing. That
+server is the GLES path only. Zink needs the Mesa-backed `virgl_test_server` —
+see [Handing Work to the GPU](/hardware/gpu/).
 
 ## A browser inside the container refuses to start
 

@@ -1,4 +1,51 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Living in the Container (Termux Tutorial Edition - v1.1)
+#     - File Name: living-in-it.mdx
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/container/living-in-it.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — The page told
+#       the learner that `debian` is the only way to log in, but every later
+#       lesson types a longer login with an extra flag and no bind. It now says
+#       the function passes extra flags through (`debian --shared-tmp`). Also
+#       gave bash its real alias syntax, and corrected the prompt tell: stock
+#       fish ends in `>`, not `$`.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson three of the advanced course, reached with Debian installed. It
+#     teaches the learner to tell the Termux side from the container side, which
+#     package manager and home directory belong to each, and how to share one
+#     folder across the boundary so work survives removing the container.
+#
+# ✒ Key Features:
+#     - The side checks: the `#` prompt and `id -u`; `pkg` outside, `apt`
+#       inside.
+#     - The --bind walkthrough with ~/code, proved by a file written inside and
+#       listed outside.
+#     - The saved `debian` login function (fish `alias --save`, plus the bash
+#       form), which keeps the bind and passes later flags through.
+#     - The rebuild plan: source on the Termux side plus `apt-mark showmanual`.
+#
+# ✒ Other Important Information:
+#     - Dependencies: container/first-distro (Debian installed); fish or bash
+#       from course one; imports LessonComplete and Starlight Steps.
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+#     - Limitation: the default bind set and some proot-distro options differ by
+#       version, so the page has the learner check their own help text.
+# ==============================================================================
 title: Living in the Container
 description: Two package managers, two homes, two sets of paths. Moving files across the boundary without losing them.
 sidebar:
@@ -39,9 +86,9 @@ you into **bash as root**, and root's prompt ends in `#`:
 root@localhost:~#
 ```
 
-`$` outside, `#` inside is a Unix convention older than Android, and once you've
-noticed it you don't stop noticing it. When you want certainty instead of a
-habit:
+`#` for root is a Unix convention older than Android — bash shows `$` to
+everyone else, and stock fish ends its prompt in `>` — and once you've noticed
+it you don't stop noticing it. When you want certainty instead of a habit:
 
 ```bash
 id -u
@@ -296,8 +343,20 @@ alias --save debian 'proot-distro login debian --bind $HOME/code:/root/code'
 ```
 
 fish writes that to `~/.config/fish/functions/debian.fish`, and from now on
-`debian` is the only way you log in. On bash, the same line without `--save`,
-added to `~/.bashrc`.
+`debian` is the only way you log in.
+
+The function hands anything you type after it straight on to `proot-distro
+login`, so it still works when a later lesson needs an extra flag. The desktop
+lessons write `proot-distro login debian --shared-tmp`; you type
+`debian --shared-tmp` and keep your bind. `debian -- apt update` works the same
+way.
+
+On bash the syntax is different — an `=`, and no `--save`. Add this line to
+`~/.bashrc`:
+
+```bash
+alias debian='proot-distro login debian --bind $HOME/code:/root/code'
+```
 :::
 
 ### The shortcut: `--termux-home`
@@ -520,7 +579,7 @@ archive at once, so check `df -h $HOME` first — and put the result in
   directory, so nothing you back up today contains any of it.
 - **`--bind /outside/path:/inside/path` shares one directory across the
   boundary**, and it only lasts for that login. Save the whole login line as an
-  alias so you can't forget it.
+  alias so you can't forget it — extra flags typed after `debian` pass through.
 - **Source lives outside and gets bound in; builds live inside.** bionic and glibc
   binaries can't run on each other's side, whatever folder they're in.
 - You're root inside, which runs a distribution and changes nothing about the

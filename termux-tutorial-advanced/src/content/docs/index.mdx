@@ -1,4 +1,46 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Termux: Advanced (Termux Tutorial Edition - v1.1)
+#     - File Name: index.mdx
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/index.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — The landing
+#       page named the two earlier courses as prerequisites but gave no link to
+#       them; the only way back was the header switcher. The prerequisite
+#       sentence now links both, built from the SERIES_ROOT constant the file
+#       already defined.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     The landing page of course three. It tells the learner what the course
+#     costs in disk, battery and time before they start, what they will be able
+#     to do at the end, and why there is no practice terminal here.
+#
+# ✒ Key Features:
+#     - Prerequisite sentence linking the beginner and intermediate courses.
+#     - The cost caution: 1.5–3 GB of disk, heat, and time.
+#     - Four outcome cards, and the section explaining why this course has no
+#       practice terminal.
+#     - Hero action and closing button, both pointing at lesson one
+#       (container/why-proot).
+#
+# ✒ Other Important Information:
+#     - Dependencies: courses one and two; imports astro-icon; builds
+#       cross-course URLs from import.meta.env.BASE_URL.
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+# ==============================================================================
 # Quoted because the value contains ": " — an unquoted `title: Termux:
 # Advanced` is a YAML mapping-in-mapping, not a string, and the build fails on
 # a type error that never mentions the colon.
@@ -34,6 +76,10 @@ next:
 import { Icon } from 'astro-icon/components';
 
 export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+{/* The two earlier courses sit OUTSIDE this course's own base, so their links
+    are built from SERIES_ROOT, never hardcoded — same pattern as
+    where-next.mdx. check-links.mjs defers them to the assembled-site check. */}
 export const SERIES_ROOT = base.replace(/\/[^/]+$/, '');
 
 <p class="tmx-lede">
@@ -43,8 +89,12 @@ export const SERIES_ROOT = base.replace(/\/[^/]+$/, '');
   GPU that renders your home screen.
 </p>
 
-This course assumes both earlier ones, or equivalent scars. `pkg`, storage,
-sessions, scripts, and a shell you are comfortable in are all treated as known.
+This course assumes both earlier ones —
+<a href={`${SERIES_ROOT}/beginner/`}>Termux for Beginners</a> and
+<a href={`${SERIES_ROOT}/intermediate/`}>Termux: Intermediate</a> — or
+equivalent scars. `pkg`, storage, sessions, scripts, and a shell you are
+comfortable in are all treated as known. If any of those is new, start there
+and come back.
 
 :::caution[This is the course that can actually cost you something]
 Everything before this was reversible in seconds. Not here.

@@ -1,4 +1,52 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Installing a Full Distro (Termux Tutorial Edition - v1.1)
+#     - File Name: first-distro.mdx
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/container/first-distro.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — The removal
+#       section at the end read as steps to run now, with a check at the end,
+#       and nothing said "not yet" — a learner who followed it deleted the
+#       container the next seven lessons need. Added a caution at the top of
+#       that section, reworded its check, and marked the recap line.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson two of the advanced course. The learner checks free space, installs
+#     proot-distro, downloads and unpacks a Debian rootfs, logs in, and installs
+#     a first package with apt. It ends by showing where the exit is, so the
+#     disk commitment is one they know how to undo.
+#
+# ✒ Key Features:
+#     - The install sequence: df -h $PREFIX, pkg install proot-distro,
+#       termux-wake-lock, proot-distro install debian, du -sh on the rootfs.
+#     - The proof steps inside the container: cat /etc/os-release, uname -r,
+#       systemctl status (no systemd), apt update, apt upgrade, apt install
+#       htop.
+#     - The removal commands (proot-distro remove, clear-cache, pkg uninstall),
+#       flagged as read-now, run-at-the-end-of-the-course.
+#     - No practice terminal: every command runs on the learner's own device.
+#
+# ✒ Other Important Information:
+#     - Dependencies: the previous lesson (container/why-proot); about 4 GB free
+#       on internal storage and Wi-Fi; imports LessonComplete and Starlight
+#       Steps.
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+#     - Limitation: download and unpacked sizes move with every Debian point
+#       release, so the page gives ranges and has the learner measure.
+# ==============================================================================
 title: Installing a Full Distro
 description: 'proot-distro: installing a real Debian rootfs, logging in, and what it costs in disk, battery and speed.'
 sidebar:
@@ -388,6 +436,13 @@ termux-wake-unlock
 
 ## Taking it all back off
 
+:::caution[Read this section, do not run it yet]
+Every remaining lesson in this course needs the container you just installed.
+These commands are the exit, shown now so you know where it is. Run them when
+you are finished with the course — [Where to Next](/where-next/) repeats them
+at the end.
+:::
+
 The promise from the top of the lesson, and it's a single command:
 
 ```bash
@@ -416,8 +471,8 @@ that command frees it.
 pkg uninstall proot-distro
 ```
 
-And that removes the manager itself, once no distributions are left. Check your
-work the way you started:
+And that removes the manager itself, once no distributions are left. When the
+day comes and you have removed it all, check your work the way you started:
 
 ```bash
 df -h $PREFIX
@@ -445,7 +500,8 @@ commitment you made, undone — which is exactly why it was safe to make.
 - `exit` (or **Volume Down + D**) leaves. Nothing keeps running; the disk keeps
   everything.
 - `proot-distro remove debian` deletes the container instantly and completely.
-  Reversible in one command — but only in the direction of gone.
+  Reversible in one command — but only in the direction of gone. **Not yet:**
+  every lesson after this one needs it.
 
 Next: two package managers, two homes and two sets of paths, and how to move
 files between them without losing them — [Living in the
