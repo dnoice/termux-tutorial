@@ -338,7 +338,7 @@ The artwork of record is `global-assets/termux_linux_elements.svg`, imported
 
 ## Design system: Fire Watch v6
 
-`src/styles/hub.css` (1,573 lines) imports `src/styles/_tokens.css` (273 lines).
+`src/styles/hub.css` (about 1693 lines) imports `src/styles/_tokens.css` (273 lines).
 The same rules as the courses apply:
 
 - **Tokens only.** Never a raw hex or rgba in a component or a rule.
