@@ -1,3 +1,45 @@
+<!--
+✒ Metadata
+    - Title: Termux Advanced Working Notes (Termux Tutorial Edition - v1.1)
+    - File Name: CLAUDE.md
+    - Relative Path: termux-tutorial-advanced/CLAUDE.md
+    - Artifact Type: docs
+    - Version: 1.1.0
+    - Date: 12/05/2026
+    - Update: Saturday, December 05, 2026
+    - Author: Dennis 'dendogg' Smaltz
+    - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+      commit trailer)
+    - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+
+✒ Changelog:
+    - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — After the
+      learner-path audit: index.mdx now links the two earlier courses, so the
+      note that only where-next.mdx builds cross-course URLs is corrected.
+    - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The notes as
+      written before this header; that history is in git log.
+
+✒ Description:
+    Working notes for course three: its stack, curriculum, the link rules and
+    the decisions that are easy to undo by accident. Read it before editing
+    anything under termux-tutorial-advanced/.
+
+✒ Key Features:
+    - Where to run npm and what each build guard checks
+    - Why this course mounts no practice terminal
+    - Base-path rules, including cross-course links
+    - The series switcher
+    - A "do not undo" list
+
+✒ Other Important Information:
+    - Dependencies: none; it describes the project it sits in
+    - Compatible platforms: any Markdown reader; loaded by coding agents as
+      project instructions
+    - Limitations: line numbers and counts quoted in the body drift. Prefer
+      the file a claim points at over the claim.
+---------
+-->
+
 # CLAUDE.md — working notes for agents and new contributors
 
 Project knowledge for **Termux: Advanced** (course three of three): an Astro 7
@@ -461,7 +503,8 @@ suspect the author.
 
 `where-next.mdx` builds those URLs from `SERIES_ROOT` (derived from `base`) and
 keeps them in one `SERIES` object at the top of the file rather than scattering
-them through the prose. `SiteTitle.astro` derives its links the same way.
+them through the prose. `index.mdx` links the two earlier courses from the same
+`SERIES_ROOT` derivation. `SiteTitle.astro` derives its links the same way.
 
 ### 5. `SiteTitle` is the series switcher, and it is new in this course
 

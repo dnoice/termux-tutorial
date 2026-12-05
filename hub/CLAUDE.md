@@ -1,3 +1,46 @@
+<!--
+✒ Metadata
+    - Title: Series Hub Working Notes (Termux Tutorial Edition - v1.1)
+    - File Name: CLAUDE.md
+    - Relative Path: hub/CLAUDE.md
+    - Artifact Type: docs
+    - Version: 1.1.0
+    - Date: 12/05/2026
+    - Update: Saturday, December 05, 2026
+    - Author: Dennis 'dendogg' Smaltz
+    - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+      commit trailer)
+    - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+
+✒ Changelog:
+    - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — After the site
+      went live: the boot splash section records the Fire Watch re-skin, the
+      removed page reset and the restored once-per-session gate; the storage
+      table names who sets and who clears the splash key.
+    - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The notes as
+      written before this header; that history is in git log.
+
+✒ Description:
+    Working notes for the series hub: the plain-Astro front door, its storage
+    layer, the boot splash and the decisions that are easy to undo by accident.
+    Read it before editing anything under hub/.
+
+✒ Key Features:
+    - Where to run npm, and why the hub has no guards of its own
+    - How courses.ts derives lesson counts and fails loudly
+    - The storage keys and the one sanctioned exception
+    - The boot splash: what must survive a re-port
+    - Known issues and a "do not undo" list
+
+✒ Other Important Information:
+    - Dependencies: none; it describes the project it sits in
+    - Compatible platforms: any Markdown reader; loaded by coding agents as
+      project instructions
+    - Limitations: line numbers and counts quoted in the body drift. Prefer
+      the file a claim points at over the claim.
+---------
+-->
+
 # CLAUDE.md — working notes for agents and new contributors
 
 Project knowledge for the **series hub**: the front door at `/termux-tutorial`,
@@ -133,7 +176,7 @@ The consequences are not obvious and they will bite:
 The line to look for is the last one it prints. Most recent run:
 
 ```text
-✓ Assembled site: 45 pages, 1393 internal links, 144 of them crossing a
+✓ Assembled site: 45 pages, 1423 internal links, 160 of them crossing a
   course boundary — 0 broken, 0 unprefixed.
 ```
 
@@ -258,7 +301,7 @@ people it does not do.
 | `tmx:beginners:v1` / `tmx:intermediate:v1` / `tmx:advanced:v1` | `store.ts` | Per-course progress + profile. Distinct, deliberately. |
 | `tmx:hero:v1` | `Hero.astro` | Which headline was shown last. |
 | `tmx:motion` | `SettingsDialog.astro` | **Hub only today.** No course reads it or styles against `data-tmx-motion`. |
-| `tmx:splash-seen` | `SettingsDialog.astro` | `sessionStorage`, per-course by design; the replay button clears it. |
+| `tmx:splash-seen` | `BootSplash.astro` sets it; `SettingsDialog.astro` clears it | `sessionStorage`. Set when the splash starts, so it plays once per session; the settings dialog's replay button clears it. |
 | `starlight-theme` | `Layout.astro`, `SettingsDialog.astro` | **The one sanctioned exception.** |
 
 `starlight-theme` is not ours to rename. Starlight owns that name, and the
