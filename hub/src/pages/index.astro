@@ -48,9 +48,10 @@ const REFS = [
 	 * at the front door. The hub is where somebody actually arrives, so that is
 	 * where the curtain belongs.
 	 *
-	 * It is once-per-session (sessionStorage), skippable by any input, absent
-	 * under prefers-reduced-motion, and fails open — the markup ships `hidden`
-	 * and an inline pre-paint script reveals it, so no JS means no curtain.
+	 * It is once-per-session (sessionStorage `tmx:splash-seen`), skippable by its
+	 * button or Escape / Enter / Space, played as a compressed static sequence
+	 * under prefers-reduced-motion, never shown to data-saver visitors, and
+	 * fails open — a <noscript> style hides it, so no JS means no curtain.
 	 *
 	 * Per-course splashes are a deliberate future option, not an oversight: the
 	 * component is still in each course, unmounted.

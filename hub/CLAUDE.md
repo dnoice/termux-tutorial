@@ -286,10 +286,29 @@ key made it true.
 project that renders one** — the courses each still carry an unmounted copy of
 the older component, deliberately, so a per-course splash stays a mount away.
 
-It is a port of a standalone review harness that lives outside the repo at
+It began as a port of a standalone review harness that lives outside the repo at
 `scratchpad/load-screen-idea/`, with its own `SPLASH_INTEGRATION.md` covering
 the full cue sheet, public API and event contract. **Retime the sequence
-there**, diff, then re-port; that file is the reviewable version.
+there**, diff, then re-port — but it is no longer a verbatim copy, and three
+things must survive a re-port (2026-12-05):
+
+- **The palette is Fire Watch, not the harness's.** `splash.css` takes every
+  colour, face and size from `_tokens.css` through its local `--tx-*` block:
+  chrome follows the page theme, the stage uses the dark-locked `--tmx-screen*`
+  terminal tokens. The artwork was recoloured to match (v1.2.0), and the eight
+  `hue` literals in `NODES` are copies of its fills.
+- **No `html`/`body` rule, ever.** The harness's page reset shipped in the first
+  port and, loading after `hub.css`, replaced the hub's own `body` rule on every
+  visit: near-black canvas in light theme, Segoe UI and cool ink in every card.
+  The only selector outside `#termux-splash` is the `html.tx-locked` scroll lock.
+- **`frame()` measures the untransformed stage** (`getComputedStyle`, not
+  `getBoundingClientRect`, which includes the power-on `scale(1.035)`), and
+  publishes `--tx-inset-x/-y` so the artwork is clipped to the same box the
+  bezel is drawn on.
+
+The once-per-session gate (`sessionStorage` `tmx:splash-seen`, the key the
+settings dialog's replay button clears) lives at the top of the engine; the
+first port had dropped it and the splash played on every return to the hub.
 
 Four things about it that are easy to break:
 
@@ -310,7 +329,9 @@ Four things about it that are easy to break:
 - **`prefers-reduced-data` is handled in `hub.css`, not in `splash.css`.** The
   component covers reduced motion (a static path on a 2.2x-compressed clock, so
   those visitors are not held on a still image) and short viewports; data-saver
-  is the one case left to the host, and it hides the splash outright.
+  is the one case left to the host, and it hides the splash outright. The engine
+  checks the same media query and does not start, so scroll is never locked
+  behind an invisible overlay.
 
 The artwork of record is `global-assets/termux_linux_elements.svg`, imported
 `?raw`. The superseded first drawing is retired to `scratchpad/retired-artwork/`.

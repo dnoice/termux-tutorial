@@ -1,30 +1,83 @@
 ---
 /*
- * Termux Constellation boot splash.
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Boot Splash (Termux Tutorial Edition - v1.1)
+ *     - File Name: BootSplash.astro
+ *     - Relative Path: hub/src/components/splash/BootSplash.astro
+ *     - Artifact Type: markup
+ *     - Version: 1.1.0
+ *     - Date: 12/05/2026
+ *     - Update: Saturday, December 05, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+ *       commit trailer)
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
- * Authored by Dennis 'dendogg' Smaltz as a standalone review harness at
- * scratchpad/load-screen-idea/termux-boot-splash.html, with the choreography
- * documented in SPLASH_INTEGRATION.md alongside it. That file remains the
- * place to review and retime the sequence; this is the port into Astro, and
- * the two should be diffable.
+ * ✒ Changelog:
+ *     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — On Dennis's
+ *       ruling that the splash must look like the site it opens onto: chip
+ *       pulse hues moved to the Fire Watch palette alongside the recoloured
+ *       artwork. Fixed frame(), which measured the stage while its power-on
+ *       scale transform was applied and so drew the bezel 3.5% larger than
+ *       the artwork; it now reads the untransformed size and publishes the
+ *       letterbox insets for splash.css to clip to. Restored the
+ *       once-per-session gate the port had dropped (the splash was playing
+ *       on every return to the hub), stopped the engine running for
+ *       data-saver visitors, and removed the harness's demo-controls block.
+ *     - 1.0.0 (08/12/2026) [dendogg + Anthropic - Claude Opus 5] — Port of
+ *       Dennis's standalone Termux Constellation harness, replacing the
+ *       first splash component and its build-time SVG rewriting.
  *
- * WHAT MAKES THIS DIFFERENT FROM THE COMPONENT IT REPLACES, and why it is
- * worth the size: the chips are not "entrance animated" at all. Eight traces
- * fire outward along the artwork's own wire paths, and each chip detonates as
- * its trace lands on it. The motion is therefore CAUSED rather than merely
- * staggered — which is why a 0.16s stagger reads as eight distinct arrivals
- * here, where 0.17s read as one moving mass in the version before it. Nothing
- * shares a direction, so nothing groups.
+ * ✒ Description:
+ *     The Termux Constellation boot splash: the overlay the hub shows once per
+ *     browser session while it plays an eight-second, skippable power-on
+ *     sequence over the series artwork. This file holds the markup and the
+ *     inline engine that schedules the sequence; splash.css holds the look.
  *
- * IT ALSO NEVER TOUCHES THE ARTWORK. The previous component rewrote the SVG
- * with regex at build time to inject class names, which is a bad bet against a
- * hand-authored Inkscape file — attributes sit on their own lines, so a
- * re-export could silently stop matching. The engine here binds by element id
- * and mutates nothing, so the drawing ships exactly as it was drawn.
+ * ✒ Key Features:
+ *     - Caused motion, not staggered motion: eight traces fire outward along
+ *       the artwork's own wire paths and each chip detonates as its trace
+ *       lands, so a 0.16s stagger reads as eight arrivals rather than one
+ *       moving mass. Nothing shares a direction, so nothing groups.
+ *     - Never touches the artwork: the engine binds by element id (the NODES
+ *       and LINES tables) and mutates nothing, so the drawing ships as drawn.
+ *       The component it replaced rewrote the SVG with regex at build time,
+ *       a bad bet against a hand-authored Inkscape file.
+ *     - One artwork of record: global-assets/termux_linux_elements.svg is the
+ *       file to edit; scripts/sync-assets.mjs copies it into each project and
+ *       npm run assets:check fails if a copy drifts. Imported here with ?raw.
+ *     - One product, one palette: the artwork and the pulse hues are on the
+ *       dark-locked terminal palette the practice terminals use, and
+ *       splash.css takes everything else from styles/_tokens.css.
+ *     - Framing per viewport: frame() picks a viewBox crop from FRAMES for
+ *       wide, portrait and short screens and seats the bezel on the artwork.
+ *     - Once per session (sessionStorage), skippable by button, Escape, Enter
+ *       or Space, with a failsafe timeout and a static reduced-motion path.
  *
- * The `?raw` import keeps ONE artwork of record: global-assets/ is the file
- * you edit, scripts/sync-assets.mjs copies it into each project, and
- * `npm run assets:check` fails if a copy drifts.
+ * ✒ Usage Instructions:
+ *     Mounted once, by hub/src/pages/index.astro:
+ *         <BootSplash />
+ *         <BootSplash title="Termux Tutorial" subtitle="digiSpace Research Studio" />
+ *
+ *     Retime the sequence in the standalone harness (scratchpad/
+ *     load-screen-idea/, outside this repository, with the cue sheet in its
+ *     SPLASH_INTEGRATION.md), then re-port. When re-porting, keep the token
+ *     block in splash.css and the frame() measurement here: the harness
+ *     still has its own palette and the transformed-rect measurement.
+ *
+ *     After re-exporting the artwork, check NODES and LINES: a renamed id
+ *     drops that element from the choreography without throwing, so a clean
+ *     console is not proof. Watch for a chip that never mounts.
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: splash.css; src/assets/termux_linux_elements.svg (a
+ *       synced copy); the Fire Watch tokens loaded by the hub layout
+ *     - Compatible platforms: current Chromium (including Chrome for Android
+ *       and Android WebView), Firefox and Safari
+ *     - Limitations: the artwork brings about 160 element ids into the
+ *       document; check for collisions before adding generic ids to the hub
+ * ----------------------------------------------------------------------------
  */
 import '../splash/splash.css';
 import rawSvg from '../../assets/termux_linux_elements.svg?raw';
@@ -128,18 +181,45 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
   /* Pristine snapshot, taken before any mutation, so replay() is exact. */
   var PRISTINE = host.cloneNode(true);
 
+  /* ONCE PER SESSION. A learner comes back to the hub between every course,
+     and eight seconds of curtain on each return is a toll, not a welcome.
+     The key is the one the settings dialog's "replay the splash" button
+     clears. Storage can throw (private mode, blocked cookies); then the
+     splash simply plays, which is the harmless failure.
+
+     Data-saver visitors never see it: hub.css hides the overlay under
+     prefers-reduced-data, so the engine must not run either — it would lock
+     page scroll for the length of a sequence nobody can see.
+
+     This script is inline and directly after the markup, so hiding the
+     overlay here happens before first paint: no flash on a return visit. */
+  var SEEN_KEY = 'tmx:splash-seen';
+  var skipRun = false;
+  try { skipRun = window.sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) {}
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-data: reduce)').matches) {
+    skipRun = true;
+  }
+  if (skipRun) { host.hidden = true; }
+
   /* ---------------------------------------------------------------- map
      The only place artwork element ids appear. Re-syncing the SVG means
-     checking this table, nothing else.                                  */
+     checking this table, nothing else.
+
+     `hue` is the colour of the trace, spark and arrival ring for that node,
+     and it is the colour of the logo the trace lands on — so these eight
+     values are a copy of fills in global-assets/termux_linux_elements.svg
+     (itself drawn in the Fire Watch terminal palette). They are literals
+     because the engine writes them as SVG presentation attributes. Recolour
+     the artwork and these move with it.                                 */
   var NODES = [
-    { key:'linux',    group:'g28',            chip:'tux-chip',          label:'text42', wire:'path10', dot:[640,176],  hue:'#3ddc84', name:'linux kernel'   },
-    { key:'ubuntu',   group:'ubuntu',         chip:'ubuntu-chip',       label:'text54', wire:'path14', dot:[918,214],  hue:'#dbe7f3', name:'ubuntu rootfs'  },
-    { key:'sqlite',   group:'database',       chip:'sqlite-chip',       label:'text50', wire:'path13', dot:[1020,416], hue:'#fbbf24', name:'sqlite3'        },
-    { key:'bash',     group:'bash-shell',     chip:'bash-chip',         label:'text70', wire:'path17', dot:[918,618],  hue:'#3ab14a', name:'bash 5.2'       },
-    { key:'script',   group:'script-braces',  chip:'shell-script-chip', label:'text45', wire:'path11', dot:[640,656],  hue:'#22d3ee', name:'shell scripts'  },
-    { key:'git',      group:'git',            chip:'git-chip',          label:'text66', wire:'path16', dot:[362,618],  hue:'#f97316', name:'git 2.49'       },
-    { key:'android',  group:'android',        chip:'android-chip',      label:'text49', wire:'path12', dot:[260,416],  hue:'#3ddc84', name:'android bridge' },
-    { key:'dotfiles', group:'dotfiles',       chip:'dor-chip',          label:'text62', wire:'path15', dot:[362,214],  hue:'#9fb3c8', name:'dotfiles'       }
+    { key:'linux',    group:'g28',            chip:'tux-chip',          label:'text42', wire:'path10', dot:[640,176],  hue:'#d4b15c', name:'linux kernel'   },
+    { key:'ubuntu',   group:'ubuntu',         chip:'ubuntu-chip',       label:'text54', wire:'path14', dot:[918,214],  hue:'#e8dfcc', name:'ubuntu rootfs'  },
+    { key:'sqlite',   group:'database',       chip:'sqlite-chip',       label:'text50', wire:'path13', dot:[1020,416], hue:'#e8c878', name:'sqlite3'        },
+    { key:'bash',     group:'bash-shell',     chip:'bash-chip',         label:'text70', wire:'path17', dot:[918,618],  hue:'#5fb573', name:'bash 5.2'       },
+    { key:'script',   group:'script-braces',  chip:'shell-script-chip', label:'text45', wire:'path11', dot:[640,656],  hue:'#7fb6e0', name:'shell scripts'  },
+    { key:'git',      group:'git',            chip:'git-chip',          label:'text66', wire:'path16', dot:[362,618],  hue:'#cc6449', name:'git 2.49'       },
+    { key:'android',  group:'android',        chip:'android-chip',      label:'text49', wire:'path12', dot:[260,416],  hue:'#5fb573', name:'android bridge' },
+    { key:'dotfiles', group:'dotfiles',       chip:'dor-chip',          label:'text62', wire:'path15', dot:[362,214],  hue:'#b5ac99', name:'dotfiles'       }
   ];
 
   var LINES = [
@@ -497,7 +577,16 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
      from the art it frames. */
   function frame() {
     if (!S.svg || !S.stage) { return; }
-    var r = S.stage.getBoundingClientRect();
+    /* The LAYOUT box, not getBoundingClientRect(). The rect includes CSS
+       transforms, and the first call lands while .tx-stage is still in its
+       power-on animation at scale(1.035) — so every number below came out
+       3.5% too large and stayed that way until a resize: the bezel sat on a
+       rectangle bigger than the drawing, visible as a band down the right
+       and bottom edges. The used width/height ignore transforms, and unlike
+       offsetWidth/Height they keep the fraction: an integer height put the
+       bezel a third of a pixel inside the drawing, which is a visible seam. */
+    var cs = window.getComputedStyle(S.stage);
+    var r = { width: parseFloat(cs.width), height: parseFloat(cs.height) };
     if (!r.width || !r.height) { return; }
 
     var ar = r.width / r.height;
@@ -521,6 +610,13 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     st.top = ((r.height - h) / 2).toFixed(1) + 'px';
     st.width = w.toFixed(1) + 'px';
     st.height = h.toFixed(1) + 'px';
+
+    /* Publish the letterbox so splash.css can clip the drawing to the same
+       rounded rect the bezel is seated on. The artwork paints a dark ground
+       to its own edges; without the clip its square corners show outside the
+       bezel on the light theme's parchment. */
+    S.stage.style.setProperty('--tx-inset-x', st.left);
+    S.stage.style.setProperty('--tx-inset-y', st.top);
   }
 
   /* ================================================== chrome updates = */
@@ -737,6 +833,9 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
 
   function boot(root) {
     var opts = readOptions(root);
+    /* Seen as soon as it starts: leaving mid-sequence should not earn a
+       second showing. replay() comes through here too, which is fine. */
+    try { window.sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) {}
 
     S = {
       root: root, opts: opts, speed: opts.speed,
@@ -872,55 +971,9 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
       document.fonts.ready.then(go).catch(go);
     } else { go(); }
   }
+  if (skipRun) { return; }   /* TermuxSplash.replay() still works */
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start);
   } else { start(); }
-}());
-
-/* ====================================================================
-   Demo host controls - not part of the splash component. Delete this
-   block when embedding into a host page.
-   ==================================================================== */
-(function () {
-  'use strict';
-  var speedSel = document.getElementById('demo-speed');
-  var motionBox = document.getElementById('demo-motion');
-
-  function opts(extra) {
-    var o = { speed: speedSel ? speedSel.value : 1,
-              motion: (motionBox && motionBox.checked) ? 'off' : 'on' };
-    if (extra) { Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); }
-    return o;
-  }
-
-  var replayBtn = document.getElementById('demo-replay');
-  if (replayBtn) {
-    replayBtn.addEventListener('click', function () {
-      window.TermuxSplash.replay(opts({ auto: 'true' }));
-    });
-  }
-
-  var manualBtn = document.getElementById('demo-manual');
-  if (manualBtn) {
-    manualBtn.addEventListener('click', function () {
-      window.TermuxSplash.replay(opts({ auto: 'false' }));
-      /* Simulated real loader: reports progress, then completes. */
-      var loaded = 0;
-      var steps = [
-        [600,  0.25, 'fetching lesson index'],
-        [1400, 0.50, 'decoding sandbox wasm'],
-        [2300, 0.72, 'warming fish sandbox'],
-        [3200, 0.93, 'hydrating course shell']
-      ];
-      steps.forEach(function (s) {
-        setTimeout(function () {
-          if (window.TermuxSplash.isDone) { return; }
-          loaded = s[1];
-          window.TermuxSplash.setProgress(loaded).task(s[2], 'info');
-        }, s[0]);
-      });
-      setTimeout(function () { window.TermuxSplash.complete(); }, 4200);
-    });
-  }
 }());
 </script>
