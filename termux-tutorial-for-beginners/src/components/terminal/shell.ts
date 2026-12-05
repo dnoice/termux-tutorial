@@ -1,4 +1,58 @@
 /*
+✒ Metadata
+    - Title: Practice Shell Simulator (Termux for Beginners Edition - v1.1)
+    - File Name: shell.ts
+    - Relative Path: termux-tutorial-for-beginners/src/components/terminal/shell.ts
+    - Artifact Type: typescript
+    - Version: 1.1.0
+    - Date: 12/05/2026
+    - Update: Saturday, December 05, 2026
+    - Author: Dennis 'dendogg' Smaltz
+    - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+      commit trailer)
+    - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+
+✒ Changelog:
+    - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — A trailing
+      `# note` is now ignored, as a real shell ignores it. Found by the
+      learner-path audit Dennis asked for: lesson lines copied whole into a
+      practice terminal failed on their own comments. The ssh decline no
+      longer promises a lesson course two does not have.
+    - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The simulator
+      as written before this header; that history is in git log.
+
+✒ Description:
+    The offline interpreter behind every practice terminal in this course. It
+    answers a curated set of Termux commands the way a fresh install does, so
+    a learner can rehearse a lesson before typing it on the phone. It is not a
+    Linux VM; what it cannot do, it declines in plain words.
+
+✒ Key Features:
+    - Command chains: `&&`, `||` and `;`, with real short-circuit behaviour
+    - Quoting, `$VAR` expansion, `>` and `>>` redirection, trailing comments
+    - An in-memory home directory, with the Termux sandbox boundary enforced
+    - `pkg` with a stale-list failure until `pkg update` has run
+    - Shared storage without exec bits, so `chmod +x` fails there as it does
+      on a device
+    - fish-style colouring and autosuggestion data for the terminal component
+    - A yellow "not simulated" answer for anything outside the set
+
+✒ Usage Instructions:
+    Imported by TermuxTerminal.tsx. Create a state with `createState()` and
+    pass each line the learner enters to `exec(state, line)`; it returns the
+    lines to print and the exit code, and mutates the state.
+
+✒ Other Important Information:
+    - Dependencies: none at run time; TypeScript only
+    - Compatible platforms: any browser the course supports; also runs under
+      Node for scripted replays of a lesson's commands
+    - Limitations: pipes are not simulated. The beginner and intermediate
+      courses carry copies of this file that are identical below this header —
+      change both together.
+---------
+*/
+
+/*
  * A tiny simulated Termux shell.
  *
  * This is NOT a real Linux VM — it is a deterministic, offline interpreter for
@@ -193,12 +247,16 @@ function paintSegment(seg: string, installed?: ReadonlySet<string>): string {
  * `installed` is optional so the pure-string call sites (and tests) still work.
  */
 export function highlight(buffer: string, installed?: ReadonlySet<string>): string {
-	const parts = buffer.split(/(\s*(?:&&|\|\||;)\s*)/);
+	// A trailing `# note` is not a command: left in the default colour, so a
+	// line that will run is never painted red as a typo.
+	const cut = commentStart(buffer);
+	const code = cut === -1 ? buffer : buffer.slice(0, cut);
+	const parts = code.split(/(\s*(?:&&|\|\||;)\s*)/);
 	let out = '';
 	for (let i = 0; i < parts.length; i++) {
 		out += i % 2 === 1 ? `${YELLOW}${parts[i]}${RESET}` : paintSegment(parts[i], installed);
 	}
-	return out;
+	return cut === -1 ? out : out + buffer.slice(cut);
 }
 
 type FsNode = {
@@ -425,7 +483,7 @@ const NOT_SIMULATED: Record<string, Declined> = {
 	},
 	ssh: {
 		why: 'needs a network, and this practice terminal is offline by design.',
-		then: 'Connecting to other machines is covered in the Intermediate course.',
+		then: "On your phone: pkg install openssh. The Intermediate course's closing page has the first steps.",
 	},
 	curl: { why: 'needs a network, and this practice terminal is offline by design.' },
 	wget: { why: 'needs a network, and this practice terminal is offline by design.' },
@@ -533,7 +591,28 @@ function help(state: ShellState): string[] {
 
 type Joiner = '&&' | '||' | ';' | null;
 
-function splitChain(line: string): { text: string; joiner: Joiner }[] {
+/**
+ * Index where a trailing comment starts, or -1.
+ *
+ * An unquoted `#` at the start of a word begins a comment, in bash and in fish
+ * alike. Lessons print lines like `cp a b     # copy`; pasted whole, that used
+ * to hand `#` and `copy` to cp as file names and fail on a line the real device
+ * accepts. Mid-word (`a#b`) and inside quotes it is an ordinary character.
+ */
+function commentStart(line: string): number {
+	let quote: string | null = null;
+	for (let i = 0; i < line.length; i++) {
+		const c = line[i];
+		if (quote) { if (c === quote) quote = null; continue; }
+		if (c === "'" || c === '"') { quote = c; continue; }
+		if (c === '#' && (i === 0 || /\s/.test(line[i - 1]))) return i;
+	}
+	return -1;
+}
+
+function splitChain(raw: string): { text: string; joiner: Joiner }[] {
+	const cut = commentStart(raw);
+	const line = cut === -1 ? raw : raw.slice(0, cut);
 	const segs: { text: string; joiner: Joiner }[] = [];
 	let cur = '';
 	let joiner: Joiner = null;

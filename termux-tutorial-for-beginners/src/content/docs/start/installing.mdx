@@ -1,4 +1,48 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Installing Termux Safely (Termux Tutorial Edition - v1.1)
+#     - File Name: installing.mdx
+#     - Relative Path: termux-tutorial-for-beginners/src/content/docs/start/installing.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
+#       audit Dennis asked for: the prompt note implied real fish draws this
+#       site's ❯ and said export FOO=bar fails in fish. It now says stock fish
+#       ends in > and names a line that does fail.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson two of the beginner course. Walks the learner through installing
+#     F-Droid, then Termux and its plugins from that one source, and running the
+#     first pkg update && pkg upgrade. It is where the learner first sees a real
+#     Termux prompt and learns how to answer the two prompts an upgrade can ask.
+#
+# ✒ Key Features:
+#     - Step-by-step F-Droid and Termux install, including the two
+#       install-unknown-apps permission decisions
+#     - First update with pkg update && pkg upgrade, with && explained part by
+#       part
+#     - The y versus Enter rule for the continue prompt and the dpkg
+#       configuration-file prompt
+#     - A note comparing the bash prompt on the phone with the fish-style prompt
+#       the practice terminals draw
+#
+# ✒ Other Important Information:
+#     - Dependencies: the previous lesson (Why Termux) for the signature-key
+#       rule; LessonComplete.tsx and Starlight's Steps component
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+# ==============================================================================
 title: Installing Termux Safely
 description: A step-by-step, source-consistent installation of Termux and its plugins on Android.
 sidebar:
@@ -93,12 +137,14 @@ for a command**. You made it. 🎉
 :::note[Your prompt vs the practice terminals on this site]
 Fresh Termux runs **bash**, so you get a plain `~ $`. The interactive terminals
 in this course show `~ ❯` because they imitate **fish**, a friendlier shell we
-install [right after your first session](/start/friendly-shell/).
+install [right after your first session](/start/friendly-shell/). (The `❯` is
+how this site draws it. Real fish on your phone ends its prompt with a plain
+`>`.)
 
 Every command *in this course* works in both. fish is not bash, though — a
-tutorial elsewhere that tells you to run `export FOO=bar` will fail in fish, and
-that's why. Typing `bash` drops you into a bash session for those moments;
-`exit` brings you back.
+tutorial elsewhere that sets a variable with a bare `FOO=bar` on a line of its
+own will fail in fish, and that's why. Typing `bash` drops you into a bash
+session for those moments; `exit` brings you back.
 :::
 
 ## Step 3 — (Optional) Install plugins from the same source

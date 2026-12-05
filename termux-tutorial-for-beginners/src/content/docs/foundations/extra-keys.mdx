@@ -1,6 +1,54 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Optimizing the Keyboard (Termux Tutorial Edition - v1.1)
+#     - File Name: extra-keys.mdx
+#     - Relative Path: termux-tutorial-for-beginners/src/content/docs/foundations/extra-keys.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
+#       audit Dennis asked for: the lesson forgot Termux's default two rows and
+#       assumed an empty termux.properties, and its practice hint failed twice.
+#       Steps, checks and the terminal now work either way.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson ten, the last one that configures anything. The learner replaces
+#     Termux's default extra-keys rows with their own by adding one line to
+#     ~/.termux/termux.properties, checks it with cat, and applies it with
+#     termux-reload-settings.
+#
+# ✒ Key Features:
+#     - The default two rows, shown, and the volume-button modifier table
+#     - Six steps: install nano, add one extra-keys line, save, read back,
+#       reload
+#     - A success check that matches a device that already had two rows
+#     - A practice terminal primed with pkg update, with an echo line that
+#       stands in for nano
+#     - A customised two-row layout and how to return to the stock one
+#
+# ✒ Other Important Information:
+#     - Dependencies: mkdir -p, cat and > from Files & Folders; Ctrl through the
+#       extra-keys row or the volume keys; the nano package; TermuxTerminal.tsx,
+#       PracticeSection.astro, LessonComplete.tsx and Starlight's Steps
+#       component
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+#     - Limitations: whether termux.properties already exists with comment lines
+#       depends on the Termux version and was not checked on a device in this
+#       revision
+# ==============================================================================
 title: Optimizing the Keyboard
-description: Add an extra row of terminal keys — Esc, Ctrl, Tab, and arrows — so you're not fighting your phone's soft keyboard.
+description: Replace Termux's default extra-keys rows with your own layout — Esc, Ctrl, Tab, arrows and the symbols you type most — so you're not fighting your phone's soft keyboard.
 sidebar:
   # Files & Folders inserted at order 2, so everything after it shifts down one.
   order: 5
@@ -17,10 +65,16 @@ import PracticeSection from '../../../components/lesson/PracticeSection.astro';
 
 Here's the dirty secret of terminal-on-a-phone: the keys you need most — **Esc**,
 **Ctrl**, **Tab**, the **arrows** — are exactly the ones your soft keyboard
-buries or hides. Termux gives you a starter row of extra keys already; let's
-replace it with one built for how *you* work.
+buries or hides. Termux gives you a starter set already: two rows of extra keys
+above the keyboard, there since the day you installed it.
 
-:::tip[No Ctrl key yet? Your volume buttons are modifier keys]
+- **Top row:** `ESC` `/` `-` `HOME` `UP` `END` `PGUP`
+- **Bottom row:** `TAB` `CTRL` `ALT` `LEFT` `DOWN` `RIGHT` `PGDN`
+
+That layout is a guess at what everyone needs. This lesson replaces it with one
+built for how *you* work.
+
+:::tip[Your volume buttons are modifier keys too]
 This is the single most useful thing nobody tells beginners:
 
 | Press | Acts as |
@@ -45,12 +99,13 @@ phone keyboard and all three show up constantly.
 
 So **Volume Down + O** saves in nano, **Volume Down + X** exits, and
 **Volume Down + C** cancels a running command. You never need a physical
-keyboard — and you can edit the file below even before you have a Ctrl key.
+keyboard — and you can edit the file below even with the extra-keys rows hidden
+or half-configured.
 
-The four keys this lesson is about — Esc, Tab and the arrows — are already
-reachable that way, and were covered in [Sessions, Copy &
+The keys this lesson is about — Esc, Tab, Ctrl and the arrows — are reachable
+that way *and* on the default rows; both were covered in [Sessions, Copy &
 Paste](/start/sessions-and-copy-paste/). What you're building below is the
-comfortable version: one tap instead of two hands.
+version laid out your way.
 :::
 
 ## The extra-keys row
@@ -61,8 +116,12 @@ Termux reads its interface settings from a hidden file:
 ~/.termux/termux.properties
 ```
 
-The `.termux` folder is hidden — it starts with a dot — and on a fresh install it
-may not exist yet, so we'll make sure of it first.
+The `.termux` folder is hidden — it starts with a dot. Depending on your Termux
+version, the folder and the file may already be there, the file full of lines
+starting with `#`, or neither may exist yet. The steps below work either way.
+
+Those `#` lines are comments: notes for you, which Termux skips. With no
+`extra-keys` line of your own in the file, you get the default two rows.
 
 ## Start with one row
 
@@ -80,7 +139,7 @@ confirm it works, and grow it later.
    ```
 
    `mkdir -p` is the "make it if it isn't there, don't complain if it is"
-   version — on a fresh install `~/.termux` often doesn't exist yet.
+   version, so it is safe whether or not `~/.termux` already exists.
 
 2. **Open the file.**
 
@@ -88,16 +147,22 @@ confirm it works, and grow it later.
    nano ~/.termux/termux.properties
    ```
 
-3. **Type exactly this one line.** No trailing spaces, no line break.
+3. **Add exactly this one line, at the very top.** That is where nano puts the
+   cursor when it opens, whether the file is empty or already full of `#`
+   comment lines. Leave any comments alone.
 
    ```properties
    extra-keys = [['ESC','CTRL','ALT','TAB','LEFT','DOWN','UP','RIGHT']]
    ```
 
+   Keep it on one line with no trailing spaces, then press **Enter** once so it
+   sits on a line of its own.
+
    Eight keys: the four you can't live without, plus arrows.
 
-4. **Save and exit.** **Ctrl-O**, **Enter**, then **Ctrl-X** — or, with no Ctrl
-   key yet, **Volume Down + O**, **Enter**, then **Volume Down + X**.
+4. **Save and exit.** **Ctrl-O**, **Enter**, then **Ctrl-X**. For Ctrl, tap
+   `CTRL` on the extra-keys row and then the letter, or hold Volume Down:
+   **Volume Down + O**, **Enter**, then **Volume Down + X**.
 
 5. **Read it back before you apply it.** This is the step that catches typos:
 
@@ -105,7 +170,10 @@ confirm it works, and grow it later.
    cat ~/.termux/termux.properties
    ```
 
-   You should see your line, and nothing else. If it's blank, nano didn't save.
+   You should see your `extra-keys = …` line. In a file that was empty it is the
+   only line. In a file that already had comments it is the first line of a long
+   printout, so scroll back to the top of the output to find it. If your line
+   isn't there, nano didn't save.
 
 6. **Apply it live.**
 
@@ -115,14 +183,14 @@ confirm it works, and grow it later.
 
 </Steps>
 
-**Success looks like:** within about a second, a row of grey keys appears above
-your keyboard — `ESC CTRL ALT TAB ← ↓ ↑ →`. No restart, no relaunch. Nothing
-happened? Re-run the `cat` from step 5 and check the line character by
-character.
+**Success looks like:** within about a second, the two default rows above your
+keyboard are replaced by your single row — `ESC CTRL ALT TAB ← ↓ ↑ →`. No
+restart, no relaunch. Still showing the old two rows? Re-run the `cat` from
+step 5 and check the line character by character.
 
 :::tip[Why these keys?]
 `ESC` and `CTRL` are essential for editors like `vim` and for cancelling
-commands (`Ctrl-C` — **Volume Down + C** until this row exists). `TAB` triggers
+commands (`Ctrl-C` — also **Volume Down + C**). `TAB` triggers
 auto-completion (**Volume Up + T**). The arrows let you move through commands
 and history without a physical keyboard (**Volume Up + W/A/S/D**).
 :::
@@ -132,12 +200,23 @@ and history without a physical keyboard (**Volume Up + W/A/S/D**).
 <PracticeSection>
 
 Every command in those steps runs in the practice terminal except `nano` — an
-interactive editor, so it says so honestly instead of faking it. Get the rhythm
-here, then do it on the phone.
+interactive editor, so it says so honestly instead of faking it. Here, write the
+file with one `echo` line instead, using the `>` you met in [Files &
+Folders](/foundations/files-and-folders/):
+
+```bash
+echo "extra-keys = [['ESC','CTRL','ALT','TAB','LEFT','DOWN','UP','RIGHT']]" > ~/.termux/termux.properties
+```
+
+Then `cat` the file and reload, as in steps 5 and 6. This terminal has already
+run `pkg update`, as your phone did in the install lesson, and its
+`termux.properties` does not exist until you write it. Get the rhythm here, then
+do it on the phone.
 
 <TermuxTerminal
   client:only="react"
-  hint="Try: pkg install nano → mkdir -p ~/.termux → cat ~/.termux/termux.properties → termux-reload-settings"
+  boot={["pkg update"]}
+  hint="Try: pkg install nano → mkdir -p ~/.termux → the echo line above → cat ~/.termux/termux.properties → termux-reload-settings"
   height={380}
 />
 
@@ -151,14 +230,12 @@ those keys either. Tap **CTRL** and it stays lit until your next keypress, so
 about to configure in real Termux.
 :::
 
-:::note[No nano? Use the trick from Files & Folders]
-You can write this file without an editor at all:
+:::note[No nano? That `echo` line works on your phone too]
+You can write this file on a real device without an editor at all: the `echo`
+line above does it there as well.
 
-```bash
-echo "extra-keys = [['ESC','CTRL','ALT','TAB','LEFT','DOWN','UP','RIGHT']]" > ~/.termux/termux.properties
-```
-
-One `>` overwrites the file — which is what you want here. See [Files &
+One `>` overwrites the file, comments and all — which is fine here, because
+Termux only reads the lines that don't start with `#`. See [Files &
 Folders](/foundations/files-and-folders/) for the `cat >` + **Ctrl-D**
 (**Volume Down + D**) version,
 which is far easier if you're pasting from an Android text editor.
@@ -166,15 +243,29 @@ which is far easier if you're pasting from an Android text editor.
 
 ## The upgrade: two rows
 
-Once the one-row layout is working, this is the layout most people settle on:
+One row is easy to type and easy to check. Once it works, grow it. Termux's
+default — the two rows you started with — is this, written out as a setting:
 
 ```properties
 extra-keys = [['ESC','/','-','HOME','UP','END','PGUP'], \
               ['TAB','CTRL','ALT','LEFT','DOWN','RIGHT','PGDN']]
 ```
 
-- **Top row:** Esc, `/`, `-`, Home, Up, End, Page Up
-- **Bottom row:** Tab, Ctrl, Alt, Left, Down, Right, Page Down
+Customising means changing that to suit you. This version adds the two symbols
+buried deepest on a phone keyboard, `|` and `~`, one to each row:
+
+```properties
+extra-keys = [['ESC','/','-','|','HOME','UP','END','PGUP'], \
+              ['TAB','CTRL','ALT','~','LEFT','DOWN','RIGHT','PGDN']]
+```
+
+- **Top row:** Esc, `/`, `-`, `|`, Home, Up, End, Page Up
+- **Bottom row:** Tab, Ctrl, Alt, `~`, Left, Down, Right, Page Down
+
+Replace your one-row line with it, `cat` the file, then
+`termux-reload-settings`. Swap in whichever keys you reach for most. And to get
+the stock two rows back at any time, delete your `extra-keys` line (or put a `#`
+in front of it) and reload.
 
 :::caution[The `\` is load-bearing, and a trailing space kills it]
 That backslash at the end of the first line means "this line continues". It has
@@ -186,7 +277,8 @@ line one.
 
 ## Recap
 
-- The extra-keys row lives in `~/.termux/termux.properties`.
+- Termux shows two default rows of extra keys; an `extra-keys` line in
+  `~/.termux/termux.properties` replaces them with your own.
 - Start with one row; add the second once the first works.
 - `cat` the file to verify **before** `termux-reload-settings`.
 - A `\` continues a line — and only if nothing follows it.

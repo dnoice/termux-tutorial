@@ -1,4 +1,51 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Upgrade Your Shell to Fish (Termux Tutorial Edition - v1.1)
+#     - File Name: friendly-shell.mdx
+#     - Relative Path: termux-tutorial-for-beginners/src/content/docs/start/friendly-shell.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
+#       audit Dennis asked for: the success check showed a ❯ prompt only this
+#       site draws, the practice hint failed without pkg update, and the dialect
+#       table listed lines that work in fish. All three fixed.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson four. The learner installs fish, makes it the login shell with
+#     chsh, restarts Termux through the notification's Exit action and checks
+#     the prompt changed. It also sets expectations: fish is not bash, and
+#     typing bash is the escape hatch.
+#
+# ✒ Key Features:
+#     - Four steps: pkg install fish, chsh -s fish, a real restart, and a check
+#       that the prompt now ends in > rather than $
+#     - One clear statement that the practice terminals draw the fish prompt as
+#       ❯ while a phone shows >
+#     - A practice terminal that starts in bash with pkg update already run, so
+#       the hinted install and chsh succeed and the prompt visibly flips
+#     - A table of bash lines that fail in fish and what fish uses instead
+#     - How to accept a suggestion on a phone: → or Ctrl-F, not Tab
+#
+# ✒ Other Important Information:
+#     - Dependencies: the install and first-session lessons; the package lists
+#       refreshed by pkg update; TermuxTerminal.tsx, PracticeSection.astro,
+#       LessonComplete.tsx and Starlight's Steps component
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+#     - Limitations: the exact fish prompt and greeting text were not checked on
+#       a device in this revision
+# ==============================================================================
 title: Upgrade Your Shell to Fish
 description: Swap Termux's default bash for fish and get autosuggestions, syntax highlighting and tab completion — the features this whole course is built around.
 sidebar:
@@ -39,11 +86,16 @@ examples.
 - **🎨 A clearer prompt** — shows where you are without you asking.
 
 :::note[On a phone, → and Tab aren't on your keyboard]
-Your soft keyboard has no arrows and no Tab, so accept a suggestion with
-**Volume Up + D** (that's →) or **Volume Up + T** (that's Tab).
-<kbd class="tmx-kbd">Ctrl-F</kbd> works too — **Volume Down + F**. The next
-lesson covers the rest of these; [Optimizing the
-Keyboard](/foundations/extra-keys/) puts them on a permanent button row.
+Your soft keyboard has no arrows and no Tab. Termux's bar of extra keys above
+it has both, and so do the volume buttons: accept a suggestion with
+**Volume Up + D** (that's →) or **Volume Down + F** (that's
+<kbd class="tmx-kbd">Ctrl-F</kbd>). **Volume Up + T** is Tab, which completes
+the word you're typing — it does not take the grey suggestion. The next lesson
+covers the rest of these; [Optimizing the Keyboard](/foundations/extra-keys/)
+rearranges that bar of keys to suit you.
+
+One difference on this site: in the practice terminals, Tab takes the grey
+suggestion too. In real fish only → and Ctrl-F do.
 :::
 
 ## Make the switch
@@ -79,13 +131,20 @@ Keyboard](/foundations/extra-keys/) puts them on a permanent button row.
    every open session.
    :::
 
-4. **Check it worked.** Your prompt should now end in `❯` instead of `$`:
+4. **Check it worked.** fish greets you with a line starting `Welcome to
+   fish`, and your prompt now ends in `>` instead of `$`:
 
    ```text
-   ~ ❯
+   u0_a123@localhost ~>
    ```
 
-   Still showing `~ $`? A session was still running. Repeat step 3.
+   The `u0_a123` part is your own username, so yours will differ. What matters
+   is the last character: `>`, not `$`.
+
+   The practice terminals on this site draw the fish prompt as `~ ❯`. That
+   arrowhead is this site's drawing — your phone shows a plain `>`.
+
+   Still ending in `$`? A session was still running. Repeat step 3.
 
 </Steps>
 
@@ -96,11 +155,13 @@ itself as you go.
 
 Try the whole sequence right here first. This terminal deliberately **starts in
 bash**, so you can watch the prompt flip from `$` to `❯` — the same change
-you're about to make on your phone:
+you're about to make on your phone, where it flips from `$` to `>`. It has
+already run `pkg update` for you, as your phone did in the install lesson:
 
 <TermuxTerminal
   client:only="react"
   shell="bash"
+  boot={["pkg update"]}
   hint="Try: pkg install fish → chsh -s fish  (watch the prompt change)"
   height={380}
 />
@@ -115,10 +176,10 @@ Nothing here is permanent. `chsh -s bash` puts you straight back.
 
 One thing that trips people up: the prompt changes shape.
 
-| Shell | Prompt looks like |
-| :---- | :---------------- |
-| bash (default) | `~ $` |
-| fish | `~ ❯` |
+| Shell | On your phone | In this site's practice terminals |
+| :---- | :------------ | :-------------------------------- |
+| bash (default) | `~ $` | `~ $` |
+| fish | `u0_a123@localhost ~>` | `~ ❯` |
 
 Different symbol, same idea — the shell is telling you it's ready and showing
 which directory you're in. Every command *in this course* works identically in
@@ -131,10 +192,15 @@ bash**, and most of the internet is written in bash.
 
 | A tutorial elsewhere says | In fish |
 | :------------------------ | :------ |
-| `export FOO=bar` | Fails — fish uses `set -x FOO bar` |
-| `FOO=x mycommand` | Fails — fish uses `env FOO=x mycommand` |
-| `$(date)` | Fails — fish uses `(date)` |
+| `FOO=bar` on a line of its own | Fails — fish uses `set FOO bar` |
+| `for f in *; do …; done` | Fails — fish writes `for f in *; …; end` |
+| `[[ -f notes.txt ]]` | Fails — fish uses `test -f notes.txt` |
+| `$?` | Fails — fish calls it `$status` |
 | `~/.bashrc` | Never read — fish uses `~/.config/fish/config.fish` |
+
+Plenty of bash does carry over — `export FOO=bar`, `FOO=x mycommand` and
+`$(date)` all work in current fish — which is why the differences surprise
+people when they do turn up.
 
 You don't have to learn any of that today. You just have to recognise the
 symptom, and know the escape hatch:
@@ -159,7 +225,8 @@ Everything else on this page runs here for real.
 - Termux ships **bash**; **fish** adds suggestions, highlighting and completion.
 - `pkg install fish`, then `chsh -s fish`, then restart Termux **via the
   notification's Exit action** — not by swiping it out of recents.
-- The prompt changes from `$` to `❯`. That's how you know it worked.
+- The prompt stops ending in `$` and ends in `>` (drawn as `❯` in the practice
+  terminals here). That's how you know it worked.
 - fish isn't bash: when a bash-shaped snippet from the internet complains, type
   `bash`, run it, then `exit`.
 - `chsh -s bash` reverts it any time.

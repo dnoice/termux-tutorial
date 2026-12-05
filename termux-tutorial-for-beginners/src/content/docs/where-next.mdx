@@ -1,4 +1,46 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Where to Next (Termux Tutorial Edition - v1.1)
+#     - File Name: where-next.mdx
+#     - Relative Path: termux-tutorial-for-beginners/src/content/docs/where-next.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
+#       audit Dennis asked for: the projects needed commands the course never
+#       taught, and the hinted backup failed in a fresh practice terminal. Cards
+#       now spell out the new part; the terminal is primed.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     The closing page of the beginner course. It lists what the learner can now
+#     do, offers three starter projects, names the next commands to learn, and
+#     links to courses two and three and to the reference pages.
+#
+# ✒ Key Features:
+#     - A recap of the seven skills the course taught
+#     - Three project cards, each with a "New here" paragraph that spells out
+#       the commands the course did not teach
+#     - A practice terminal primed with termux-setup-storage, ~/projects and the
+#       backup folder
+#     - Links to the intermediate and advanced courses, built from BASE_URL
+#
+# ✒ Other Important Information:
+#     - Dependencies: every earlier lesson; the intermediate course for the
+#       scripting lesson the first project points to; TermuxTerminal.tsx,
+#       LessonComplete.tsx and astro-icon
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+# ==============================================================================
 title: Where to Next
 description: You finished the beginner course. Here's what you can now do, three starter projects to prove it, and where the Termux series goes from here.
 sidebar:
@@ -62,32 +104,35 @@ You didn't just read about these — you ran them.
   `rm` — plus the `cat >` + **Ctrl-D** (Volume Down + D) trick that turns any
   Android text editor into your terminal editor, and enough respect for `rm -rf`
   to check the path first.
-- **Reach your real files.** `termux-setup-storage`, the six symlinks it drops
-  in `~/storage`, and the rule that keeps your work alive: **code lives in `~`,
+- **Reach your real files.** `termux-setup-storage`, the symlinks it drops in
+  `~/storage`, and the rule that keeps your work alive: **code lives in `~`,
   backups live in `~/storage/shared/`**.
 - **Install software.** `pkg update`, `search`, `install`, `list-installed`,
-  `uninstall` — a package manager with tens of thousands of packages behind it.
-- **Type on a phone without suffering.** A custom extra-keys row, and the volume
-  buttons standing in for Ctrl, Esc, Tab and the arrows.
+  `uninstall` — a package manager with thousands of packages behind it.
+- **Type on a phone without suffering.** Extra-keys rows laid out your way, and
+  the volume buttons standing in for Ctrl, Esc, Tab and the arrows.
 
 That is a working Linux environment and the literacy to use it. Most people who
 install Termux never get here.
 
 ## Three projects to prove it
 
-Pick one. Each uses only what this course taught, plus one new package. Nothing
-here needs root, a computer, or money.
+Pick one. Each builds on what this course taught and stretches you one step
+past it, and each card says what the new part is. Nothing here needs root, a
+computer, or money.
 
 <div class="tmx-grid">
   <div class="tmx-card">
     <span class="tmx-chip"><Icon name="fa6-solid:box-archive" /></span>
     <h3 class="tmx-card__title">1 · A one-command backup</h3>
-    <p class="tmx-card__body">Write a script that <code>tar czf</code>s your projects folder into <code>~/storage/shared/termux-backups/</code> with today's date in the filename, and dumps <code>pkg list-installed</code> beside it. <code>chmod +x</code> it, run it with <code>./backup.sh</code>, and you never think about backups again.</p>
+    <p class="tmx-card__body">Write a script that <code>tar czf</code>s your projects folder into <code>{'~/storage/shared/termux-backups/'}</code> with today's date in the filename, and dumps <code>pkg list-installed</code> beside it. <code>chmod +x</code> it, run it with <code>./backup.sh</code>, and you never think about backups again.</p>
+    <p class="tmx-card__body"><strong>New here:</strong> a script is a text file of commands. Save the two backup lines from the storage lesson as <code>{'~/backup.sh'}</code> (the <code>{'cat >'}</code> trick works), with <code>{'#!/data/data/com.termux/files/usr/bin/sh'}</code> as the first line. <code>{'chmod +x ~/backup.sh'}</code> makes it runnable; <code>./backup.sh</code>, typed in <code>{'~'}</code>, runs it. For the date, write <code>{'projects-$(date +%Y-%m-%d).tar.gz'}</code> as the archive's name. <a href={SERIES.intermediate}>Course two</a> teaches each of those step by step, in its lesson <em>From Commands to Scripts</em>.</p>
   </div>
   <div class="tmx-card">
     <span class="tmx-chip"><Icon name="fa6-brands:python" /></span>
     <h3 class="tmx-card__title">2 · Something that runs</h3>
     <p class="tmx-card__body"><code>pkg install python</code>, then write ten lines that do something you actually want — rename a folder of photos, total a column of numbers, print the weather. Your phone becomes a machine that runs your code, not just other people's apps.</p>
+    <p class="tmx-card__body"><strong>New here:</strong> Python itself, which this course does not teach. What it did teach is everything around it: save the file in <code>{'~'}</code> with the <code>{'cat >'}</code> trick, then run it with <code>python yourfile.py</code>.</p>
   </div>
   <div class="tmx-card">
     <span class="tmx-chip"><Icon name="fa6-brands:git-alt" /></span>
@@ -95,6 +140,7 @@ here needs root, a computer, or money.
     {/* Tildes go through JSX expressions: two bare `~` in one MDX paragraph are
         parsed as strikethrough delimiters and swallow the closing </code>. */}
     <p class="tmx-card__body"><code>pkg install git</code>, then <code>git init</code> in <code>{'~/projects'}</code> and commit. Do it in <code>{'~'}</code>, never in <code>{'~/storage/shared'}</code> — you already know why: no permission bits, so git reports every file as changed forever.</p>
+    <p class="tmx-card__body"><strong>New here:</strong> the git commands. Tell git who you are, once: <code>{'git config --global user.name "Your Name"'}</code> and <code>{'git config --global user.email "you@example.com"'}</code>. Then, inside <code>{'~/projects'}</code>: <code>git init</code>, <code>git add .</code> to stage every file, and <code>{'git commit -m "first commit"'}</code> to save the snapshot. <code>git log</code> shows it.</p>
   </div>
 </div>
 
@@ -107,9 +153,9 @@ practice terminal doesn't run them — that's your device's job now.
 | :------ | :------------ |
 | `grep` | Find text inside files |
 | `find` | Find files by name, size or age |
-| `curl` / `wget` | Fetch things off the internet from the terminal |
+| `curl` / `wget` | Fetch things off the internet from the terminal (`pkg install wget` for the second) |
 | `ssh` | Log into another machine (`pkg install openssh`) |
-| `htop` | See what's running and what's eating your battery |
+| `htop` | See what's running and what's eating your battery (`pkg install htop`) |
 | `man <cmd>` | The manual for any command (`pkg install man`) |
 
 :::tip[Two escape hatches you already have]
@@ -120,11 +166,17 @@ come back to fish. You don't have to choose one forever.
 
 ## Keep the muscle memory
 
-The practice terminal isn't going anywhere. Every command from the course still
-runs here — come back and warm up before you try something on your real device.
+The practice terminal isn't going anywhere. Every command the practice
+terminals ran in the lessons still runs here — come back and warm up before you
+try something on your real device.
+
+This one starts where the storage lesson left off: it has already run
+`termux-setup-storage` and made `~/projects` and the backup folder, so the
+backup command works straight away.
 
 <TermuxTerminal
   client:only="react"
+  boot={["termux-setup-storage", "mkdir -p ~/projects", "mkdir -p ~/storage/shared/termux-backups"]}
   hint="Try: pkg list-installed → tar czf ~/storage/shared/termux-backups/projects-backup.tar.gz -C ~ projects"
   height={380}
 />
@@ -166,7 +218,7 @@ before it.
 It will. That's not a sign you did it wrong — it's Tuesday.
 
 - The [Command Cheatsheet](/reference/cheatsheet/) has every command from this
-  course on one page.
+  course on one page, `nano`'s save and exit keys included.
 - [Troubleshooting](/reference/troubleshooting/) covers the failures that
   actually happen: mismatched signatures, stale package lists, "Permission
   denied", and sessions that die in the background.

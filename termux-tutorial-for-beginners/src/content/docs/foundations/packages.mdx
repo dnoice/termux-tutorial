@@ -1,4 +1,46 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Package Management with pkg (Termux Tutorial Edition - v1.1)
+#     - File Name: packages.mdx
+#     - Relative Path: termux-tutorial-for-beginners/src/content/docs/foundations/packages.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
+#       audit Dennis asked for: the opening said pkg install git had been run on
+#       the phone (it was only in the practice terminal), and the package count
+#       was overstated.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson nine. Gives the full tour of pkg: search, list-installed and
+#     uninstall on top of the update, upgrade and install the learner already
+#     uses. It also offers an optional real Debian VM in the browser.
+#
+# ✒ Key Features:
+#     - The three new subcommands and the three already known, in two tables
+#     - A practice terminal for update, search, install, list and uninstall
+#     - A starter toolkit of five packages
+#     - The optional Live Sandbox, with its download size and its lack of
+#       network stated up front
+#
+# ✒ Other Important Information:
+#     - Dependencies: pkg basics from the install lesson; TermuxTerminal.tsx,
+#       LiveSandbox.tsx, PracticeSection.astro and LessonComplete.tsx
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+#     - Limitations: the Live Sandbox has no internet, so apt and pkg cannot
+#       download there
+# ==============================================================================
 title: Package Management with pkg
 description: Install, update, and search software in Termux with pkg — and try it for real in a live Debian VM.
 sidebar:
@@ -12,8 +54,8 @@ import LessonComplete from '../../../components/profile/LessonComplete.tsx';
 import PracticeSection from '../../../components/lesson/PracticeSection.astro';
 
 You've been using `pkg` since the install lesson — `pkg update && pkg upgrade`,
-then `pkg install fish`, then `pkg install git`. This is the full picture of the
-command you already type more than any other.
+then `pkg install fish`, plus `pkg install git` in the practice terminal. This
+is the full picture of the command you already type more than any other.
 
 Here's what it actually is: Termux shows up almost empty on purpose, and `pkg`
 is how you build it into the machine you want, one package at a time. It's a
@@ -28,8 +70,8 @@ Debian, you're already home.
 | `pkg list-installed` | Show everything you've installed. Worth saving to your backup folder. |
 | `pkg uninstall <name>` | Remove a package you no longer want. |
 
-`pkg search` is the one that changes how you use the phone. There are tens of
-thousands of packages; you find them by guessing a word and searching for it.
+`pkg search` is the one that changes how you use the phone. There are thousands
+of packages; you find them by guessing a word and searching for it.
 
 ## And the three you already know
 
