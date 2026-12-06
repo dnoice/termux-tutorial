@@ -1,3 +1,45 @@
+<!--
+✒ Metadata
+    - Title: Termux Tutorial README (Termux Tutorial Edition - v1.1)
+    - File Name: README.md
+    - Relative Path: README.md
+    - Artifact Type: docs
+    - Version: 1.1.0
+    - Date: 12/05/2026
+    - Update: Saturday, December 05, 2026
+    - Author: Dennis 'dendogg' Smaltz
+    - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+      commit trailer)
+    - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+
+✒ Changelog:
+    - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — The site went
+      live after Dennis enabled Pages. "Before deploying" became "Deployment":
+      it gives the live URL, records Pages as enabled, and explains the one
+      remaining switch (the Pages source) and the failing Jekyll run it causes.
+      Course status column updated to the 2026-12-05 learner-path audits.
+    - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The README as
+      written before this header; that history is in git log.
+
+✒ Description:
+    The front page of the repository: what the three-course Termux series is,
+    how the monorepo is laid out, how to run, build and check it, and how it
+    reaches GitHub Pages. Start here before opening any one course.
+
+✒ Key Features:
+    - The four projects, their directories and where each is published
+    - Why the series is one repository and one Pages site
+    - The root commands: dev, build, preview, check, asset sync
+    - The build guards and what each one catches
+    - Deployment status and the settings it depends on
+    - The two cross-project hazards: storage keys and the CheerpX exception
+
+✒ Other Important Information:
+    - Dependencies: Node and npm for every command it lists
+    - Compatible platforms: rendered by GitHub; any Markdown reader
+---------
+-->
+
 # Termux Tutorial
 
 [![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
@@ -15,9 +57,9 @@ Pages site**.
 | Piece | Directory | Published at | Status |
 | :--- | :--- | :--- | :--- |
 | **Hub** | `hub/` | `/termux-tutorial/` | The front door + cross-course dashboard |
-| **Beginner** | `termux-tutorial-for-beginners/` | `/termux-tutorial/beginner/` | 11 lessons — audited, complete |
-| **Intermediate** | `termux-tutorial-intermediate/` | `/termux-tutorial/intermediate/` | 8 lessons — audited, complete |
-| **Advanced** | `termux-tutorial-advanced/` | `/termux-tutorial/advanced/` | 9 lessons — complete, technically reviewed |
+| **Beginner** | `termux-tutorial-for-beginners/` | `/termux-tutorial/beginner/` | 11 lessons — live; learner path audited 2026-12-05 |
+| **Intermediate** | `termux-tutorial-intermediate/` | `/termux-tutorial/intermediate/` | 8 lessons — live; learner path audited 2026-12-05 |
+| **Advanced** | `termux-tutorial-advanced/` | `/termux-tutorial/advanced/` | 9 lessons — live; learner path audited 2026-12-05 |
 
 Shared documentation — audits, walkthroughs, curriculum strategy — lives in
 [`global-docs/`](global-docs/README.md). Each course has its own `README.md`,
@@ -202,18 +244,25 @@ resolves them against the assembled tree. That guard cannot live inside a
 course, and it is why a broken cross-course link should never be something you
 discover from a failed deploy.
 
-## Before deploying
+## Deployment
+
+**Live since 2026-12-05:** <https://dnoice.github.io/termux-tutorial/>. A push to
+`main` rebuilds all four projects, assembles them and redeploys; a pull request
+runs the same build and guards without deploying.
 
 - [x] **The repository is public** (2026-08-12). Pages does not publish from a
       private repo on the free plan, and going public was chosen over Pro.
+- [x] **Pages is enabled** (2026-12-05). Until it was, `actions/configure-pages`
+      failed inside the **build** job with "Get Pages site failed" — before the
+      deploy job started at all, which is why a green build log could still end
+      in a red run.
 - [ ] **Settings → Pages → Source = GitHub Actions**, not "Deploy from a branch".
-      The branch method runs Jekyll, which ignores `_astro/` for starting with an
-      underscore — the site would lose all its CSS and JS.
-
-These are two independent blockers and they fail in different places. With Pages
-never enabled, `actions/configure-pages` fails inside the **build** job with
-"Get Pages site failed" — before the deploy job starts at all, which is why a
-green build log can still end in a red run.
+      The workflow deploys either way, because it publishes its own artifact.
+      But with the branch source selected, GitHub also runs its own Jekyll
+      "pages build and deployment" on every push to `main`, and that run fails:
+      Jekyll cannot build this tree, and would drop `_astro/` (it ignores paths
+      starting with an underscore) if it could. Switching the source removes
+      the red run.
 
 **Pre-public check, run 2026-08-11 — clean.** Going public exposes every commit,
 not just the current tree, so this was checked across the whole history: no

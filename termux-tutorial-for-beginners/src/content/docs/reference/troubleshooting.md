@@ -1,4 +1,47 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Troubleshooting (Termux Tutorial Edition - v1.1)
+#     - File Name: troubleshooting.md
+#     - Relative Path: termux-tutorial-for-beginners/src/content/docs/reference/troubleshooting.md
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
+#       audit Dennis asked for: three fixes described what a phone does not show
+#       (a ❯ prompt, an already-ran storage setup, a repo checklist) and lost
+#       scripts had no restore steps. Corrected and added.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Symptom-by-symptom fixes for the problems beginners actually hit:
+#     mismatched install sources, a shell change that did not take, copy and
+#     paste, package errors, permission errors, lost files, background kills and
+#     failing mirrors. The learner arrives here from a lesson when a step did
+#     not behave as described.
+#
+# ✒ Key Features:
+#     - Each entry gives a cause and a fix
+#     - The two different "Permission denied" cases and how to tell them apart
+#     - Backup and restore commands for lost scripts
+#     - The phantom-process killer, with the phone-only and ADB fixes
+#     - termux-change-repo steps for switching mirror
+#
+# ✒ Other Important Information:
+#     - Dependencies: none to read; entries link to the lessons they come from
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+#     - Limitations: the termux-change-repo and termux-setup-storage prompts are
+#       worded from the series brief, not checked on a device in this revision
+# ==============================================================================
 title: Troubleshooting
 description: Fixes for the most common problems beginners hit with Termux.
 sidebar:
@@ -36,9 +79,10 @@ from Android's recent-apps screen does **not** stop it — it runs a foreground
 service specifically so that won't kill it.
 
 **Fix:** pull down the notification shade, find the Termux notification, and tap
-**Exit**. Then reopen Termux from your launcher. The prompt should end in `❯`.
-Still `$`? Another session was open — repeat. See [Upgrade Your Shell to
-Fish](/start/friendly-shell/).
+**Exit**. Then reopen Termux from your launcher. The prompt should now end in
+`>` — something like `u0_a123@localhost ~>`. (The `❯` in this site's practice
+terminals is only how they draw it.) Still `$`? Another session was open —
+repeat. See [Upgrade Your Shell to Fish](/start/friendly-shell/).
 
 ## Ctrl-V does nothing, and Ctrl-C killed my command instead of copying
 
@@ -85,10 +129,11 @@ apart: *are you trying to **run** a file, or just read or write one?*
 **Cause:** you haven't bridged Android storage yet, or you tapped Deny on the
 permission dialog.
 
-**Fix:** run `termux-setup-storage` and approve the Android dialog. If nothing
-appears — because the command thinks it already ran — grant it by hand at
+**Fix:** run `termux-setup-storage` and approve the Android dialog. If no dialog
+appears, grant it by hand at
 **Settings → Apps → Termux → Permissions → Files and media → Allow**, then run
-`termux-setup-storage` again. See [Bridging Android
+`termux-setup-storage` again. If it says `~/storage` already exists and asks
+whether to rebuild it, answer `y`. See [Bridging Android
 Storage](/foundations/storage/).
 
 ### You're trying to *run* a file that lives under `~/storage`
@@ -131,6 +176,20 @@ and nothing to run it with.
 Don't move your code itself into `~/storage/shared/` — that filesystem has no
 exec bit, so nothing there will run. See [Bridging Android
 Storage](/foundations/storage/).
+
+**Fix (if you made that backup):** on the fresh install, reconnect storage and
+unpack it into home:
+
+```bash
+termux-setup-storage
+cd ~
+tar xzf ~/storage/shared/termux-backups/projects-backup.tar.gz
+cat ~/storage/shared/termux-backups/packages.txt
+```
+
+The last line prints the saved package list. Run `pkg update`, then
+`pkg install` the names you still want. Without a backup there is nothing to
+recover: Android deleted the files along with the app's data.
 
 ## My session keeps dying in the background
 
@@ -204,10 +263,13 @@ termux-change-repo
 That opens a blue full-screen menu — an ncurses dialog, not a normal prompt, and
 it is nobody's idea of obvious:
 
-1. Move with the **arrow keys** (**Volume Up + W / S**) or the volume keys.
-2. Press **Space** to tick `Main repository`.
-3. Press **Enter** to confirm.
-4. Pick a mirror group near you, and **Enter** again.
+1. Move with the **arrow keys** — the arrows on the extra-keys rows, or
+   **Volume Up + W / S**.
+2. The first screen asks **Mirror group** or **Single mirror**. Highlight
+   **Mirror group**, press **Space** if it is not already selected, then
+   **Enter**.
+3. Highlight the group nearest you, press **Space** to select it, and **Enter**
+   again.
 
 When it exits you are back at a normal prompt. *Now* run:
 

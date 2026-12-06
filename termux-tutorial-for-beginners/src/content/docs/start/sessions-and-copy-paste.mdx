@@ -1,4 +1,48 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Sessions, Copy & Paste (Termux Tutorial Edition - v1.1)
+#     - File Name: sessions-and-copy-paste.mdx
+#     - Relative Path: termux-tutorial-for-beginners/src/content/docs/start/sessions-and-copy-paste.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
+#       audit Dennis asked for: clear-then-scroll-back failed in the practice
+#       terminal and can fail in Termux, so the page now teaches Ctrl-L. Adds
+#       the default extra-keys bar; Tab no longer accepts.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson five, the Android half of Termux. Covers the session drawer,
+#     long-press copy and paste, the scrollback, quitting through the
+#     notification, and the keys a soft keyboard lacks. The learner needs these
+#     gestures for every later lesson that pastes text or presses Ctrl.
+#
+# ✒ Key Features:
+#     - Session drawer steps: open, new session, switch, rename
+#     - Long-press Copy and Paste, and why Ctrl-C and Ctrl-V are not those
+#     - Scrollback: Ctrl-L keeps it, the clear command may not
+#     - The default extra-keys bar and the full volume-button table
+#     - A practice terminal for the shell half: whoami, pwd, ls -a, history
+#
+# ✒ Other Important Information:
+#     - Dependencies: the fish lesson (it refers back to the Exit action);
+#       TermuxTerminal.tsx, PracticeSection.astro, LessonComplete.tsx and
+#       Starlight's Steps component
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+#     - Limitations: the practice terminal keeps no scrollback after a clear, so
+#       the scrollback check is left for the device
+# ==============================================================================
 title: Sessions, Copy & Paste
 description: The Android half of Termux — running several terminals at once, copying and pasting without a Ctrl key, scrolling back, closing it properly, and the volume-key shortcuts for Esc, Tab and the arrows.
 sidebar:
@@ -95,10 +139,13 @@ Output that scrolls off the top is not gone — Termux keeps a **scrollback
 buffer**. Swipe up on the terminal with one finger to read back through it, and
 swipe down to return to the prompt.
 
-Worth knowing: `clear` (or <kbd class="tmx-kbd">Ctrl-L</kbd>, **Volume Down +
-L**) only pushes the screen down out of sight. Scroll up and it is all still
-there. That is a feature — you can clear the clutter without losing the error
-message you were about to read.
+Worth knowing: <kbd class="tmx-kbd">Ctrl-L</kbd> (**Volume Down + L**) only
+pushes the screen out of sight. Scroll back and it is all still there. That is a
+feature — you can clear the clutter without losing the error message you were
+about to read.
+
+The `clear` command is blunter: in Termux it can empty the scrollback as well.
+When you might still want what is above, reach for Ctrl-L.
 
 ## Closing Termux properly
 
@@ -127,24 +174,35 @@ a download going in session 2, switch to it and let it finish first.
 
 Your soft keyboard has letters, digits and punctuation. It has no **Esc**, no
 **Tab**, no **Ctrl**, no arrows — and the terminal wants all four. Termux solves
-this with the volume buttons, which stop changing the volume the moment Termux
-is on screen.
+this twice.
+
+The first answer is on screen already: the two rows of extra keys Termux draws
+above the keyboard on a fresh install.
+
+- **Top row:** `ESC` `/` `-` `HOME` `UP` `END` `PGUP`
+- **Bottom row:** `TAB` `CTRL` `ALT` `LEFT` `DOWN` `RIGHT` `PGDN`
+
+Tap one and it is pressed. `CTRL` and `ALT` stay lit until your next key, so
+`CTRL` then `C` is Ctrl-C.
+
+The second answer is the volume buttons, which stop changing the volume the
+moment Termux is on screen. They work even when that bar is hidden, and with
+both thumbs still on the keyboard.
 
 | Press | You get |
 | :---- | :------ |
 | **Volume Down** + a letter | **Ctrl** + that letter — `Ctrl-C`, `Ctrl-D`, `Ctrl-L`, all of them |
 | **Volume Up** + `E` | **Esc** |
-| **Volume Up** + `T` | **Tab** — completion, and accepting a fish suggestion |
+| **Volume Up** + `T` | **Tab** — completes the command or filename you've started |
 | **Volume Up** + `W` / `S` | **↑** / **↓** — walk back through your command history |
-| **Volume Up** + `A` / `D` | **←** / **→** — move along the line you're typing |
+| **Volume Up** + `A` / `D` | **←** / **→** — move along the line you're typing; → also accepts fish's grey suggestion |
 | **Volume Up** + `Q` or `K` | Show or hide the extra-keys row |
 | **Volume Up** + `L` | The pipe, &#124; — buried two taps deep on a phone |
 
 Those six letters are worth learning today, because they unlock the keys every
 remaining lesson asks for. In [Optimizing the
-Keyboard](/foundations/extra-keys/) you'll put the same keys on a permanent row
-of buttons above the keyboard — but the volume shortcuts always work, including
-on a fresh install with nothing configured.
+Keyboard](/foundations/extra-keys/) you'll rearrange the bar of extra keys to
+suit you — but the volume shortcuts always work, whatever that bar is showing.
 
 ## If you have a real keyboard
 
@@ -176,11 +234,15 @@ And the extra-keys row stays on screen with a hardware keyboard attached;
 
 The gestures above belong to the Android app, so they have nothing to do here —
 but the commands they wrap do. Run a few things, then `history` to see them
-listed, then `clear` and scroll back up to prove nothing was lost.
+listed.
+
+Save the scrollback test for your phone: run a few commands there, press
+**Volume Down + L**, then scroll back and find them all still there. This
+practice terminal keeps no scrollback past a clear, so it cannot show you that.
 
 <TermuxTerminal
   client:only="react"
-  hint="Try: whoami → pwd → ls -a → history → clear"
+  hint="Try: whoami → pwd → ls -a → history"
   height={360}
 />
 
@@ -193,10 +255,11 @@ listed, then `clear` and scroll back up to prove nothing was lost.
 - **Long-press the terminal** for Copy and Paste. Select text with the handles.
 - **`Ctrl-C` cancels, it does not copy** (**Volume Down + C**). `Ctrl-V` isn't
   paste either.
-- Swipe up to read the **scrollback**. `clear` hides output; it doesn't destroy
-  it.
+- Swipe up to read the **scrollback**. **Ctrl-L** (Volume Down + L) hides output
+  without destroying it; the `clear` command can wipe the scrollback too.
 - The notification's **Exit** is the real quit button, and it closes **every**
   session.
+- Termux's bar of extra keys has Esc, Tab, Ctrl and the arrows as buttons.
 - Volume Down = Ctrl. Volume Up + `E`/`T`/`W`/`S`/`A`/`D` = Esc, Tab and the
   arrows.
 

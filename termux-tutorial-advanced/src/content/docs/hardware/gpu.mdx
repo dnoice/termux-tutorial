@@ -1,4 +1,59 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Handing Work to the GPU (Termux Tutorial Edition - v1.1)
+#     - File Name: gpu.mdx
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/hardware/gpu.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Four gaps. The
+#       first step sent the learner to a login that cannot see the X socket,
+#       with the server stopped; it is now three explicit steps. The advice to
+#       put exports "above the line" in the launch script silently failed with
+#       the course's own ~/desktop.sh; they go inside the quoted command. The
+#       Zink command set a Mesa variable on the Android GLES server, which
+#       ignores it; the section now uses the Mesa-backed virgl_test_server and
+#       has the learner confirm the package with pkg search. And a caution
+#       claimed fish rejects VAR=value prefixes; it does not.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson seven of the advanced course, reached with a working container
+#     desktop. The learner finds out which renderer they are on, runs a virgl
+#     server on the Termux side so the container's OpenGL reaches the phone's
+#     GPU, and learns to verify the result rather than assume it.
+#
+# ✒ Key Features:
+#     - The check that anchors the lesson: glxinfo | grep -i "renderer string",
+#       with a table of what llvmpipe, softpipe, virgl and zink mean.
+#     - The GLES path: pkg install virglrenderer-android,
+#       virgl_test_server_android in its own session, GALLIUM_DRIVER=virpipe
+#       inside a --shared-tmp login.
+#     - The Zink path: pkg search virglrenderer, the Mesa-backed
+#       virgl_test_server --use-egl-surfaceless --use-gles, and vulkaninfo
+#       --summary to rule out software Vulkan.
+#     - A glxgears A/B test, a symptom table, and a plain statement that some
+#       devices have no working path.
+#
+# ✒ Other Important Information:
+#     - Dependencies: desktop/across-the-boundary (X server, --shared-tmp login,
+#       DISPLAY inside the container); x11-repo; imports LessonComplete and
+#       Starlight Steps.
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 8+ (the
+#       floor for Termux:X11); rendered by Astro + Starlight
+#     - Limitation: experimental and device-dependent. The Zink package name,
+#       its repository and the exact renderer strings were not checked on a
+#       device for this revision; the page has the learner confirm each.
+# ==============================================================================
 title: Handing Work to the GPU
 description: 'virglrenderer and mesa: bridging OpenGL to the phone GPU. Experimental, device-dependent, and honest about it.'
 sidebar:
@@ -35,11 +90,42 @@ Plugged in and off the bed sheets, if you're going to be at this a while.
 
 ## What you have been running on
 
-Before installing anything, find out what you already have. Log into the
-container the way [Living in the Container](/container/living-in-it/) set up,
-make sure `DISPLAY` points at the Termux:X11 server from [A Display Server on
-Android](/desktop/x11-server/), and install the one tool that answers the
-question:
+Before installing anything, find out what you already have. `glxinfo` is an X
+client, so it needs the same three pieces the last lesson lined up — and you
+shut all three down at the end of it. Bring them back, exactly as in [The
+Desktop in the Container](/desktop/across-the-boundary/):
+
+<Steps>
+
+1. **On the Termux side, start the display server** and open the Termux:X11 app
+   once:
+
+   ```bash
+   termux-x11 :0 &
+   ```
+
+2. **Log into the container with the shared tmp.** A login without the flag
+   cannot see the X socket, and every command below would fail with
+   `unable to open display`:
+
+   ```bash
+   proot-distro login debian --shared-tmp
+   ```
+
+   `debian --shared-tmp` is the same login if you saved the function in [Living
+   in the Container](/container/living-in-it/).
+
+3. **Inside, point at the display** — skip this if the line is already in the
+   container's `~/.bashrc`:
+
+   ```bash
+   export DISPLAY=:0
+   ```
+
+</Steps>
+
+No desktop is needed for this lesson; the server and one login are enough. Now
+install the one tool that answers the question:
 
 ```bash
 apt install mesa-utils
@@ -128,15 +214,16 @@ transport there is, not a toy mode.
 :::note[This is orthogonal to your display server]
 virgl handles *rendering*. Termux:X11 handles *display*. They are separate
 pieces and they fail separately — a broken `DISPLAY` looks exactly like a broken
-GPU from inside the container. If nothing appears on screen at all, re-check the
-display work from [Bringing Up XFCE](/desktop/xfce/) before you blame anything
-here.
+GPU from inside the container. If nothing appears on screen at all, walk the
+six tests in [The Desktop in the Container](/desktop/across-the-boundary/)
+before you blame anything here.
 :::
 
 ## Find out what you are working with
 
 Your odds are mostly decided by which GPU is in the phone. Ask Android
-directly, from the **Termux** side:
+directly, from the **Termux** side — open a second session for it and leave the
+container login where it is; you will come back to it:
 
 ```bash
 getprop ro.hardware.vulkan
@@ -167,8 +254,8 @@ There is no flag for this. It is a decision made below you.
 ## Install and start the server
 
 Everything in this section runs on the **Termux side**, not inside the
-container. The GPU packages live in Termux's separate X11 repository, which is
-itself just a package:
+container — the same second session you just used. The GPU packages live in
+Termux's separate X11 repository, which is itself just a package:
 
 <Steps>
 
@@ -238,8 +325,9 @@ not fix it.
 
 ## Point the container at it
 
-Now log into the container and tell Mesa to stop rendering and start
-forwarding.
+Now go back to the container session — the one you logged into with
+`--shared-tmp` at the top of this lesson — and tell Mesa to stop rendering and
+start forwarding.
 
 <Steps>
 
@@ -263,7 +351,9 @@ forwarding.
    ```
 
    You cannot add it to a session that is already running — log out and back
-   in. The same flag, for the same reason, as the desktop half of the course.
+   in, and `export DISPLAY=:0` again if it is not in the container's
+   `~/.bashrc`. The same flag, for the same reason, as the desktop half of the
+   course.
 
 2. **Select the driver.**
 
@@ -295,10 +385,24 @@ Set the variable, then start a desktop session from a different shell, and the
 session inherits nothing. This is the most common reason a setup "works" in a
 test and reverts to llvmpipe in real use.
 
-Put the exports in the container user's shell startup file, or — better for the
-session work from [The Desktop in the Container](/desktop/across-the-boundary/)
-— put them in the same script that launches the session, above the line that
-starts it. Variables have to exist *before* the process that reads them.
+Variables have to exist *before* the process that reads them, and they have
+to be set **on the container side**. For a login you type by hand, that is the
+container's `~/.bashrc`. For the `~/desktop.sh` script from [The Desktop in the
+Container](/desktop/across-the-boundary/), it is **inside the quoted command**,
+next to `DISPLAY`:
+
+```bash
+proot-distro login debian --shared-tmp -- /bin/bash -lc \
+  'export DISPLAY=:0 GALLIUM_DRIVER=virpipe; dbus-launch --exit-with-session xfce4-session'
+```
+
+Do not add an `export` line *above* the login in that script. That line runs on
+the Termux side, and variables set there do not cross the login — which is why
+the script already sets `DISPLAY` inside the quotes. You would get exactly the
+"still `llvmpipe`, no errors" symptom.
+
+The script does not start the virgl server either. Start that in its own
+session first, as above.
 :::
 
 ## Verify, do not assume
@@ -311,7 +415,7 @@ truth.
 | `llvmpipe` | **Software.** Nothing changed. The CPU is still doing all of it |
 | `softpipe` | Software, unoptimised. Same as above but slower |
 | `virgl` — usually with a GPU name in brackets | **The bridge is up.** The name in brackets is your actual GPU, reported back through the server |
-| `zink` | GL running on Vulkan on the real GPU — see the next section |
+| `zink`, usually inside the `virgl` brackets | The server side is rendering through Vulkan — see the next section |
 
 The exact wording varies with Mesa version and with what the server reports, so
 match on the substring, not on a whole line. `virgl` anywhere in the string is
@@ -351,48 +455,91 @@ one is representative.
 There is a second route, and on recent Adreno hardware it is often the better
 one.
 
-`virgl_test_server_android` has to render the commands it receives *somehow*.
-By default it uses the phone's OpenGL ES driver. **Zink** is a Mesa driver that
-implements OpenGL on top of **Vulkan** instead — so the server can take your
-container's GL stream and put it out through the phone's Vulkan driver, which on
-a lot of modern hardware is the better-supported and better-maintained of the
-two.
+`virgl_test_server_android` renders the commands it receives through the
+phone's own OpenGL ES driver, and that is the only thing it does. It is not
+built on Mesa, so **`GALLIUM_DRIVER=zink` has no effect on it** — set the
+variable in front of that server and you get the same GLES path as before, with
+nothing to tell you so.
+
+**Zink** is a Mesa driver that implements OpenGL on top of **Vulkan** instead.
+To use it, the server itself has to be the Mesa-backed build: a different
+package and a different command, `virgl_test_server`, which takes your
+container's GL stream and puts it out through the phone's Vulkan driver — on a
+lot of modern hardware the better-supported and better-maintained of the two.
 
 Nothing changes inside the container. You still use `GALLIUM_DRIVER=virpipe`
-there. The change is entirely in how you start the server on the Termux side:
+there. The change is entirely in which server you run on the Termux side.
 
-```bash
-GALLIUM_DRIVER=zink \
-MESA_GL_VERSION_OVERRIDE=4.3COMPAT \
-MESA_GLES_VERSION_OVERRIDE=3.2 \
-MESA_NO_ERROR=1 \
-virgl_test_server_android
-```
+<Steps>
 
-Reading that line, because you should not run environment variables you cannot
-explain:
+1. **Find the package on your own device.**
+
+   ```bash
+   pkg search virglrenderer
+   ```
+
+   You already have `virglrenderer-android`. The one to look for is the
+   Mesa/Zink build — `virglrenderer-mesa-zink` at the time of writing. If your
+   list spells it differently, use what your list says.
+
+   If nothing like it is listed, make sure the X11 repository from
+   [A Display Server on Android](/desktop/x11-server/) is still enabled —
+   `pkg install x11-repo`, then `pkg update` — and search again. Still
+   nothing? Then your repositories do not carry a Zink build today. Stop here
+   and stay on the GLES path, which you have already proven; do not go looking
+   for a build on a random website.
+
+2. **Install it.**
+
+   ```bash
+   pkg install virglrenderer-mesa-zink
+   ```
+
+3. **Stop the GLES server** if it is still running —
+   <kbd class="tmx-kbd">Ctrl-C</kbd> in its session. Run one server at a time:
+   the container has one socket to talk to, `/tmp/.virgl_test`, and you want
+   to know which server is behind it.
+
+4. **Start the Mesa-backed server**, in that same session:
+
+   ```bash
+   GALLIUM_DRIVER=zink \
+   MESA_GL_VERSION_OVERRIDE=4.3COMPAT \
+   MESA_GLES_VERSION_OVERRIDE=3.2 \
+   MESA_NO_ERROR=1 \
+   virgl_test_server --use-egl-surfaceless --use-gles
+   ```
+
+5. **Ask the question again, inside the container.**
+
+   ```bash
+   glxinfo | grep -i "renderer string"
+   ```
+
+   Still `virgl` — the container's half has not changed — but the part in
+   brackets should now mention `zink` as well as your GPU. If it reads exactly
+   as it did before, look at which server is actually running in the other
+   session before you conclude anything.
+
+</Steps>
+
+Reading that command, because you should not run environment variables you
+cannot explain:
 
 - **`GALLIUM_DRIVER=zink`** — the actual change. Render through Vulkan.
 - **`MESA_GL_VERSION_OVERRIDE` / `MESA_GLES_VERSION_OVERRIDE`** — tell Mesa to
   *claim* a higher API version than it worked out on its own. Many applications
   check the version and refuse to start rather than degrade.
 - **`MESA_NO_ERROR=1`** — skip GL error checking for a little speed.
+- **`--use-egl-surfaceless --use-gles`** — give the server a GLES context with
+  no window behind it. It never draws to a screen of its own; it only renders
+  what the container sends.
 
-:::caution[If your Termux shell is fish, that line will not run]
-`VAR=value command` is **bash syntax**, and it is a syntax error in fish — which
-is the shell course one had you install. Fish will complain about an unknown
-command rather than about the variables, so the error points nowhere useful.
-
-`env` works in both, and is the version to keep:
-
-```bash
-env GALLIUM_DRIVER=zink MESA_GL_VERSION_OVERRIDE=4.3COMPAT \
-    MESA_GLES_VERSION_OVERRIDE=3.2 MESA_NO_ERROR=1 \
-    virgl_test_server_android
-```
-
-Inside the container this doesn't come up — Debian's shell is bash, so the
-prefix form is fine there. It is only the Termux side that bites.
+:::note[Variables in front of a command]
+`NAME=value command` sets those variables for that one command and nothing
+after it. It works the same in bash and in the fish from course one, including
+across the `\` line breaks above. `env NAME=value command` is the long way of
+writing the same thing.
 :::
 
 :::caution[The version overrides are a promise you may not be able to keep]
@@ -409,7 +556,8 @@ something, and suspect them first when an app renders nonsense.
 ### Zink needs real Vulkan, and "Vulkan" is not proof of hardware
 
 This is the trap worth the whole section. Before Zink is worth trying, check
-what Vulkan you actually have, from the Termux side:
+what Vulkan you actually have, from the Termux side. If you would rather know
+before the download in step 2 above, run this first:
 
 ```bash
 pkg install vulkan-tools
@@ -435,8 +583,9 @@ pkg search vulkan
 pkg search mesa
 ```
 
-The one name that has been stable is `virglrenderer-android`. Around it, read
-what your repository actually offers today.
+The one name that has been stable is `virglrenderer-android`. Around it —
+the Zink build of the server included — read what your repository actually
+offers today.
 :::
 
 :::caution[`ZINK_DESCRIPTORS=lazy` in older guides]
@@ -476,8 +625,12 @@ The container works. The desktop works. Those did not depend on this.
 :::tip[Roll back cleanly if you want the space]
 Nothing here is sticky. Stop the server, remove the exports from wherever you
 put them, and everything falls back to llvmpipe on its own. If you want the
-packages gone too, `pkg uninstall virglrenderer-android` and you are back where
-you started with no residue.
+packages gone too, `pkg uninstall virglrenderer-android` — and the Zink build,
+if you installed it — and you are back where you started with no residue.
+
+Either way, when you are finished for the day: `exit` the container,
+<kbd class="tmx-kbd">Ctrl-C</kbd> the virgl server in its session, and
+`pkill termux-x11`. All three keep costing battery until you do.
 :::
 
 ## What this buys, and what it does not
@@ -519,12 +672,15 @@ side of the wall.
   then run the server **in its own session** so you can see it fail.
 - Container side: `export GALLIUM_DRIVER=virpipe`, confirm `/tmp/.virgl_test` is
   visible, and re-read the renderer string. `virgl` in it is the win.
-- `export` reaches only the shell you typed it in — put it in the script that
-  launches your session, not in a terminal beside it.
+- `export` reaches only the shell you typed it in, and Termux-side variables do
+  not cross the login. Put it in the container's `~/.bashrc`, or inside the
+  quoted command in `~/desktop.sh` — not on a line above the login.
 - **Zink** renders the server's side through Vulkan instead of GLES, which is
-  often better on Adreno — but check `vulkaninfo --summary` first, because
-  SwiftShader and lavapipe are software Vulkan and Zink on those is slower than
-  doing nothing.
+  often better on Adreno. It needs the Mesa-backed server —
+  `virgl_test_server --use-egl-surfaceless --use-gles`, from the package
+  `pkg search virglrenderer` shows you — because `virgl_test_server_android` is
+  the GLES path only. Check `vulkaninfo --summary` first: SwiftShader and
+  lavapipe are software Vulkan, and Zink on those is slower than doing nothing.
 - `MESA_GL_VERSION_OVERRIDE` changes a reported number, not a capability.
   Suspect it first when something renders garbage.
 - It gets hot, it throttles, and on a lot of phones it will not work at all —

@@ -1,4 +1,49 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Your First Session (Termux Tutorial Edition - v1.1)
+#     - File Name: first-session.mdx
+#     - Relative Path: termux-tutorial-for-beginners/src/content/docs/start/first-session.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
+#       audit Dennis asked for: the page said Tab accepts fish's suggestion and
+#       history is numbered (true only here and in bash), and never mentioned
+#       the default extra-keys bar. Now matches a phone.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson three. The learner runs their first commands — whoami, pwd, ls, pkg
+#     update, pkg install — in the practice terminal on the page, before
+#     touching the device. It also introduces the keys a phone keyboard lacks
+#     and how Termux supplies them.
+#
+# ✒ Key Features:
+#     - A four-step walk-through run in a practice terminal that starts with
+#       nothing installed and no package lists
+#     - A table of what each command did
+#     - Handy keys table: history arrows, → to accept a suggestion, Tab to
+#       complete, Ctrl-C and Ctrl-L, each with its volume-button equivalent
+#     - How history output differs between bash, fish and the practice terminal
+#
+# ✒ Other Important Information:
+#     - Dependencies: the install lesson; TermuxTerminal.tsx,
+#       PracticeSection.astro, LessonComplete.tsx and Starlight's Steps
+#       component
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+#     - Limitations: the practice terminal is a simulator: Tab there also takes
+#       the grey suggestion, which real fish does not do
+# ==============================================================================
 title: Your First Session
 description: Run your first real Termux commands in a live, interactive terminal.
 sidebar:
@@ -16,11 +61,14 @@ device. Mistakes are free. Make a bunch.
 
 :::tip[How the practice terminal works]
 This is a **fish**-style shell. As you type, grey text suggests a completion from
-your history or the command list — press **→** or **Tab** to accept it. Valid
-commands turn **cyan**; typos turn **red**.
+your history or the command list — press **→** to accept it. (Here **Tab** takes
+it too. In real fish, Tab completes the word you're typing and only → takes the
+grey suggestion.) Valid commands turn **cyan**; typos turn **red**.
 
-Neither key is on an Android soft keyboard, which is a real problem and has a
-real answer: in Termux, **Volume Up + D** is → and **Volume Up + T** is Tab. The
+Neither key is on an Android soft keyboard, which is a real problem and has two
+real answers. Termux draws a bar of extra keys above the keyboard — `ESC`,
+`TAB`, `CTRL`, `ALT` and the arrows are all on it — and the volume buttons work
+as well: **Volume Up + D** is → and **Volume Up + T** is Tab. The
 [Handy keys](#handy-keys) table below has the full set.
 
 Real Termux ships with **bash**, which is plainer than this — no grey ghost
@@ -61,18 +109,24 @@ Fish](/start/friendly-shell/).
 
 ## Handy keys
 
-Every key here has a phone equivalent in the right-hand column — none of these
-are on an Android soft keyboard, so the volume buttons stand in for them.
+Every key here has a phone equivalent in the right-hand column. None of these
+are on an Android soft keyboard: Termux's bar of extra keys above the keyboard
+has the arrows, `TAB` and `CTRL` as buttons, and the volume buttons stand in for
+them too.
 
 | Key | Does | On a phone |
 | :-- | :--- | :--------- |
 | **↑** / **↓** | Walk back and forward through your command history | **Volume Up + W** / **Volume Up + S** |
-| **Tab** or **→** | Accept the grey autosuggestion | **Volume Up + T** / **Volume Up + D** |
+| **→** | Accept the grey autosuggestion | **Volume Up + D** |
+| **Tab** | Complete the command or filename you've started (in the practice terminal it also takes the grey suggestion) | **Volume Up + T** |
 | **Ctrl-C** | Cancel the running command or the line you're typing | **Volume Down + C** |
 | **Ctrl-L** | Clear the screen | **Volume Down + L** |
 
-`history` does the same job as ↑ when ↑ is too slow: it prints the whole list,
-numbered. It's a command, not a key — try it above once you've run a few things.
+`history` does the same job as ↑ when ↑ is too slow: it prints the whole list.
+It's a command, not a key — try it above once you've run a few things. Here, and
+in bash, the list is numbered with the oldest command first. fish lists the
+newest first, with no numbers. If a long list ever fills the screen and waits,
+press `q` to leave it.
 
 :::tip[Your volume buttons are the keys you're missing]
 While Termux is on screen the volume buttons stop changing the volume and become
@@ -86,8 +140,9 @@ nothing happens.
 
 That is the whole trick, and it works on a fresh install with nothing
 configured. [Sessions, Copy & Paste](/start/sessions-and-copy-paste/) has the
-full table; [Optimizing the Keyboard](/foundations/extra-keys/) turns them into
-a permanent row of buttons.
+full table; [Optimizing the Keyboard](/foundations/extra-keys/) rearranges the
+bar of extra keys Termux draws above the keyboard, so the ones you use most are
+one tap away.
 :::
 
 ## Next

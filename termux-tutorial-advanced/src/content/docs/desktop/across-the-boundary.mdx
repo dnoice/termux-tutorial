@@ -1,4 +1,51 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: The Desktop in the Container (Termux Tutorial Edition - v1.1)
+#     - File Name: across-the-boundary.mdx
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/desktop/across-the-boundary.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Three gaps on
+#       the path. The shutdown said to Ctrl-C a server the lesson had started in
+#       the background, which leaves it running; it now uses pkill. The start
+#       sequence restarted a server and a login the clock test had already left
+#       running; it now says which steps to skip. And the page typed the login
+#       by hand after lesson three said never to, so it now names `debian
+#       --shared-tmp` as the same login with the bind kept.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson six of the advanced course, reached with the display server and the
+#     Termux-side XFCE each working alone. The learner shares Termux's tmp
+#     directory into the Debian container, installs XFCE there, and runs the
+#     container's desktop on the native X server.
+#
+# ✒ Key Features:
+#     - The architecture: server native, clients in the container, the X socket
+#       shared through --shared-tmp.
+#     - A marker-file test that proves the shared /tmp, then xdpyinfo and xclock
+#       from inside the container before any desktop is started.
+#     - The seven-step start sequence and the ~/desktop.sh script that wraps it.
+#     - Six independent tests for a black screen, in chain order, and a shutdown
+#       that stops the backgrounded server with pkill termux-x11.
+#
+# ✒ Other Important Information:
+#     - Dependencies: desktop/x11-server and desktop/xfce both working; the
+#       Debian container and the `debian` login function from
+#       container/living-in-it; imports LessonComplete and Starlight Steps.
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 8+ (the
+#       floor for Termux:X11); rendered by Astro + Starlight
+# ==============================================================================
 title: The Desktop in the Container
 description: Server on the host, session in the container, a shared socket as the tether. The hardest setup in the series.
 sidebar:
@@ -120,6 +167,17 @@ the flag afterwards — you have to exit and log in again.
 
 This is the single most common cause of "it worked yesterday". Yesterday you
 typed the flag.
+:::
+
+:::note[`debian --shared-tmp` is the same login, with your bind]
+[Living in the Container](/container/living-in-it/) had you save the login as a
+`debian` function so that `~/code` is always bound in. That function passes
+extra flags through, so everywhere this lesson and the next two write
+`proot-distro login debian --shared-tmp`, typing `debian --shared-tmp` gives you
+the shared `/tmp` **and** keeps `/root/code` pointing at your Termux folder.
+
+If you never saved the function, the long form works exactly as written — just
+remember that `/root/code` is not your Termux folder in that session.
 :::
 
 :::tip[Use `$TMPDIR`, not the literal path]
@@ -275,7 +333,9 @@ container's shell is bash.
 :::
 
 Now test it, with the clock, before a desktop is anywhere near the picture.
-Make sure Termux:X11 is running on the native side first, then inside:
+Make sure Termux:X11 is running on the native side first — you stopped it at
+the end of the last lesson, so in a native Termux session run `termux-x11 :0 &`
+and open the Termux:X11 app once. Then, inside the container:
 
 ```bash
 xdpyinfo | head -n 3
@@ -306,6 +366,12 @@ splits the problem in half, and it does it in about four seconds.
 
 Stop the native XFCE session from the last lesson before you do this. Two
 desktops on one display is its own mess — see the failure catalogue below.
+
+The steps below are the whole sequence from a cold start, which is what you
+will type tomorrow. **If you are still logged in from the clock test, with the
+server running**, steps 2 to 5 are already done: take the wake lock (step 1)
+from a second Termux session, then go straight to step 6. Starting the server a
+second time only gets you `Make sure an X server isn't already running`.
 
 <Steps>
 
@@ -380,6 +446,10 @@ proot-distro login debian --shared-tmp -- /bin/bash -lc \
 ```
 
 `chmod +x ~/desktop.sh` and run it with `~/desktop.sh`.
+
+A script cannot call your fish `debian` function, so this login carries no
+`--bind`. If you want `~/code` reachable from the desktop, add
+`--bind $HOME/code:/root/code` right after `--shared-tmp`.
 
 :::caution[That `sleep 3` is a race, and it is honest about being one]
 The container needs the socket to already exist when it connects, and there is
@@ -577,12 +647,17 @@ your phone is paying in software. Everything feels faster the moment it is off.
 
 Log out from inside XFCE (**Applications → Log Out**), which ends
 `xfce4-session` and returns your container prompt. Then `exit` the container,
-<kbd class="tmx-kbd">Ctrl-C</kbd> (**Volume Down + C**) the `termux-x11` job, and
-release the wake lock:
+and back on the Termux side stop the display server and release the wake lock:
 
 ```bash
+pkill termux-x11
 termux-wake-unlock
 ```
+
+<kbd class="tmx-kbd">Ctrl-C</kbd> does not do it here: you started the server
+with `&`, and a backgrounded job never sees that key. The same two commands
+finish the job after `~/desktop.sh`, which leaves its server running when the
+session ends.
 
 If the session wedges instead of exiting, `pkill -f xfce4-session` inside the
 container ends it without taking the container down with it.

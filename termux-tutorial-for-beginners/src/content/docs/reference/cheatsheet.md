@@ -1,4 +1,45 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Command Cheatsheet (Termux Tutorial Edition - v1.1)
+#     - File Name: cheatsheet.md
+#     - Relative Path: termux-tutorial-for-beginners/src/content/docs/reference/cheatsheet.md
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
+#       audit Dennis asked for: rows for Tab, history and clear described the
+#       practice terminal rather than a phone, and nano and the restore commands
+#       were missing. Corrected and added.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     A one-page reference to every command, key and gesture the beginner course
+#     teaches, grouped by topic with a link back to the lesson for each group.
+#     The learner reaches it from any lesson or from Where to Next, and it
+#     prints as a reference card.
+#
+# ✒ Key Features:
+#     - Tables for the shell, pkg, shell syntax, navigation, files and archiving
+#     - The backup sequence and the matching restore sequence
+#     - Shell keys and phone-key tables with volume-button equivalents
+#     - Session gestures, key file paths and the three golden rules
+#     - A print button
+#
+# ✒ Other Important Information:
+#     - Dependencies: none to read; each section links to the lesson that
+#       teaches it
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+# ==============================================================================
 title: Command Cheatsheet
 description: Every command from the beginner course in one scannable reference.
 sidebar:
@@ -99,6 +140,7 @@ Taught in [Files & Folders](/foundations/files-and-folders/).
 | `mv <src> <dst>` | Move or rename |
 | `rm <file>` | Delete a file |
 | `rm -r <dir>` | Delete a directory and its contents |
+| `nano <file>` | Edit a file in the terminal (`pkg install nano`). **Ctrl-O**, **Enter** saves; **Ctrl-X** exits — Vol-Down + O, Enter, Vol-Down + X |
 | `chmod +x <file>` | Make a file runnable — then `./<file>` to run it. *Not drilled in a lesson; it comes up in [Where to Next](/where-next/)'s first project.* |
 
 :::caution
@@ -116,7 +158,7 @@ Taught in [Files & Folders](/foundations/files-and-folders/) and
 | :------ | :--- |
 | `tar czf <archive.tar.gz> -C <dir> <name>` | Pack a folder into one compressed file |
 | `tar tzf <archive.tar.gz>` | List what's inside, without unpacking |
-| `tar xzf <archive.tar.gz>` | Unpack it |
+| `tar xzf <archive.tar.gz>` | Unpack it, into the folder you are in |
 
 The full backup habit — the archive **and** the package list, because
 uninstalling Termux takes both:
@@ -125,6 +167,16 @@ uninstalling Termux takes both:
 mkdir -p ~/storage/shared/termux-backups
 tar czf ~/storage/shared/termux-backups/projects-backup.tar.gz -C ~ projects
 pkg list-installed > ~/storage/shared/termux-backups/packages.txt
+```
+
+And the way back, on a fresh Termux after a reinstall. The last line prints the
+saved list; `pkg install` the names you still want from it:
+
+```bash
+termux-setup-storage
+cd ~
+tar xzf ~/storage/shared/termux-backups/projects-backup.tar.gz
+cat ~/storage/shared/termux-backups/packages.txt
 ```
 
 ## Storage & device
@@ -146,13 +198,14 @@ press when the key isn't on your soft keyboard — which is all of them.
 | Command / key | Does | On a phone |
 | :------------ | :--- | :--------- |
 | `whoami` | Show your username | — |
-| `clear` | Clear the screen | — |
-| `history` | Show past commands, numbered | — |
-| **Ctrl-L** | Clear the screen | Vol-Down + L |
+| `clear` | Clear the screen — in Termux this can empty the scrollback too | — |
+| `history` | Show past commands (bash numbers them, oldest first; fish lists newest first, unnumbered) | — |
+| **Ctrl-L** | Clear the screen, keeping the scrollback | Vol-Down + L |
 | **Ctrl-C** | Cancel the running command — **not** copy | Vol-Down + C |
 | **Ctrl-D** | End input (saves a `cat >`) — or close the session | Vol-Down + D |
 | **↑ / ↓** | Cycle through command history | Vol-Up + W / S |
-| **Tab** or **→** | Accept the autosuggestion / auto-complete | Vol-Up + T / D |
+| **→** | Accept fish's grey autosuggestion (so does **Ctrl-F**) | Vol-Up + D |
+| **Tab** | Auto-complete a command or filename | Vol-Up + T |
 | **Esc** | Leave insert mode in `vim`, cancel a menu | Vol-Up + E |
 
 ## Sessions & gestures
@@ -167,12 +220,16 @@ app gestures, not commands — nothing to type.
 | **Long-press a session** in the drawer | Rename it |
 | **Long-press the terminal** | Copy · Paste · More |
 | Long-press → **More** → **Select URL** | Every link on screen, as a tappable list |
-| **Swipe up** on the terminal | Scroll back through output `clear` pushed away |
+| **Swipe up** on the terminal | Scroll back through earlier output — Ctrl-L keeps it there, `clear` may not |
 | Notification shade → **Exit** | Quit Termux properly — ends **every** session |
 | Notification shade → **Acquire wakelock** | Keep a long job alive with the screen off |
 | `exit` | Close the current session only |
 
 ## Phone keys (no physical keyboard needed)
+
+Termux's default extra-keys rows already put **ESC**, **TAB**, **CTRL**, **ALT**
+and the arrows on screen as buttons. The volume keys below do the same jobs,
+and keep working when those rows are hidden.
 
 | Press | Acts as |
 | :---- | :------ |
@@ -200,7 +257,7 @@ previous), **Ctrl-Alt-1**…**9** (jump to a session) and **Ctrl-Alt-V** (paste)
 | `~` | Home directory — **where code goes**. Wiped on uninstall, so back it up. |
 | `$PREFIX` | Where installed packages live. Also wiped on uninstall. |
 | `~/storage/shared` | Android internal storage — documents, media, backups. **No permission bits: scripts can't run here.** |
-| `~/.termux/termux.properties` | Termux interface settings (extra-keys, etc.) |
+| `~/.termux/termux.properties` | Termux interface settings (extra-keys, etc.). Lines starting with `#` are comments. |
 
 ## Golden rules
 

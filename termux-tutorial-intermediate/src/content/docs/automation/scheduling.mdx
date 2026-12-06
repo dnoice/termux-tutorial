@@ -1,4 +1,54 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Making It Run Itself (Termux Tutorial Edition - v1.1)
+#     - File Name: scheduling.mdx
+#     - Relative Path: termux-tutorial-intermediate/src/content/docs/automation/scheduling.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — From the
+#       learner-path audit Dennis asked for so a learner can work start to
+#       finish without gaps. Gaps closed: the EDITOR setting did not persist for
+#       fish; the Termux:Boot script ran sv with no supervisor started, so cron
+#       never came back after a reboot; the job-scheduler example could never
+#       show that it fired; the Doze text contradicted the wake-lock advice.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic -
+#       Claude Opus 5] — The page as written before this header; that history
+#       is in git log.
+#
+# ✒ Description:
+#     Lesson five. The learner schedules battery-check with cron, learns why
+#     Android stops it overnight (Doze, App Standby, the phantom process
+#     killer), then hands the job to termux-job-scheduler and makes cron survive
+#     a reboot with Termux:Boot.
+#
+# ✒ Key Features:
+#     - cronie + termux-services, sv-enable crond, and a first crontab with
+#       EDITOR set for fish or bash
+#     - The three cron traps: PATH, lost output, and the % character
+#     - termux-job-scheduler through a battery-job wrapper that logs each run,
+#       with a "success looks like" check
+#     - A Termux:Boot script that sources profile.d/start-services.sh, verified
+#       by ~/boot.log
+#     - The cron versus job-scheduler decision table
+#
+# ✒ Other Important Information:
+#     - Dependencies: automation/shell-scripts (~/bin/battery-check); nano from
+#       course one; termux-api and the Termux:API app; the Termux:Boot app for
+#       the last section; imports LessonComplete.tsx and Starlight Steps
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+, with
+#       the Termux:API app from the same source; rendered by Astro + Starlight
+#     - Limitations: no practice terminal; job timing, Doze and vendor battery
+#       managers vary by device and Android version.
+# ==============================================================================
 title: Making It Run Itself
 description: Put your script on a schedule with cron, find out why Android keeps killing it, and hand the job to Android's own scheduler instead.
 sidebar:
@@ -7,6 +57,12 @@ sidebar:
 
 import LessonComplete from '../../../components/profile/LessonComplete.tsx';
 import { Steps } from '@astrojs/starlight/components';
+
+{/* Links into the beginner course. It is a sibling project that sits outside
+    this course's base, and a raw <a href> in MDX bypasses rehypeBasePaths, so
+    the URL is derived from BASE_URL — the same derivation where-next.mdx uses
+    for SERIES. Never hardcode the series path here. */}
+export const C1 = `${import.meta.env.BASE_URL.replace(/\/$/, '').replace(/\/[^/]+$/, '')}/beginner`;
 
 Your script works. You ran it, it did the thing, you were pleased with
 yourself. Now you want it to do the thing at 7am, without you.
@@ -75,14 +131,33 @@ ls $PREFIX/var/service
 <Steps>
 
 1. **Give cron an editor to open.** `crontab -e` launches whatever `$EDITOR`
-   says, and on a fresh Termux that variable is usually empty.
+   says, and on a fresh Termux that variable is usually empty. Set it once, in
+   the form your shell keeps:
 
-   ```bash
-   export EDITOR=nano
+   ```fish
+   # fish
+   set -Ux EDITOR nano
    ```
 
-   Put that line in `~/.bashrc` so you only do it once. (`~` is
-   **Volume Up + H**.)
+   ```bash
+   # bash
+   echo 'export EDITOR=nano' >> ~/.bashrc
+   source ~/.bashrc
+   ```
+
+   `set -Ux` makes a fish *universal* variable: set once, handed to every
+   program fish starts, and still there after a restart, with no config file to
+   edit. fish never reads `~/.bashrc`, so the bash lines do nothing for it.
+   (`~` is **Volume Up + H**.)
+
+   Check it took — this should print `nano`:
+
+   ```bash
+   echo $EDITOR
+   ```
+
+   If `nano` itself is missing (`which nano` prints nothing), install it:
+   `pkg install nano`.
 
 2. **Open your crontab.**
 
@@ -96,9 +171,10 @@ ls $PREFIX/var/service
    */15 * * * * /data/data/com.termux/files/home/bin/battery-check
    ```
 
-4. **Save and exit.** In nano that's **Ctrl-O**, **Enter**, then **Ctrl-X** —
-   or **Volume Down + O**, **Enter**, **Volume Down + X** if you never built
-   that extra-keys row.
+4. **Save and exit.** In nano that's **Ctrl-O**, **Enter**, then **Ctrl-X**.
+   For Ctrl, tap `CTRL` on the <a href={`${C1}/foundations/extra-keys/`}>extra-keys bar from course one</a>
+   and then the letter, or hold Volume Down: **Volume Down + O**, **Enter**,
+   **Volume Down + X**.
 
 5. **Confirm cron accepted it.** On exit, cron prints
    `crontab: installing new crontab`. Read it back:
@@ -234,8 +310,9 @@ From Android 6 onward: screen off, unplugged, and stationary for a while puts
 the device into **Doze**. Background CPU and network are deferred into
 occasional maintenance windows, alarms are batched, and Google's own
 documentation is blunt about the part that matters here — in Doze, the system
-ignores wake locks. A daemon that wants to check the time every minute is
-exactly the behaviour Doze exists to prevent.
+ignores wake locks, unless the app holding one has been exempted from battery
+optimisation. A daemon that wants to check the time every minute is exactly the
+behaviour Doze exists to prevent.
 
 ### App Standby
 
@@ -280,8 +357,9 @@ Android.
 
 On top of all of that, manufacturers add their own battery managers, and some
 of them are far more aggressive than stock Android. Start at
-**Settings → Apps → Termux → Battery → Unrestricted** (the wording varies), and
-if your phone is a Xiaomi, Samsung, Huawei, OnePlus or Oppo, look up your exact
+**Settings → Apps → Termux → Battery → Unrestricted** (the wording varies) —
+that switch is also the battery-optimisation exemption Doze asks about, so it
+matters on every phone, not only the aggressive ones. And if your phone is a Xiaomi, Samsung, Huawei, OnePlus or Oppo, look up your exact
 model at [dontkillmyapp.com](https://dontkillmyapp.com) — it's a catalogue of
 which switch each vendor hid where.
 
@@ -297,7 +375,11 @@ While the lock is held, Termux's notification in your shade says so.
 
 **What it buys you:** the CPU doesn't sleep, so a job scheduled for 03:00 has a
 realistic chance of running at 03:00 instead of whenever the phone next wakes
-up on its own.
+up on its own. That holds through Doze only if Termux is also set to
+**Unrestricted** in Android's battery settings, as above: Doze ignores a wake
+lock held by an app that is still battery-optimised, so the lock and the
+exemption work as a pair. Termux may offer the exemption itself the first time
+you take the lock — accept it.
 
 **What it costs you:** letting the CPU sleep is the single largest battery
 saving Android has, and you are switching it off. Expect a visibly worse
@@ -349,16 +431,42 @@ how to read.
    chmod +x ~/bin/battery-check
    ```
 
-2. **Schedule it.** Roughly every 15 minutes, but only on unmetered Wi-Fi,
-   only while charging, and surviving reboots:
+2. **Give the job somewhere to write.** A scheduled job has no terminal, and
+   `battery-check` only posts a notification when the battery is low *and*
+   draining — so on a healthy battery a correctly scheduled job would show you
+   nothing at all. Wrap it in a script that logs every run. Start it with
+   `cat > ~/bin/battery-job`, paste this, then **Ctrl-D**
+   (**Volume Down + D**):
+
+   ```sh
+   #!/data/data/com.termux/files/usr/bin/sh
+   # The same PATH line you gave cron, so battery-check finds its commands.
+   export PATH=/data/data/com.termux/files/usr/bin
+   log=/data/data/com.termux/files/home/job.log
+   date >> "$log"
+   /data/data/com.termux/files/home/bin/battery-check >> "$log" 2>&1
+   ```
+
+   Make it executable and run it once by hand:
+
+   ```bash
+   chmod +x ~/bin/battery-job
+   ~/bin/battery-job
+   cat ~/job.log
+   ```
+
+   The log should hold a timestamp, and under it whatever `battery-check`
+   printed — usually its one-line `nothing to do` answer.
+
+3. **Schedule it.** Roughly every 15 minutes, but only on unmetered Wi-Fi, and
+   surviving reboots:
 
    ```bash
    termux-job-scheduler \
-     --script /data/data/com.termux/files/home/bin/battery-check \
+     --script /data/data/com.termux/files/home/bin/battery-job \
      --job-id 1 \
      --period-ms 900000 \
      --network unmetered \
-     --charging true \
      --persisted true
    ```
 
@@ -366,13 +474,30 @@ how to read.
    the extra-keys row — a single space after one breaks it. Typing it as one
    long line is completely fine.
 
-3. **Check what you actually scheduled.**
+   `--charging true` (in the table below) would add "only while charging". It
+   is left off here on purpose: `battery-check` only speaks up while the
+   battery is draining, so a job that may only run on the charger would never
+   have anything to say.
+
+4. **Check what you actually scheduled.**
 
    ```bash
    termux-job-scheduler --pending
    ```
 
-4. **Cancel it when you're done experimenting.**
+5. **Watch it fire.** Leave the phone on Wi-Fi, go and do something else for
+   half an hour, then read the log again:
+
+   ```bash
+   cat ~/job.log
+   ```
+
+   **Success looks like:** timestamps you did not put there, roughly fifteen
+   minutes apart, each followed by `battery-check`'s answer. If nothing new has
+   arrived after an hour, check that `--pending` still lists job 1 and that
+   Wi-Fi is on — `--network unmetered` holds the job back without it.
+
+6. **Cancel it when you're done experimenting.**
 
    ```bash
    termux-job-scheduler --cancel --job-id 1
@@ -428,7 +553,7 @@ This is the whole decision, on one screen:
 | **Finest interval** | one minute | 15 minutes, enforced by Android |
 | **Punctuality** | to the minute, *if* the CPU is awake | approximate, always |
 | **Needs** | `cronie` + `termux-services` running | `termux-api` + the Termux:API app |
-| **Survives Doze** | no — needs a wake lock | yes; Android defers, then runs it |
+| **Survives Doze** | only with a wake lock *and* the battery exemption | yes; Android defers, then runs it |
 | **Survives reboot** | only via Termux:Boot | `--persisted true` |
 | **Wait for Wi-Fi / charging** | no | `--network`, `--charging` |
 | **A missed run** | skipped, silently | deferred, runs in the next window |
@@ -469,13 +594,24 @@ anything cron-based does.
    mkdir -p ~/.termux/boot
    ```
 
-4. **Write a boot script** at `~/.termux/boot/start-services.sh`:
+4. **Write a boot script** at `~/.termux/boot/start-services.sh`. Start it
+   with `cat > ~/.termux/boot/start-services.sh`, paste this, then **Ctrl-D**
+   (**Volume Down + D**):
 
    ```sh
    #!/data/data/com.termux/files/usr/bin/sh
    termux-wake-lock
-   sv up crond
+   . /data/data/com.termux/files/usr/etc/profile.d/start-services.sh
+   date >> /data/data/com.termux/files/home/boot.log
    ```
+
+   The third line is the one that does the work, and it begins with a dot and
+   a space. `sv` only ever talks to the service supervisor, and until now your
+   login shell has been starting that supervisor for you — which a boot script
+   is not. That line reads in the file `termux-services` installed for exactly
+   this job: it starts the supervisor, and the supervisor starts everything
+   you `sv-enable`d, `crond` included. The last line leaves a timestamp, so
+   you can prove the script ran.
 
 5. **Make it executable** — without this it is quietly ignored:
 
@@ -483,8 +619,23 @@ anything cron-based does.
    chmod +x ~/.termux/boot/start-services.sh
    ```
 
-6. **Reboot and check.** After the phone comes back, open Termux and run
-   `sv status crond`. You want `run:`.
+6. **Reboot and check.** When the phone comes back, unlock it and wait a full
+   minute *before* you open Termux — opening Termux starts the supervisor
+   anyway, and you want to see what happened without you. Then:
+
+   ```bash
+   cat ~/boot.log
+   sv status crond
+   ```
+
+   **Success looks like:** `boot.log` ends with a line stamped just after the
+   phone came back up — earlier than the moment you opened Termux. And
+   `sv status crond` says `run:`, with a seconds count that reaches back to
+   boot rather than to a few seconds ago.
+
+   No `boot.log` at all means the script never ran: re-check the executable
+   bit, that you opened Termux:Boot once, and that it came from the same source
+   as Termux.
 
 </Steps>
 
@@ -518,12 +669,14 @@ choose one.
 - Doze, App Standby and the phantom process killer are why a working crontab
   goes quiet overnight. The last of those needs a Developer options toggle
   (Android 14+) or `adb` from a computer (12 and 13).
-- `termux-wake-lock` keeps the CPU on and costs real battery; release it with
+- `termux-wake-lock` keeps the CPU on and costs real battery; it only holds
+  through Doze with Termux set to **Unrestricted**. Release it with
   `termux-wake-unlock`, ideally from a `trap` in the script.
 - `termux-job-scheduler` describes conditions rather than times: `--period-ms`
   (floor: 900000), `--network unmetered`, `--charging true`, `--persisted true`.
   Approximate on purpose, and nearly free.
-- Termux:Boot restarts cron after a reboot; `--persisted true` jobs need no help.
+- Termux:Boot restarts cron after a reboot, with a boot script that sources
+  `…/usr/etc/profile.d/start-services.sh`; `--persisted true` jobs need no help.
 
 Next: your phone stops being just a machine that runs jobs and starts answering
 requests — [A Web Server in Your Pocket](/serving/local-server/).

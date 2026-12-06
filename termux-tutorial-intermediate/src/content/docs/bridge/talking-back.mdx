@@ -1,4 +1,50 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Talking Back to Android (Termux Tutorial Edition - v1.1)
+#     - File Name: talking-back.mdx
+#     - Relative Path: termux-tutorial-intermediate/src/content/docs/bridge/talking-back.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — From the
+#       learner-path audit Dennis asked for so a learner can work start to
+#       finish without gaps. The closing exercise assigned a variable in bash
+#       syntax, which fish refuses, leaving the notification titled "Battery:
+#       %"; it now uses fish set with a check. The first button example now
+#       follows the quoting rule the caution below it cites.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic -
+#       Claude Opus 5] — The page as written before this header; that history
+#       is in git log.
+#
+# ✒ Description:
+#     Lesson three. The learner posts notifications with ids and tappable
+#     buttons, asks questions with termux-dialog, and uses toast, clipboard,
+#     vibration and speech — the output half of the bridge.
+#
+# ✒ Key Features:
+#     - termux-notification with --id, --button1..3 actions and --on-delete
+#     - The quoting rule: single quotes expand at tap time, double quotes now
+#     - termux-dialog widgets and reading the JSON answer with jq -r .text
+#     - A four-step build: capture the battery level, post a two-button
+#       notification, leave, tap
+#
+# ✒ Other Important Information:
+#     - Dependencies: bridge/api-setup and bridge/reading-the-device;
+#       notification permission for Termux:API on Android 13+; imports
+#       LessonComplete.tsx and Starlight Steps
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+, with
+#       the Termux:API app from the same source; rendered by Astro + Starlight
+#     - Limitations: no practice terminal; notification LEDs and toast colours
+#       do not work on every device.
+# ==============================================================================
 title: Talking Back to Android
 description: Push notifications with tappable buttons, ask questions with real Android dialogs, and use the clipboard, vibration and speech from the shell.
 sidebar:
@@ -111,7 +157,7 @@ termux-notification \
   --button1 "Done" \
   --button1-action "termux-notification-remove water" \
   --button2 "Later" \
-  --button2-action "termux-toast 'Fine. Ten minutes.'"
+  --button2-action 'termux-toast "Fine. Ten minutes."'
 ```
 
 Post that, then go do something else. Open another app. The notification is
@@ -355,9 +401,15 @@ Put the pieces together. This uses `termux-battery-status` from the last lesson,
 
 1. **Grab the number first, so the notification title isn't a command.**
 
-   ```bash
-   PCT=$(termux-battery-status | jq -r .percentage)
+   ```fish
+   set PCT (termux-battery-status | jq -r .percentage)
+   echo $PCT
    ```
+
+   That is the fish form from [Reading the Device](/bridge/reading-the-device/);
+   in bash it is `PCT=$(termux-battery-status | jq -r .percentage)`. The `echo`
+   should print a bare number. If it prints an empty line, the variable is
+   empty and the notification in the next step will be titled `Battery: %`.
 
 2. **Post a notification with two real answers on it.**
 

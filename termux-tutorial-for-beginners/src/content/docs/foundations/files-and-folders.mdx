@@ -1,4 +1,49 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Files & Folders (Termux Tutorial Edition - v1.1)
+#     - File Name: files-and-folders.mdx
+#     - Relative Path: termux-tutorial-for-beginners/src/content/docs/foundations/files-and-folders.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
+#       audit Dennis asked for: the steps emptied ~/projects before archiving
+#       it, and comments on the rm lines made the practice terminal print
+#       errors. One mv line and plain rm lines close both; the simulator now
+#       ignores a trailing comment as a real shell does.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson seven. Teaches the six file commands — mkdir, touch, cat, cp, mv,
+#     rm — plus > and >>, the cat > paste trick for editing on a phone, and tar.
+#     The storage lesson that follows assumes all of it.
+#
+# ✒ Key Features:
+#     - A worked sequence that builds ~/projects and leaves notes.txt in it
+#     - Overwrite versus append with > and >>
+#     - The cat > file, paste, Ctrl-D editing trick
+#     - rm safety rules and the three commands never to run
+#     - tar czf, tzf and xzf with the listing the learner should see
+#     - A practice terminal that runs every command on the page
+#
+# ✒ Other Important Information:
+#     - Dependencies: the filesystem lesson, and the paste gesture and Ctrl-D
+#       from Sessions, Copy & Paste; TermuxTerminal.tsx, PracticeSection.astro,
+#       LessonComplete.tsx and Starlight's Steps component
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+#     - Limitations: the practice terminal has no clipboard, so cat > there
+#       creates an empty file instead of waiting for a paste
+# ==============================================================================
 title: Files & Folders
 description: Create, read, copy, move and delete files in Termux — including the copy-paste editing trick that makes editing text on a phone bearable, and the one command that can wipe your install.
 sidebar:
@@ -145,11 +190,13 @@ line, use `cat >> file` — same trick, appends instead.
 cp notes.txt notes-backup.txt     # copy
 mv notes.txt shopping.txt         # rename
 mv shopping.txt ~/                # move it home, keeping the name
+mv ~/shopping.txt notes.txt       # move it back and rename it, in one go
 ```
 
 There is no separate rename command in Linux. **Renaming is just moving a file
 to a new name in the same folder** — once that clicks, `mv` stops feeling
-strange.
+strange. The last line does both jobs at once, and puts `notes.txt` back in
+`~/projects` so the folder has something in it when you archive it below.
 
 To copy a whole folder, `cp` needs `-r` (*recursive* — "and everything inside
 it"):
@@ -161,9 +208,12 @@ cp -r ~/projects ~/projects-copy
 ## Deleting — read this part twice
 
 ```bash
-rm notes-backup.txt       # delete one file
-rm -r ~/projects-copy     # delete a folder and everything in it
+rm notes-backup.txt
+rm -r ~/projects-copy
 ```
+
+The first deletes one file. The second needs `-r` because its target is a
+folder: it deletes the folder and everything in it.
 
 :::danger[There is no recycle bin. None.]
 `rm` does not move things to trash. There is no undo, no "are you sure?", and
@@ -224,6 +274,13 @@ contents):
 tar tzf projects.tar.gz
 ```
 
+It lists the folder and the one file left in it:
+
+```text
+projects/
+projects/notes.txt
+```
+
 And `x` (e**x**tract) unpacks it again:
 
 ```bash
@@ -243,7 +300,9 @@ archive safe to unpack. Using `-C` avoids both the warning and the ugly path.
 
 Everything above runs in the practice terminal. Work through it end to end —
 make the folder, create a file, put a line in it, copy it, rename it, delete
-the copy, then archive the lot.
+the copy, then archive the lot. One command at a time. The `# …` note after a
+command is only there for you to read: you don't have to type it, and the shell
+ignores it if you do.
 
 <TermuxTerminal
   client:only="react"

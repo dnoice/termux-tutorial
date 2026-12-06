@@ -1,3 +1,62 @@
+/*
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Series Hub Styles (Termux Tutorial Edition - v1.1)
+ *     - File Name: hub.css
+ *     - Relative Path: hub/src/styles/hub.css
+ *     - Artifact Type: stylesheet
+ *     - Version: 1.1.0
+ *     - Date: 12/05/2026
+ *     - Update: Saturday, December 05, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+ *       commit trailer)
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Changelog:
+ *     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — On Dennis's
+ *       report that the home screen needed rebalancing: spare height on tall
+ *       viewports is now split above and below the content instead of pooling
+ *       above the footer; root font size steps up at 120rem and 160rem; the
+ *       stacked phone layout gained the gap it was missing between the hero
+ *       and the progress panel.
+ *     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The stylesheet
+ *       as built before this header existed; that history is in git log.
+ *
+ * ✒ Description:
+ *     Every rule for the series hub and its profile page: the one-screen
+ *     dashboard layout, the hero, the course cards, the settings dialog and
+ *     the page's capability queries. Edit it when the front door's look or
+ *     layout changes; tokens live in _tokens.css beside it.
+ *
+ * ✒ Key Features:
+ *     - One screen, not a scroll: a full-height column with the footer pinned
+ *       and, on tall viewports, the content seated between masthead and footer
+ *     - Stacked single-column layout first (phones), two-up from 48rem wide and
+ *       40rem tall, three course cards across from 90rem
+ *     - The same two root-size steps as the courses at 120rem and 160rem
+ *     - Tokens only, shared with the courses through _tokens.css
+ *     - Capability queries mirroring the courses: forced colours, contrast,
+ *       reduced motion, data and transparency, hover-less and coarse pointers
+ *     - Print rules and the profile page's styles
+ *
+ * ✒ Usage Instructions:
+ *     Imported by hub/src/layouts/Layout.astro. It imports _tokens.css itself.
+ *     Font faces are declared in Layout.astro, not here.
+ *
+ *     Loads before components/splash/splash.css, which must never style html
+ *     or body: this file owns the page.
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: hub/src/styles/_tokens.css; the font faces declared in
+ *       hub/src/layouts/Layout.astro
+ *     - Compatible platforms: current Chromium (including Chrome for Android
+ *       and Android WebView), Firefox and Safari; needs media-query range
+ *       syntax, dvh units and color-mix()
+ *     - Limitations: _tokens.css is a hand-maintained subset of the courses'
+ *       tokens; there is no extraction script
+ * ----------------------------------------------------------------------------
+ */
 /* ====================================================================== *
  * The series hub.
  *
@@ -687,11 +746,21 @@ body::before {
    landscape, a split-screen window) has the width for two columns and nowhere
    near the height for the whole page, so it keeps the honest scrolling stack
    rather than being crushed into it. */
+/* Stacked first — the phone layout, and the one most of this audience sees.
+   The band used to be an unstyled block below the two-up gate, so the hero's
+   last paragraph and the "Your progress" kicker under it were separated by
+   nothing at all: sections stop carrying their own margins (see .hub__band
+   above) and `gap` only exists on a grid or flex container. The band is a
+   one-column grid here so its two children get the column's rhythm; the query
+   below adds the second column. */
+.hub__band--lead {
+	display: grid;
+	gap: clamp(1rem, 2.5vw, 2rem);
+}
+
 @media (width >= 48rem) and (height >= 40rem) {
 	.hub__band--lead {
-		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(19rem, 23rem);
-		gap: clamp(1rem, 2.5vw, 2rem);
 		align-items: center;
 	}
 
@@ -720,6 +789,37 @@ body::before {
 	.hub {
 		gap: clamp(1rem, 3vh, 2rem);
 	}
+
+	/* ...and put what is still spare on BOTH sides of the content. The footer
+	   was the only thing with an auto margin, so every surplus pixel landed in
+	   one gap between the fine print and the footer rule: at 2560x1440 the
+	   dashboard and the three course cards sat in the top half of the screen
+	   above 420px of nothing. A second auto margin above the lead band makes
+	   flexbox split the surplus evenly, which seats the content in the middle
+	   of the space between the masthead and the footer. On a viewport the
+	   content already fills there is no surplus and this does nothing. */
+	.hub__band--lead {
+		margin-block-start: auto;
+	}
+}
+
+/* --- WIDE DISPLAYS ---------------------------------------------------
+   The same two root-size steps as the courses (see WIDE DISPLAYS in their
+   global.css), at the same widths, so the front door and the rooms behind it
+   scale together. Every length here is in rem, so this one declaration grows
+   the column, the cards and the type in proportion — at 2560px the page
+   column is 1,332px rather than 1,184px adrift in the middle of the screen.
+   Media queries in rem resolve against the browser default, not this, so no
+   breakpoint above moves. Nothing below 120rem changes. */
+@media (width >= 120rem) {
+	html {
+		font-size: 106.25%;
+	}
+}
+@media (width >= 160rem) {
+	html {
+		font-size: 112.5%;
+	}
 }
 
 /* ================================================================== *
@@ -729,7 +829,8 @@ body::before {
  *
  * BREAKPOINTS USED HERE, all shared with the courses:
  *   WIDTH   30rem narrow phone · 50rem Starlight's `md` · 48rem the two-up
- *           gate · 64rem the wider band · 90rem wide desktop
+ *           gate · 64rem the wider band · 90rem wide desktop · 120rem and
+ *           160rem the two root-size steps for large displays
  *   HEIGHT  40rem two-up gate · 52rem tall desktop
  *
  * The 40rem height gate is the one worth understanding: it is deliberately

@@ -1,3 +1,46 @@
+<!--
+✒ Metadata
+    - Title: Series Hub Working Notes (Termux Tutorial Edition - v1.1)
+    - File Name: CLAUDE.md
+    - Relative Path: hub/CLAUDE.md
+    - Artifact Type: docs
+    - Version: 1.1.0
+    - Date: 12/05/2026
+    - Update: Saturday, December 05, 2026
+    - Author: Dennis 'dendogg' Smaltz
+    - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+      commit trailer)
+    - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+
+✒ Changelog:
+    - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — After the site
+      went live: the boot splash section records the Fire Watch re-skin, the
+      removed page reset and the restored once-per-session gate; the storage
+      table names who sets and who clears the splash key.
+    - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The notes as
+      written before this header; that history is in git log.
+
+✒ Description:
+    Working notes for the series hub: the plain-Astro front door, its storage
+    layer, the boot splash and the decisions that are easy to undo by accident.
+    Read it before editing anything under hub/.
+
+✒ Key Features:
+    - Where to run npm, and why the hub has no guards of its own
+    - How courses.ts derives lesson counts and fails loudly
+    - The storage keys and the one sanctioned exception
+    - The boot splash: what must survive a re-port
+    - Known issues and a "do not undo" list
+
+✒ Other Important Information:
+    - Dependencies: none; it describes the project it sits in
+    - Compatible platforms: any Markdown reader; loaded by coding agents as
+      project instructions
+    - Limitations: line numbers and counts quoted in the body drift. Prefer
+      the file a claim points at over the claim.
+---------
+-->
+
 # CLAUDE.md — working notes for agents and new contributors
 
 Project knowledge for the **series hub**: the front door at `/termux-tutorial`,
@@ -133,7 +176,7 @@ The consequences are not obvious and they will bite:
 The line to look for is the last one it prints. Most recent run:
 
 ```text
-✓ Assembled site: 45 pages, 1393 internal links, 144 of them crossing a
+✓ Assembled site: 45 pages, 1423 internal links, 160 of them crossing a
   course boundary — 0 broken, 0 unprefixed.
 ```
 
@@ -258,7 +301,7 @@ people it does not do.
 | `tmx:beginners:v1` / `tmx:intermediate:v1` / `tmx:advanced:v1` | `store.ts` | Per-course progress + profile. Distinct, deliberately. |
 | `tmx:hero:v1` | `Hero.astro` | Which headline was shown last. |
 | `tmx:motion` | `SettingsDialog.astro` | **Hub only today.** No course reads it or styles against `data-tmx-motion`. |
-| `tmx:splash-seen` | `SettingsDialog.astro` | `sessionStorage`, per-course by design; the replay button clears it. |
+| `tmx:splash-seen` | `BootSplash.astro` sets it; `SettingsDialog.astro` clears it | `sessionStorage`. Set when the splash starts, so it plays once per session; the settings dialog's replay button clears it. |
 | `starlight-theme` | `Layout.astro`, `SettingsDialog.astro` | **The one sanctioned exception.** |
 
 `starlight-theme` is not ours to rename. Starlight owns that name, and the
@@ -286,10 +329,29 @@ key made it true.
 project that renders one** — the courses each still carry an unmounted copy of
 the older component, deliberately, so a per-course splash stays a mount away.
 
-It is a port of a standalone review harness that lives outside the repo at
+It began as a port of a standalone review harness that lives outside the repo at
 `scratchpad/load-screen-idea/`, with its own `SPLASH_INTEGRATION.md` covering
 the full cue sheet, public API and event contract. **Retime the sequence
-there**, diff, then re-port; that file is the reviewable version.
+there**, diff, then re-port — but it is no longer a verbatim copy, and three
+things must survive a re-port (2026-12-05):
+
+- **The palette is Fire Watch, not the harness's.** `splash.css` takes every
+  colour, face and size from `_tokens.css` through its local `--tx-*` block:
+  chrome follows the page theme, the stage uses the dark-locked `--tmx-screen*`
+  terminal tokens. The artwork was recoloured to match (v1.2.0), and the eight
+  `hue` literals in `NODES` are copies of its fills.
+- **No `html`/`body` rule, ever.** The harness's page reset shipped in the first
+  port and, loading after `hub.css`, replaced the hub's own `body` rule on every
+  visit: near-black canvas in light theme, Segoe UI and cool ink in every card.
+  The only selector outside `#termux-splash` is the `html.tx-locked` scroll lock.
+- **`frame()` measures the untransformed stage** (`getComputedStyle`, not
+  `getBoundingClientRect`, which includes the power-on `scale(1.035)`), and
+  publishes `--tx-inset-x/-y` so the artwork is clipped to the same box the
+  bezel is drawn on.
+
+The once-per-session gate (`sessionStorage` `tmx:splash-seen`, the key the
+settings dialog's replay button clears) lives at the top of the engine; the
+first port had dropped it and the splash played on every return to the hub.
 
 Four things about it that are easy to break:
 
@@ -310,14 +372,16 @@ Four things about it that are easy to break:
 - **`prefers-reduced-data` is handled in `hub.css`, not in `splash.css`.** The
   component covers reduced motion (a static path on a 2.2x-compressed clock, so
   those visitors are not held on a still image) and short viewports; data-saver
-  is the one case left to the host, and it hides the splash outright.
+  is the one case left to the host, and it hides the splash outright. The engine
+  checks the same media query and does not start, so scroll is never locked
+  behind an invisible overlay.
 
 The artwork of record is `global-assets/termux_linux_elements.svg`, imported
 `?raw`. The superseded first drawing is retired to `scratchpad/retired-artwork/`.
 
 ## Design system: Fire Watch v6
 
-`src/styles/hub.css` (1,573 lines) imports `src/styles/_tokens.css` (273 lines).
+`src/styles/hub.css` (about 1693 lines) imports `src/styles/_tokens.css` (273 lines).
 The same rules as the courses apply:
 
 - **Tokens only.** Never a raw hex or rgba in a component or a rule.

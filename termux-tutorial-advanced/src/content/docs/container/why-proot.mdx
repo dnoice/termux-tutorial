@@ -1,4 +1,46 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Root Without Rooting (Termux Tutorial Edition - v1.1)
+#     - File Name: why-proot.mdx
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/container/why-proot.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — The page shows
+#       the two proot-distro commands as a preview, before the tool is
+#       installed, with nothing saying they are not a step. A learner who typed
+#       them got "command not found" on the first code block of the course.
+#       Added one sentence saying to read them and wait for lesson two.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson one of the advanced course. It answers "should I root my phone" and
+#     explains what PRoot is — ptrace-based syscall interception, not a virtual
+#     machine — so the limits every later lesson runs into have a cause the
+#     learner already knows.
+#
+# ✒ Key Features:
+#     - What rooting buys and costs, and why this course does not need it.
+#     - How PRoot intercepts system calls, and the list of things it cannot
+#       fake: kernel modules, mount, systemd, Docker.
+#     - Two checks to run before lesson two: df -h ~ for free space and uname -m
+#       for the architecture.
+#
+# ✒ Other Important Information:
+#     - Dependencies: courses one and two; imports LessonComplete and Starlight
+#       Steps.
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+# ==============================================================================
 title: Root Without Rooting
 description: What PRoot actually is — ptrace-based syscall interception, not virtualisation — and why that answers "why not just root the phone".
 sidebar:
@@ -72,6 +114,9 @@ And that does not need any of the above. Two commands:
 proot-distro install debian
 proot-distro login debian
 ```
+
+Read them, do not type them yet — `proot-distro` is not installed until the
+next lesson, which also checks the disk before the download.
 
 A full Debian userspace, alongside Termux, with no bootloader unlocked, no
 system partition touched, and nothing privileged granted. From there the

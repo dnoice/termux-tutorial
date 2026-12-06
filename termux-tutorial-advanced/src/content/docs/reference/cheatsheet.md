@@ -1,4 +1,49 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Command Cheatsheet (Termux Tutorial Edition - v1.1)
+#     - File Name: cheatsheet.md
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/reference/cheatsheet.md
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Brought the
+#       reference into line with the lessons after the learner-path audit:
+#       container removal is marked end-of-course, the container build fetches
+#       its source, the desktop shutdown uses pkill, the Zink path uses the
+#       Mesa-backed server, exports for the launch script go inside the quoted
+#       command, and the claims that fish rejects export and VAR=value prefixes
+#       are gone.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     A one-page reference of every command the advanced course teaches, in
+#     lesson order, each section linked back to its lesson. A learner uses it
+#     after a lesson, to repeat a sequence without re-reading the explanation.
+#
+# ✒ Key Features:
+#     - Command tables and blocks for the container, the display server, both
+#       XFCE setups, the GPU bridge and building from source.
+#     - The six-test chain for a black screen, in one table.
+#     - One table of every environment variable the course uses, which side it
+#       belongs to, and the ways to set one in bash and fish.
+#     - A list of the sockets and paths worth knowing by heart.
+#
+# ✒ Other Important Information:
+#     - Dependencies: all nine lessons of this course; no components imported.
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 8+ (the
+#       floor for Termux:X11); rendered by Astro + Starlight
+#     - Limitation: it repeats commands without the lessons' checks; the linked
+#       lesson is where each "it worked" test lives.
+# ==============================================================================
 title: Command Cheatsheet
 description: Every command from the advanced course in one scannable reference.
 sidebar:
@@ -86,7 +131,8 @@ to a third party, which is a reasonable fix rather than a free one:
 echo "nameserver 9.9.9.9" > /etc/resolv.conf
 ```
 
-Undoing the install:
+Undoing the install — **when you are finished with the course.** Every section
+below this one needs the container:
 
 | Command | What it does |
 | :--- | :--- |
@@ -108,7 +154,7 @@ releases.
 | :--- | :--- | :--- |
 | `id -u` | a five-digit app UID | `0` |
 | `echo $HOME` | `/data/data/com.termux/files/home` | `/root` |
-| the prompt | ends in `$` | ends in `#` |
+| the prompt | ends in `>` (fish) or `$` (bash) | ends in `#` |
 
 **Two package managers.** `pkg` outside, `apt` inside, always — Termux has an
 `apt` too, so the wrong one succeeds silently.
@@ -147,7 +193,15 @@ it:
 alias --save debian 'proot-distro login debian --bind $HOME/code:/root/code'
 ```
 
-In bash, the same line without `--save`, in `~/.bashrc`.
+Extra flags typed after `debian` pass straight through, so
+`debian --shared-tmp` is the desktop lessons' login with the bind kept, and
+`debian -- apt update` runs one command inside.
+
+In bash the syntax differs — put this in `~/.bashrc`:
+
+```bash
+alias debian='proot-distro login debian --bind $HOME/code:/root/code'
+```
 :::
 
 **Where things belong:** source outside and bound in, builds inside. A binary
@@ -177,10 +231,10 @@ From [A Display Server on Android](/desktop/x11-server/).
 | `pkg update` | Again, so the new repo's lists land |
 | `pkg install termux-x11-nightly` | The package half. `-nightly` is the name, not a channel. |
 | `command -v termux-x11 termux-x11-preference` | Two paths back means the install took |
-| `termux-change-repo` | If the x11 mirror 404s or has "no installation candidate" |
+| `termux-change-repo` | If the x11 mirror 404s or has "no installation candidate". It asks **Mirror group** or **Single mirror** first; pick one other than the one failing, then `pkg update`. |
 
-The app half is `termux-x11-universal-debug.apk` (~13 MB) from the project's
-nightly release tag on GitHub. **It is not on F-Droid** — this is the one plugin
+The app half is the file ending in `universal-debug.apk` (~13 MB) from the
+project's nightly release tag on GitHub. **It is not on F-Droid** — this is the one plugin
 in the series you sideload. A mismatch here *reports itself* and exits; it does
 not hang the way a Termux:API mismatch does.
 
@@ -203,8 +257,9 @@ xclock &
 pkill xclock
 ```
 
-`xdpyinfo` proves the connection, `xclock` proves the pixels. **`xterm` is not a
-Termux package**; `xorg-xclock`, `xeyes` and `xorg-xdpyinfo` are.
+`xdpyinfo` proves the connection, `xclock` proves the pixels. They are packaged
+as `xorg-xdpyinfo` and `xorg-xclock` (and `xeyes`); the course does not use
+`xterm`, and `pkg search xterm` says whether your repositories carry it.
 
 An undecorated, unmovable clock on a black field **is success** — window
 management is a separate program you have not installed.
@@ -316,7 +371,8 @@ proot-distro login debian --shared-tmp
 `--shared-tmp` bind-mounts Termux's `$TMPDIR` onto the container's `/tmp`, where
 every X client on earth looks for its socket. It is **per login** and cannot be
 added afterwards — which is the single most common cause of "it worked
-yesterday".
+yesterday". With the saved `debian` function, `debian --shared-tmp` is the same
+login plus your `~/code` bind.
 
 Prove the share before building on it. Inside, then in a native session:
 
@@ -389,9 +445,10 @@ proot-distro login debian --shared-tmp -- /bin/bash -lc \
 about being one — if the script fails where the same commands typed by hand
 succeed, raise it before suspecting anything else.
 
-Closing down: Log Out inside XFCE, `exit` the container, **Ctrl-C** the
-`termux-x11` job, `termux-wake-unlock`. A wedged session dies to
-`pkill -f xfce4-session` without taking the container with it.
+Closing down: Log Out inside XFCE, `exit` the container, `pkill termux-x11`,
+`termux-wake-unlock`. Ctrl-C does not reach a server you started with `&`. A
+wedged session dies to `pkill -f xfce4-session` without taking the container
+with it.
 
 :::tip[One free speed-up]
 Inside XFCE: **Settings → Window Manager Tweaks → Compositor**, and turn the
@@ -405,7 +462,8 @@ From [Handing Work to the GPU](/hardware/gpu/).
 This is the lesson most likely to not work on your phone, and the failure mode is
 not an error — it is a setup that looks correct and is still doing every pixel on
 the CPU. So the whole section is built around one command, run **inside the
-container**:
+container** — from a `--shared-tmp` login, with `termux-x11 :0 &` running on the
+Termux side and `DISPLAY=:0` set, because `glxinfo` is an X client:
 
 ```bash
 apt install mesa-utils
@@ -417,7 +475,7 @@ glxinfo | grep -i "renderer string"
 | `llvmpipe` | **Software.** No GPU in that sentence anywhere. |
 | `softpipe` | Software, unoptimised. Same category, slower. |
 | `virgl` — usually with a GPU name in brackets | **The bridge is up.** That is the win condition. |
-| `zink` | GL over Vulkan on the real GPU |
+| `zink`, usually inside the `virgl` brackets | The server side is rendering through Vulkan |
 
 Match on the substring, not on a whole line; the exact wording moves with Mesa
 versions.
@@ -481,18 +539,29 @@ with.
 ### The Zink path
 
 Nothing changes inside the container — still `GALLIUM_DRIVER=virpipe`. The change
-is in how you start the **server**:
+is in **which server** you run. `virgl_test_server_android` is the GLES path
+only; it is not built on Mesa, so `GALLIUM_DRIVER=zink` does nothing to it. Zink
+needs the Mesa-backed server, from a different package:
 
 ```bash
-env GALLIUM_DRIVER=zink MESA_GL_VERSION_OVERRIDE=4.3COMPAT \
-    MESA_GLES_VERSION_OVERRIDE=3.2 MESA_NO_ERROR=1 \
-    virgl_test_server_android
+pkg search virglrenderer
+pkg install virglrenderer-mesa-zink
 ```
 
-The `env` form is deliberate: `VAR=value command` is bash syntax and a **syntax
-error in fish**, which is the shell course one left you in, and fish's complaint
-points nowhere useful. Inside the container the prefix form is fine — Debian's
-shell is bash.
+Use the name your own search prints. If the Zink build is not listed, check
+that `x11-repo` is still enabled (`pkg install x11-repo`, `pkg update`) and
+search again; if it is still absent, stay on the GLES path. Stop the GLES
+server, then:
+
+```bash
+GALLIUM_DRIVER=zink MESA_GL_VERSION_OVERRIDE=4.3COMPAT \
+    MESA_GLES_VERSION_OVERRIDE=3.2 MESA_NO_ERROR=1 \
+    virgl_test_server --use-egl-surfaceless --use-gles
+```
+
+`NAME=value command` sets the variables for that one command, in bash and in
+fish alike. Inside the container the renderer string still says `virgl`; the
+part in brackets should now mention `zink`.
 
 Check what Zink would stand on first, from the Termux side:
 
@@ -506,9 +575,9 @@ driver. **SwiftShader** or **lavapipe** are *software* Vulkan, and Zink on top o
 one of those is reliably slower than plain llvmpipe: a working setup, a
 plausible renderer string, and worse performance than doing nothing.
 
-Package names in this corner move around. `pkg search vulkan` and `pkg search
-mesa` beat any list written today; `virglrenderer-android` is the one name that
-has stayed put.
+Package names in this corner move around. `pkg search vulkan`, `pkg search
+mesa` and `pkg search virglrenderer` beat any list written today;
+`virglrenderer-android` is the one name that has stayed put.
 
 | Symptom | Most likely cause |
 | :--- | :--- |
@@ -544,7 +613,7 @@ Rule out the cheap answers first:
 ```bash
 pkg search fortune
 pkg install tur-repo && pkg update
-apt search fortune          # inside the container
+proot-distro login debian -- apt search fortune   # asks Debian, returns to Termux
 ```
 
 A prebuilt `linux-arm64` release asset is the right CPU and usually the wrong
@@ -623,10 +692,18 @@ two-minute build and an afternoon:
 proot-distro login debian
 apt update
 apt install -y build-essential curl pkg-config
+cd ~
+curl -LO https://ftp.gnu.org/gnu/hello/hello-2.12.2.tar.gz
+tar -xf hello-2.12.2.tar.gz
+cd hello-2.12.2
 ./configure
 make
 make install
+hello
 ```
+
+Fetch a fresh copy of the source inside. The tree you built in Termux is already
+configured for clang and `$PREFIX`, and a plain login cannot see it anyway.
 
 `apt build-dep <package>` installs every build dependency in one command, when
 the rootfs has `deb-src` lines in its `sources.list` — a minimal one often does
@@ -668,7 +745,7 @@ the most common cause of "it worked when I tested it". They are all per-process:
 | `HOME` | both | `…/files/home` outside, `/root` inside | `~` is not a place, it is whatever `$HOME` says |
 | `DBUS_SESSION_BUS_ADDRESS` | both | set by `dbus-launch` | Empty means no session bus, which is why settings won't stick |
 | `GALLIUM_DRIVER` | container | `virpipe` | Forward GL over the socket instead of rendering on the CPU |
-| `GALLIUM_DRIVER` | Termux | `zink` | *Server side only* — render the received stream through Vulkan |
+| `GALLIUM_DRIVER` | Termux | `zink` | *Mesa-backed `virgl_test_server` only* — render the received stream through Vulkan. No effect on `virgl_test_server_android`. |
 | `LIBGL_ALWAYS_SOFTWARE` | container | `1`, or unset | Forces llvmpipe whatever `GALLIUM_DRIVER` says. `unset` it before testing. |
 | `MESA_GL_VERSION_OVERRIDE` | Termux | `4.3COMPAT` | Claims a version. Does **not** add capability — suspect it first when output is garbage. |
 | `MESA_GLES_VERSION_OVERRIDE` | Termux | `3.2` | The same, for GLES |
@@ -680,19 +757,26 @@ the most common cause of "it worked when I tested it". They are all per-process:
 The ways to set one, which are not interchangeable:
 
 ```bash
-export DISPLAY=:0                 # bash: this shell and what it starts
-env DISPLAY=:0 xclock             # one command only — works in every shell
-GALLIUM_DRIVER=virpipe glxinfo    # bash only: a SYNTAX ERROR in fish
+export DISPLAY=:0                 # bash and fish: this shell and what it starts
+GALLIUM_DRIVER=virpipe glxinfo    # bash and fish: that one command only
+env DISPLAY=:0 xclock             # the same thing, spelled out
 ```
 
 ```fish
-set -x DISPLAY :0                 # fish: this session
+set -x DISPLAY :0                 # fish's own form of export: this session
 set -Ux DISPLAY :0                # fish: universal, remembered across sessions
 ```
 
-To make one stick: `~/.bashrc` inside the container, `set -Ux` in fish outside,
-or — best for anything that launches a session — the script that starts it, on
-the line above the thing that reads it.
+The one form fish refuses is a bare `DISPLAY=:0` on a line by itself.
+
+To make one stick: `~/.bashrc` inside the container, `set -Ux` in fish outside.
+For a session started by `~/desktop.sh`, put it **inside the quoted command**,
+next to `DISPLAY` — a line above the `proot-distro login` runs on the Termux
+side, and Termux-side variables do not cross the login:
+
+```bash
+'export DISPLAY=:0 GALLIUM_DRIVER=virpipe; dbus-launch --exit-with-session xfce4-session'
+```
 
 ## Sockets and paths worth memorising
 

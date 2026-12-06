@@ -1,4 +1,51 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: A Web Server in Your Pocket (Termux Tutorial Edition - v1.1)
+#     - File Name: local-server.mdx
+#     - Relative Path: termux-tutorial-intermediate/src/content/docs/serving/local-server.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — From the
+#       learner-path audit Dennis asked for so a learner can work start to
+#       finish without gaps. The page gave commands to type while the server
+#       still held the only prompt, and started a second server on a port the
+#       first still owned; it now opens a second session at that point and says
+#       when to stop the first server. Python is checked for instead of assumed.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic -
+#       Claude Opus 5] — The page as written before this header; that history
+#       is in git log.
+#
+# ✒ Description:
+#     Lesson six. The learner serves ~/site over HTTP with Python (or Node),
+#     finds the phone's LAN address, and loads the page from a laptop on the
+#     same Wi-Fi — the known-good baseline the tunnel lesson builds on.
+#
+# ✒ Key Features:
+#     - ~/site/index.html and python -m http.server 8080 --bind 0.0.0.0
+#     - A second session opened early, so later commands have a prompt
+#     - 127.0.0.1 versus 0.0.0.0, and termux-wifi-connectioninfo for the LAN
+#       address
+#     - The when-it-does-not-load table, port 80, and Address already in use
+#     - Keeping it alive: sessions, wake lock, background jobs, and pkill -f
+#       http.server
+#
+# ✒ Other Important Information:
+#     - Dependencies: bridge/api-setup (Termux:API for the IP); sessions from
+#       course one; a second device on the same Wi-Fi; packages python,
+#       optionally nodejs; imports LessonComplete.tsx and Starlight Steps
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+, with
+#       the Termux:API app from the same source; rendered by Astro + Starlight
+#     - Limitations: no practice terminal — the simulator has no network stack.
+# ==============================================================================
 title: A Web Server in Your Pocket
 description: Serve a directory over HTTP from your phone with Python or Node, then open it from your laptop across the Wi-Fi you are both already on.
 sidebar:
@@ -11,6 +58,12 @@ sidebar:
 
 import LessonComplete from '../../../components/profile/LessonComplete.tsx';
 import { Steps } from '@astrojs/starlight/components';
+
+{/* Links into the beginner course. It is a sibling project that sits outside
+    this course's base, and a raw <a href> in MDX bypasses rehypeBasePaths, so
+    the URL is derived from BASE_URL — the same derivation where-next.mdx uses
+    for SERIES. Never hardcode the series path here. */}
+export const C1 = `${import.meta.env.BASE_URL.replace(/\/$/, '').replace(/\/[^/]+$/, '')}/beginner`;
 
 Your phone has spent its entire life as a client. It asks for pages; other
 machines answer. This lesson turns that round: one command makes a folder on
@@ -35,8 +88,8 @@ page, which tells you nothing. So make a directory with one real file in it.
    cd ~/site
    ```
 
-   In your **home** directory, not `~/storage/shared` — the rule from course
-   one hasn't changed just because the file happens to be HTML.
+   In your **home** directory, not `~/storage/shared` — the <a href={`${C1}/foundations/storage/`}>rule from course
+   one</a> hasn't changed just because the file happens to be HTML.
 
 2. **Write a page.**
 
@@ -67,9 +120,15 @@ a folder they hadn't looked in for a year.
 
 ## Start the server
 
-Python is almost certainly already on your phone; if not, `pkg install python`.
-It ships a web server as part of the standard library, so there is nothing else
-to install.
+The server is Python's own. Check whether Python is on your phone yet:
+
+```bash
+python --version
+```
+
+A version number means it is. An error instead means it isn't, and the fix is
+`pkg install python`. Python ships a web server as part of its standard
+library, so there is nothing else to install.
 
 ```bash
 python -m http.server 8080 --bind 0.0.0.0
@@ -103,11 +162,18 @@ That is the server telling you who asked, when, for what, and how it went.
 most useful diagnostic in the next lesson, so get used to reading it now.
 
 :::tip[Stop it with Ctrl-C — on a phone, Volume Down + C]
-`Ctrl-C` is how you stop any program that has taken over the terminal, and
-**Volume Down + C** is that key combination on a phone that has no Ctrl key.
+`Ctrl-C` is how you stop any program that has taken over the terminal. On a
+phone it is **Volume Down + C**, or `CTRL` on the extra-keys bar and then `C`.
 Python answers with `Keyboard interrupt received, exiting.` and hands the
 prompt back. Leave the server running for now — you'll need it in a minute.
 :::
+
+Leaving it running means this session can't take another command, and the rest
+of this lesson has commands to type. So open a **second session** now: swipe in
+from the left edge of Termux and tap **New session** — <a href={`${C1}/start/sessions-and-copy-paste/`}>the
+gesture from course one</a>. Type everything from here on in that second
+session, and swipe in from the left again whenever you want to look at the
+server's log in the first.
 
 :::note[No practice terminal on this lesson]
 No lesson in this course has one, and each says why on its own page — the
@@ -247,7 +313,7 @@ same thing by routing traffic away from the LAN.
 ## Why not port 80?
 
 Port `80` is where browsers look when you don't name a port, so serving on it
-would let you drop the `:8080`. Try it:
+would let you drop the `:8080`. Try it, in your second session:
 
 ```bash
 python -m http.server 80
@@ -287,18 +353,22 @@ pkg install nodejs
 npm install -g http-server
 ```
 
-Then serve the same folder:
+Then serve the same folder. Stop the Python server first — **Ctrl-C** in its
+session — because two servers cannot share port 8080:
 
 ```bash
 http-server ~/site -p 8080
 ```
+
+Like Python's, it takes over the session it runs in until you stop it with
+**Ctrl-C**.
 
 It binds to `0.0.0.0` by default, and it prints the addresses it is reachable on
 — including the LAN one, which saves you the previous section entirely. To
 restrict it to the loopback the way `--bind 127.0.0.1` does, pass `-a 127.0.0.1`.
 
 :::tip[Which one should you use?]
-**Python**, unless you have a reason. It is already installed, it is one command
+**Python**, unless you have a reason. You have it installed by now, it is one command
 with nothing to download, and it has no dependency tree to rot. `http-server`
 earns its install when you want its extras — CORS headers, cache control, a
 proxy — or when the alternative is explaining to a teammate why the Node project
@@ -326,10 +396,11 @@ the lot. This matters more in the next lesson, where the audience stops being
 A server holds its session for as long as it runs, which raises the obvious
 question: how do you type anything else?
 
-**Open a second session.** Swipe in from the left edge of Termux and tap **New
-session** — the gesture from course one. The server keeps running in the first
-one, and you get a prompt in the second. Swipe back to watch the log. This is
-the answer most of the time, and it needs nothing installed.
+**Open a second session** — which is what you have been doing since the top of
+this lesson. Swipe in from the left edge of Termux and tap **New session**. The
+server keeps running in the first one, and you get a prompt in the second.
+Swipe back to watch the log. This is the answer most of the time, and it needs
+nothing installed.
 
 **Or hand it the wakelock.** Everything [Making It Run
 Itself](/automation/scheduling/) said about Android suspending Termux applies
@@ -347,8 +418,9 @@ wakelock is a phone that's warm in the morning:
 termux-wake-unlock
 ```
 
-**Or push it into the background.** Ending the command with `&` starts it and
-returns your prompt immediately:
+**Or push it into the background.** Stop any server that is still running
+first, so port 8080 is free. Ending the command with `&` starts it and returns
+your prompt immediately:
 
 ```bash
 python -m http.server 8080 --directory ~/site > ~/server.log 2>&1 &
@@ -367,8 +439,11 @@ kill %1
 
 ### Finding the server you forgot
 
-This is the one that catches people: you closed the session, the server is still
-running, and `8080` now refuses every new server you start.
+This is the one that catches people: a server you pushed into the background
+with `&`, or left in a session you forgot was open, is still running — and
+`8080` now refuses every new server you start. (Closing a session stops the
+program running in its foreground. A background job is not guaranteed to go
+with it.)
 
 The usual Linux answer is `netstat` or `ss`, and on modern Android it usually
 doesn't work — the `/proc/net` files those tools read are restricted for

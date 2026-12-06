@@ -1,4 +1,41 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Your Progress (Termux Tutorial Edition - v1.1)
+#     - File Name: progress.mdx
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/progress.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — The note said
+#       this course's progress is separate from "course one" only. There are two
+#       earlier courses, and a learner arriving from course two could expect its
+#       progress or export file to carry over. It now names both.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     The learner's local dashboard for course three: a display name, an avatar,
+#     and a checklist of the nine lessons. It is a utility page outside the
+#     lesson sequence.
+#
+# ✒ Key Features:
+#     - The ProgressDashboard island, stored in this browser only.
+#     - A note that this course's store is separate from both earlier courses.
+#     - Export and import of a progress file, handled by the dashboard.
+#
+# ✒ Other Important Information:
+#     - Dependencies: imports the ProgressDashboard React island; browser
+#       localStorage (the page still loads when storage is blocked).
+#     - Compatible platforms: any modern browser; rendered by Astro + Starlight
+# ==============================================================================
 title: Your Progress
 description: Your local learning profile and course progress — stored only in this browser.
 sidebar:
@@ -17,11 +54,11 @@ import ProgressDashboard from '../../components/profile/ProgressDashboard.tsx';
 This is your personal dashboard. Set a display name and avatar, and check off
 lessons as you finish them.
 
-:::note[Everything here is local, and separate from course one]
+:::note[Everything here is local, and separate from courses one and two]
 Your profile and progress live in **this browser's local storage** — there's no
 account and nothing is sent anywhere. This course keeps its own store, so
-finishing the beginner course does not tick anything off here, and an exported
-progress file from that course will not import into this one.
+finishing either earlier course does not tick anything off here, and a progress
+file exported from one of them will not import into this one.
 :::
 
 <ProgressDashboard client:only="react" />

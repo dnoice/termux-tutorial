@@ -1,4 +1,49 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Wiring Up Termux:API (Termux Tutorial Edition - v1.1)
+#     - File Name: api-setup.mdx
+#     - Relative Path: termux-tutorial-intermediate/src/content/docs/bridge/api-setup.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — From the
+#       learner-path audit Dennis asked for so a learner can work start to
+#       finish without gaps. This lesson cited two beginner-course lessons
+#       (storage, extra-keys) with no way to reach them; both citations are now
+#       links built from BASE_URL. No step changed.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic -
+#       Claude Opus 5] — The page as written before this header; that history
+#       is in git log.
+#
+# ✒ Description:
+#     Lesson one. The learner installs both halves of the Android bridge — the
+#     termux-api package and the Termux:API app from the same source — proves it
+#     with termux-battery-status, and installs jq. Every later lesson depends on
+#     it.
+#
+# ✒ Key Features:
+#     - Two installs, one source: the signing-key rule and why a mismatch hangs
+#       forever
+#     - The three-outcome table: JSON, command not found, or silence
+#     - timeout 10 as the way to turn a hang into an answer
+#     - pkg install jq and the first jq filter, with -r for raw strings
+#
+# ✒ Other Important Information:
+#     - Dependencies: the beginner course (pkg, F-Droid install); imports
+#       LessonComplete.tsx and Starlight Steps
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+, with
+#       the Termux:API app from the same source; rendered by Astro + Starlight
+#     - Limitations: no practice terminal — the simulator has no termux-*
+#       commands, so this lesson runs on the phone.
+# ==============================================================================
 title: Wiring Up Termux:API
 description: Install the termux-api package and its companion app from the same source, grant the permissions Android asks for, and prove the bridge works.
 sidebar:
@@ -7,6 +52,12 @@ sidebar:
 
 import LessonComplete from '../../../components/profile/LessonComplete.tsx';
 import { Steps } from '@astrojs/starlight/components';
+
+{/* Links into the beginner course. It is a sibling project that sits outside
+    this course's base, and a raw <a href> in MDX bypasses rehypeBasePaths, so
+    the URL is derived from BASE_URL — the same derivation where-next.mdx uses
+    for SERIES. Never hardcode the series path here. */}
+export const C1 = `${import.meta.env.BASE_URL.replace(/\/$/, '').replace(/\/[^/]+$/, '')}/beginner`;
 
 {/* No <TermuxTerminal> on this page, deliberately. The practice shell knows
     `pkg install termux-api` but has no branch for termux-battery-status or jq,
@@ -50,7 +101,7 @@ That build is **deprecated** — it stopped receiving updates years ago, and its
 plugins are a known mess. Uninstall it and install both apps from F-Droid.
 
 Before you do: uninstalling Termux **wipes your home directory and every package
-you have ever installed**, exactly as the beginner course's storage lesson
+you have ever installed**, exactly as <a href={`${C1}/foundations/storage/`}>the beginner course's storage lesson</a>
 warned. Back up first, and save `pkg list-installed` alongside it.
 :::
 
@@ -147,9 +198,9 @@ the bridge:
 | **Nothing. Forever.** | The **app** is missing, or signed by a different key. | Install Termux:API from the same source as Termux |
 
 :::caution[How to stop a hung command — and how to not sit through it]
-Press **Ctrl-C** to break out. No Ctrl key? **Volume Down + C** — Volume Down
-turns any letter into Ctrl + that letter, so it works whether or not you built
-an extra-keys row.
+Press **Ctrl-C** to break out. On a phone that is **Volume Down + C** — Volume
+Down turns any letter into Ctrl + that letter — or `CTRL` and then `C` on the
+<a href={`${C1}/foundations/extra-keys/`}>extra-keys bar from course one</a>.
 
 Better, don't wait on it in the first place:
 

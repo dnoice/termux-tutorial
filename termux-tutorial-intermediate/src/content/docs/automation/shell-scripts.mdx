@@ -1,4 +1,55 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: From Commands to Scripts (Termux Tutorial Edition - v1.1)
+#     - File Name: shell-scripts.mdx
+#     - Relative Path: termux-tutorial-intermediate/src/content/docs/automation/shell-scripts.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — From the
+#       learner-path audit Dennis asked for so a learner can work start to
+#       finish without gaps. Gaps closed: the browser VM exercise needed Ctrl-D,
+#       which its screen cannot send from a phone (now two echo lines); fish
+#       learners saw different errors and a failing echo $? (both shells shown);
+#       the greet example changed without a step to rewrite the file; jq was
+#       installed a second time; "three lines" was two.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic -
+#       Claude Opus 5] — The page as written before this header; that history
+#       is in git log.
+#
+# ✒ Description:
+#     Lesson four. The learner turns retyped commands into a script: shebang,
+#     executable bit, ~/bin on PATH, arguments, command substitution, tests and
+#     exit codes, set -eu and sh -x. It ends with battery-check, the tool the
+#     scheduling lesson runs.
+#
+# ✒ Key Features:
+#     - greet.sh from two echo lines, then chmod +x, then rewritten to take an
+#       argument
+#     - An optional Debian VM in the browser (LiveSandbox) for the same
+#       exercise, needing no control keys
+#     - PATH set for fish (fish_add_path) and for bash, labelled
+#     - The battery-check script: one API call, jq, a test, a notification, two
+#       exit codes
+#     - sh -x for tracing, and $status versus $? side by side
+#
+# ✒ Other Important Information:
+#     - Dependencies: bridge lessons (termux-api, jq); the cat > paste trick,
+#       fish and extra keys from course one; imports LiveSandbox.tsx,
+#       LessonComplete.tsx and Starlight Steps
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+, with
+#       the Termux:API app from the same source; rendered by Astro + Starlight
+#     - Limitations: the VM is x86 Debian with no internet and no termux-*
+#       commands; script bodies are POSIX sh on purpose and are not fish.
+# ==============================================================================
 title: From Commands to Scripts
 description: Turn the commands you have been retyping into a real script — shebang, executable bit, arguments, exit codes — and debug it when it breaks.
 sidebar:
@@ -11,6 +62,12 @@ sidebar:
 import LiveSandbox from '../../../components/terminal/LiveSandbox.tsx';
 import LessonComplete from '../../../components/profile/LessonComplete.tsx';
 import { Steps } from '@astrojs/starlight/components';
+
+{/* Links into the beginner course. It is a sibling project that sits outside
+    this course's base, and a raw <a href> in MDX bypasses rehypeBasePaths, so
+    the URL is derived from BASE_URL — the same derivation where-next.mdx uses
+    for SERIES. Never hardcode the series path here. */}
+export const C1 = `${import.meta.env.BASE_URL.replace(/\/$/, '').replace(/\/[^/]+$/, '')}/beginner`;
 
 Three lessons in, you have a pattern. Check the battery. Look at the number.
 Decide whether you care. Do something about it. And every single time, you type
@@ -54,7 +111,7 @@ and is nothing of the kind.
 
    `~/bin` is not special yet. It becomes special two sections down.
 
-2. **Write three lines into a file.**
+2. **Write two lines into a file.**
 
    ```bash
    echo '#!/data/data/com.termux/files/usr/bin/sh' > greet.sh
@@ -62,8 +119,8 @@ and is nothing of the kind.
    cat greet.sh
    ```
 
-   One `>` creates the file, two `>>` append to it — the rule from Files &
-   Folders in course one. The `cat` at the end is not decoration: it is how you
+   One `>` creates the file, two `>>` append to it — the rule from <a href={`${C1}/foundations/files-and-folders/`}>Files &
+   Folders in course one</a>. The `cat` at the end is not decoration: it is how you
    confirm the file says what you think it says.
 
 3. **Try to run it. It will fail.**
@@ -73,11 +130,13 @@ and is nothing of the kind.
    ```
 
    ```text
-   sh: ./greet.sh: Permission denied
+   bash: ./greet.sh: Permission denied
    ```
 
-   That is the missing executable bit, and it is the single most common wall a
-   first script hits.
+   That is bash's wording. fish, the shell from course one, words it
+   differently — it says `./greet.sh` exists but is not an executable file.
+   The cause is the same either way: the missing executable bit, the single
+   most common wall a first script hits.
 
 4. **Set the executable bit and run it again.**
 
@@ -106,7 +165,7 @@ the real `ls`.
 
 That first line is a real path to a real program. Termux does not live in `/usr`
 like a desktop Linux does — it lives under `/data/data/com.termux/files/usr`,
-the directory you already know as `$PREFIX`.
+the directory you already know as `$PREFIX` from <a href={`${C1}/foundations/filesystem/`}>course one's filesystem lesson</a>.
 
 ```bash
 #!/data/data/com.termux/files/usr/bin/sh
@@ -131,9 +190,11 @@ job it exists for.
 
 ### Writing a script on a phone without losing your mind
 
-`echo` lines into a file is fine for two lines and miserable for twenty. Use the
-paste trick from course one instead — it is far better suited to a script than
-to prose:
+`echo` lines into a file is fine for two lines and miserable for twenty. Use
+the <a href={`${C1}/foundations/files-and-folders/`}>paste trick from course one</a> instead — it is far better suited
+to a script than to prose. There is nothing to paste yet; this is the method you will use
+for the battery script further down the page, and for the three-line rewrite of
+`greet.sh` before it:
 
 <Steps>
 
@@ -142,10 +203,11 @@ to prose:
 
 2. **Select all, copy.**
 
-3. **In Termux, start the file:**
+3. **In Termux, start the file** — `my-script` stands for whatever the script
+   is going to be called:
 
    ```bash
-   cat > ~/bin/battery-check
+   cat > ~/bin/my-script
    ```
 
    The cursor drops to a blank line and waits. That is correct.
@@ -158,8 +220,8 @@ to prose:
 </Steps>
 
 :::note[The four keys this lesson needs most]
-Scripts are punctuation-heavy, and a phone keyboard buries all of it. From the
-extra-keys lesson in course one:
+Scripts are punctuation-heavy, and a phone keyboard buries all of it. From
+the <a href={`${C1}/foundations/extra-keys/`}>extra-keys lesson in course one</a>:
 
 | Press | Get |
 | :---- | :-- |
@@ -173,20 +235,23 @@ fixed list, and `L`, `H` and `U` are three of the entries on it worth
 memorising.
 :::
 
-:::caution[`!` in double quotes will bite you]
-In an interactive shell, `!` starts a history lookup. So this fails before it
-ever reaches the file:
+:::caution[bash only: `!` in double quotes will bite you]
+At an interactive **bash** prompt, `!` starts a history lookup. So in bash this
+fails before it ever reaches the file:
 
 ```bash
-echo "#!/data/data/com.termux/files/usr/bin/sh" > greet.sh
+echo "#!/data/data/com.termux/files/usr/bin/sh" > scratch.sh
 ```
 
 ```text
 bash: !/data/data/com.termux/files/usr/bin/sh: event not found
 ```
 
-Single quotes switch that off, which is why every `echo` above used them. The
-`cat >` and paste route sidesteps the problem entirely.
+Single quotes switch that off, which is why every `echo` above used them. fish
+has no history lookup on `!`, so the double-quoted line happens to work there
+(it is aimed at a throwaway file name so that trying it costs you nothing) —
+but single quotes are right in both shells, and the `cat >` and paste route
+sidesteps the problem entirely.
 :::
 
 ## Practise the mechanics in a real Linux box
@@ -205,21 +270,18 @@ you're on mobile data.** It is entirely optional: every command on this page
 runs on your phone, which is where the lesson is going anyway.
 :::
 
-Inside it, `/bin/sh` is the right shebang — it is Debian, not Termux. Try this:
+Inside it, `/bin/sh` is the right shebang — it is Debian, not Termux. Its shell
+is bash, and its screen has no Ctrl key row, so write the file with two `echo`
+lines rather than `cat >` and Ctrl-D — nothing here needs a control key:
 
 ```bash
 mkdir -p ~/bin && cd ~/bin
-cat > greet.sh
+echo '#!/bin/sh' > greet.sh
+echo 'echo "Hello, ${1:-world}."' >> greet.sh
+cat greet.sh
 ```
 
-Then type these three lines, and finish with <kbd class="tmx-kbd">Ctrl-D</kbd>:
-
-```bash
-#!/bin/sh
-echo "Hello, ${1:-world}."
-```
-
-Then:
+`cat` should show exactly two lines: the shebang, and the `echo`. Then:
 
 ```bash
 ./greet.sh          # Permission denied — read it, it is the point
@@ -257,25 +319,28 @@ anywhere. That is what `PATH` is for.
    You will see Termux's own `bin` directory and probably a couple of Android
    ones. `~/bin` is almost certainly not in there.
 
-2. **Add it.** Which line depends on the shell you settled on in course one:
+2. **Add it.** Which line depends on the <a href={`${C1}/start/friendly-shell/`}>shell you settled on in course one</a>.
+   If you followed its recommendation, that is fish:
+
+   ```fish
+   # fish
+   fish_add_path ~/bin
+   ```
 
    ```bash
    # bash
    echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
    ```
 
-   ```bash
-   # fish
-   fish_add_path ~/bin
-   ```
-
-3. **Start a new session, or reload the file:**
+3. **bash only: start a new session, or reload the file.**
 
    ```bash
+   # bash
    source ~/.bashrc
    ```
 
-   `fish_add_path` needs neither — it writes the change immediately.
+   In fish, skip this step: `fish_add_path` writes the change immediately, and
+   fish never reads `~/.bashrc`.
 
 4. **Check that the name now resolves to your file:**
 
@@ -316,7 +381,21 @@ name="$1"
 echo "Hello, $name."
 ```
 
-Run it as `greet Dennis` and `$1` is `Dennis`.
+Make your own script say that. Run `cat > ~/bin/greet.sh`, type or paste those
+three lines, and finish with <kbd class="tmx-kbd">Ctrl-D</kbd> (**Volume Down +
+D**). Use `~/bin/greet` instead if you took the tip above and dropped the
+extension. Overwriting a file this way keeps its executable bit, so there is no
+second `chmod`.
+
+```bash
+greet.sh Dennis
+```
+
+```text
+Hello, Dennis.
+```
+
+`$1` was `Dennis`.
 
 Three rules that cover almost every quoting bug you will ever write:
 
@@ -337,8 +416,11 @@ errors at you for being lazy.
 
 ## Command substitution: putting output into a variable
 
-This is the one that makes scripts worth writing. `$(command)` runs the command
-and hands you back what it printed.
+This is the one that makes scripts worth writing, and you have already done it
+at the prompt: it is the `set level ( … )` move from [Reading the
+Device](/bridge/reading-the-device/). `$(command)` runs the command and hands
+you back what it printed. Inside a script — these are lines for a file with an
+`sh` shebang, not for the fish prompt — it is written like this:
 
 ```bash
 today=$(date +%Y-%m-%d)
@@ -346,7 +428,8 @@ echo "Report for $today"
 ```
 
 The command runs first, its output lands in the variable, and the rest of the
-line carries on. Anything that prints — including every `termux-*` command from
+line carries on. (At a fish prompt the same capture is
+`set today (date +%Y-%m-%d)`; a bare `today=…` line is refused there.) Anything that prints — including every `termux-*` command from
 the last three lessons — can be captured this way.
 
 ## Decisions: `if`, `test` and exit codes
@@ -354,7 +437,14 @@ the last three lessons — can be captured this way.
 Every command you have ever run returned a number when it finished. Zero means
 it worked. Anything else means it did not.
 
+```fish
+# fish
+ls /nope
+echo $status
+```
+
 ```bash
+# bash, and inside any sh script
 ls /nope
 echo $?
 ```
@@ -365,7 +455,8 @@ ls: cannot access '/nope': No such file or directory
 ```
 
 `if` is not asking a question about true and false. It runs a command and looks
-at that number.
+at that number. This is how it is written inside a script (fish spells its own
+`if` differently, and you will not need that here):
 
 ```bash
 if command; then
@@ -396,11 +487,11 @@ That number is how the next lesson's scheduler, or any other script, finds out
 whether yours was happy. A script that ends without an `exit` returns whatever
 its last command returned, which is usually right and occasionally a surprise.
 
-:::note[`$?` is a bash thing]
-If you switched to fish in course one, the variable at the prompt is `$status`,
-not `$?`. Inside a script it does not matter at all — the shebang says which
-shell runs the file, so a script with `#!…/bin/sh` is read by `sh` no matter
-what shell you launched it from.
+:::note[`$?` in scripts, `$status` at the fish prompt]
+The two spellings are the same number. fish calls it `$status` and does not
+understand `$?`; `sh` and bash call it `$?`. Inside a script it does not matter
+which shell you launched it from — the shebang says which shell runs the file,
+so a script with `#!…/bin/sh` is read by `sh`, and `$?` is correct there.
 :::
 
 ## `set -eu`: two letters that stop the bleeding
@@ -432,15 +523,7 @@ phone about its battery, pull one number out of the answer, decide, act.
 
 <Steps>
 
-1. **Install `jq`** — a tool that reads JSON and prints the piece you asked for.
-   Every `termux-*` command from the last two lessons speaks JSON, so this is
-   the missing half of that toolkit.
-
-   ```bash
-   pkg install jq
-   ```
-
-2. **Look at the raw answer again.**
+1. **Look at the raw answer again.**
 
    ```bash
    termux-battery-status
@@ -459,7 +542,8 @@ phone about its battery, pull one number out of the answer, decide, act.
    Your numbers will differ, and some devices print extra fields. The two that
    matter here are `percentage` and `status`.
 
-3. **Pull one field out of it.** The `|` is a pipe — **Volume Up + L** — and it
+2. **Pull one field out of it** with `jq`, installed back in [Wiring Up
+   Termux:API](/bridge/api-setup/). The `|` is a pipe — **Volume Up + L** — and it
    means *send what that printed into this*.
 
    ```bash
@@ -481,7 +565,7 @@ phone about its battery, pull one number out of the answer, decide, act.
    DISCHARGING
    ```
 
-4. **Write the script.** Paste this in with `cat > ~/bin/battery-check`, then
+3. **Write the script.** Paste this in with `cat > ~/bin/battery-check`, then
    **Ctrl-D** (**Volume Down + D**):
 
    ```bash
@@ -515,7 +599,7 @@ phone about its battery, pull one number out of the answer, decide, act.
    exit 0
    ```
 
-5. **Make it a tool.**
+4. **Make it a tool.**
 
    ```bash
    chmod +x ~/bin/battery-check
@@ -609,8 +693,10 @@ show you what the line before it was actually holding.
   it into a command you can type by name from anywhere.
 - `"$1"` is the first argument, `"${1:-20}"` gives it a default, and every
   variable belongs in double quotes.
-- `$(command)` captures output into a variable.
-- Zero means success. `if` tests exit codes, `[ … ]` needs its spaces, and your
+- `$(command)` captures output into a variable in a script; at the fish prompt
+  the same capture is `set name (command)`.
+- Zero means success — `$?` in a script, `$status` at the fish prompt. `if`
+  tests exit codes, `[ … ]` needs its spaces, and your
   script should `exit` with a number that means something.
 - `set -eu` goes under the shebang in every script you write.
 - `sh -x script` prints every line as it runs. Reach for it first, not last.

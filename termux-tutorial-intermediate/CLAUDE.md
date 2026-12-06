@@ -1,3 +1,46 @@
+<!--
+✒ Metadata
+    - Title: Termux Intermediate Working Notes (Termux Tutorial Edition - v1.1)
+    - File Name: CLAUDE.md
+    - Relative Path: termux-tutorial-intermediate/CLAUDE.md
+    - Artifact Type: docs
+    - Version: 1.1.0
+    - Date: 12/05/2026
+    - Update: Saturday, December 05, 2026
+    - Author: Dennis 'dendogg' Smaltz
+    - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+      commit trailer)
+    - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+
+✒ Changelog:
+    - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — After the
+      learner-path audit: records that prompt commands are written for fish,
+      and that five lessons now deep-link into course one through a C1
+      constant.
+    - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The notes as
+      written before this header; that history is in git log.
+
+✒ Description:
+    Working notes for course two: its stack, curriculum, the storage key that
+    must stay distinct, and the traps that cost an afternoon. Read it before
+    editing anything under termux-tutorial-intermediate/.
+
+✒ Key Features:
+    - Where to run npm and what each build guard checks
+    - The curriculum table and why the lessons are in that order
+    - Base-path rules for links, including links into course one
+    - Why most lessons mount no practice terminal
+    - A "do not undo" list
+
+✒ Other Important Information:
+    - Dependencies: none; it describes the project it sits in
+    - Compatible platforms: any Markdown reader; loaded by coding agents as
+      project instructions
+    - Limitations: line numbers and counts quoted in the body drift. Prefer
+      the file a claim points at over the claim.
+---------
+-->
+
 # CLAUDE.md — working notes for agents and new contributors
 
 Project knowledge for **Termux: Intermediate** (course two of three): an Astro 7
@@ -202,6 +245,12 @@ makes the device reachable by strangers.
 sessions and the extra-keys row are assumed knowledge — reference them, never
 re-explain them.
 
+**The learner's shell is fish.** Course one switches them to it, so a command
+shown at the prompt is written for fish, with the bash spelling beside it where
+the two differ (`set level (cmd)` against `level=$(cmd)`, `set -Ux` against a
+`~/.bashrc` line, `$status` against `$?`). Anything inside a `#!…/sh` script is
+POSIX and stays that way.
+
 `reference/cheatsheet.md` and `reference/troubleshooting.md` are written, from
 the finished lessons. The cheatsheet is ordered to match the curriculum and
 links back to the lesson that teaches each command; troubleshooting is ordered
@@ -297,6 +346,11 @@ misses:
 - **Raw `<a href>` written in MDX** — build the URL from
   `import.meta.env.BASE_URL` instead. `index.mdx` and `where-next.mdx` both show
   the pattern: `export const base = import.meta.env.BASE_URL.replace(/\/$/, '')`.
+  Five lessons (`bridge/api-setup`, `bridge/reading-the-device`,
+  `automation/shell-scripts`, `automation/scheduling`, `serving/local-server`)
+  link to specific course-one lessons the same way, through a `C1` constant
+  exported at the top of each file. Those links depend on course one's slugs
+  and are only resolved by the assembled-site check at the monorepo root.
 - **Frontmatter links** (hero `actions`, `next.link`, `prev.link`) — Starlight
   does not base-prefix them and frontmatter cannot read `BASE_URL`. Use a
   relative link with no leading slash (`bridge/api-setup/`).

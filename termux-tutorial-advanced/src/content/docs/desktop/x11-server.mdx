@@ -1,4 +1,54 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: A Display Server on Android (Termux Tutorial Edition - v1.1)
+#     - File Name: x11-server.mdx
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/desktop/x11-server.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Three
+#       statements a learner could not act on: that fish has no `export` (it
+#       does), one exact APK filename (the release names it differently), and
+#       "termux-change-repo from course one" with no hint of what its menu asks.
+#       Reworded all three, softened the claim that xterm is not packaged, and
+#       said up front that the lesson runs on the Termux side.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson four of the advanced course. The learner installs Termux:X11 — the
+#     termux-x11-nightly package and the sideloaded app — starts the server
+#     alone, and proves it with one clock before any desktop is involved, so
+#     later black screens can be split into "server" or "desktop".
+#
+# ✒ Key Features:
+#     - The install: x11-repo, termux-x11-nightly, and the APK ending in
+#       universal-debug.apk from the project's nightly release tag.
+#     - Starting the server (termux-x11 :0 &), DISPLAY, and the socket it names
+#       in $TMPDIR/.X11-unix/.
+#     - The two-step test: xdpyinfo for the connection, xclock for the pixels,
+#       with a description of what success looks like.
+#     - A symptom table, the app's input gestures, and how to stop the server
+#       (pkill termux-x11).
+#
+# ✒ Other Important Information:
+#     - Dependencies: courses one and two (sessions, fish, the two-halves rule);
+#       Android 8+ and permission to sideload an APK; imports LessonComplete and
+#       Starlight Steps.
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 8+ (the
+#       floor for Termux:X11); rendered by Astro + Starlight
+#     - Limitation: APK file names, app wording and the device-specific drawing
+#       flags move with the nightly builds and could not be checked on a device
+#       for this revision.
+# ==============================================================================
 title: A Display Server on Android
 description: Termux:X11 — the display server on its own, proven working before any desktop is involved.
 sidebar:
@@ -128,6 +178,9 @@ not work no matter what you try.
 
 ## Install the package half
 
+Everything in this lesson runs on the **Termux side**. If your prompt still ends
+in `#` from the last lesson, `exit` the container first.
+
 <Steps>
 
 1. **Refresh, as always.**
@@ -178,9 +231,11 @@ lag or go down. The symptom is `pkg update` erroring on the x11 lines, or
 `termux-x11-nightly` reporting no installation candidate seconds after you added
 the repo.
 
-`termux-change-repo` — from course one — is the fix. Switch to a different
-mirror, `pkg update` again, then retry the install. Nothing is wrong with your
-device.
+`termux-change-repo` is the fix — it is on course one's troubleshooting page
+rather than in a lesson, so you may not have run it yet. It opens a full-screen
+menu that first asks **Mirror group** or **Single mirror**: pick a group or
+mirror other than the one that is failing, confirm with Enter, then
+`pkg update` again and retry the install. Nothing is wrong with your device.
 :::
 
 The Termux side of this is **well under a megabyte**. After the gigabytes the
@@ -195,9 +250,10 @@ the app.
    phone itself. It is easiest to browse there directly rather than download on
    a computer and transfer.
 
-2. **Download `termux-x11-universal-debug.apk`.** Roughly **13 MB**. "Universal"
-   means it carries every CPU architecture, so you do not have to know which one
-   your phone is — that is the file you want.
+2. **Download the file whose name ends in `universal-debug.apk`** — the release
+   lists it as something like `app-universal-debug.apk`. Roughly **13 MB**.
+   "Universal" means it carries every CPU architecture, so you do not have to
+   know which one your phone is — that is the file you want.
 
 3. **Install it.** Android will ask whether your browser may install unknown
    apps; approve, install, come back.
@@ -219,7 +275,7 @@ things stop working, re-download the APK before you debug anything else.
 :::
 
 :::tip[The sharedUid build, and the one thing it costs you]
-There is a second APK on that page: `termux-x11-universal-sharedUid-debug.apk`.
+That page may also list a second universal APK with `sharedUid` in its name.
 It solves a real Android problem — once Termux:X11 is in front, Android treats
 **Termux** as backgrounded and gives it less CPU, which slows down the very
 programs you are trying to watch. That variant runs as part of Termux itself, so
@@ -314,18 +370,21 @@ Hold on to that last point. It is the single most useful fact in this lesson,
 because it is what breaks the moment anything that cannot see that directory
 tries to draw: no shared path, no socket, no picture.
 
-:::tip[fish does not have `export`]
-Course one put you in fish, where the equivalent is:
+:::tip[That line works in fish too]
+Course one put you in fish. fish ships an `export` command, so
+`export DISPLAY=:0` does what it says there. fish's own spelling of the same
+thing, which you will see in its documentation, is:
 
 ```fish
 set -x DISPLAY :0
 ```
 
-Or skip the question entirely — this form sets the variable for one command only
-and works in every shell:
+What fish does refuse is a bare `DISPLAY=:0` on a line by itself — that is the
+one form to avoid. To set the variable for a single command only, put it in
+front of the command, in either shell:
 
 ```bash
-env DISPLAY=:0 xclock
+DISPLAY=:0 xclock
 ```
 :::
 
@@ -337,14 +396,15 @@ Now prove it, with the smallest thing that can possibly draw. Two tiny packages:
 pkg install xorg-xclock xorg-xdpyinfo
 ```
 
-:::note[`xterm` is not a Termux package]
+:::note[Why not `xterm`]
 If you have followed X11 guides before you will expect `pkg install xterm` here.
-It does not exist in Termux's repositories — `xclock`, `xeyes` and `xdpyinfo`
-are packaged (as `xorg-xclock`, `xeyes` and `xorg-xdpyinfo`), and they are
-better tests anyway, being smaller and unmistakably graphical.
+This lesson does not use it. `xclock`, `xeyes` and `xdpyinfo` are packaged (as
+`xorg-xclock`, `xeyes` and `xorg-xdpyinfo`), and they are better tests: smaller,
+and unmistakably graphical.
 
-`pkg search` is how you check any of this for yourself rather than trusting a
-guide, this one included.
+Whether your repositories carry `xterm` today is a question for
+`pkg search xterm` — which is how you check any package name for yourself
+rather than trusting a guide, this one included.
 :::
 
 **First, the connection, with no pixels involved:**
@@ -402,7 +462,7 @@ before changing anything.
 | :----------- | :------------ | :--------- |
 | `termux-x11: command not found` | The package half is missing | `pkg install x11-repo` then `pkg install termux-x11-nightly` |
 | A message that the package is not installed | The **app** half is missing | Install the APK from the nightly release tag |
-| A message about a **signature mismatch** | The APK is not the matching build — a third-party or stale copy | Re-download `termux-x11-universal-debug.apk` from the official release tag |
+| A message about a **signature mismatch** | The APK is not the matching build — a third-party or stale copy | Re-download the file ending in `universal-debug.apk` from the official release tag |
 | App still shows **PREFERENCES** after you started the server | The server exited, or was never running | Back in Termux, look at what `termux-x11 :0` actually printed |
 | `Error: Can't open display: :0` from a client | `DISPLAY` is unset or points at a display nothing is serving | `echo $DISPLAY`, then check for `X0` in `$TMPDIR/.X11-unix/` |
 | **Black screen with a visible cursor**, nothing else | A known device-specific drawing problem | Restart the server as `termux-x11 :0 -legacy-drawing` |
@@ -550,18 +610,19 @@ can hand you. A two-second test you trust is the antidote.
   headless devices and for viewing from another machine.
 - **Two halves, one matched source** — the third time in this series. Here the
   matched pair is the **package and the app**, not Termux itself.
-  `pkg install x11-repo` then `pkg install termux-x11-nightly`, and
-  `termux-x11-universal-debug.apk` from the project's nightly release tag. It is
+  `pkg install x11-repo` then `pkg install termux-x11-nightly`, and the APK
+  ending in `universal-debug.apk` from the project's nightly release tag. It is
   **not on F-Droid**; you sideload this one.
 - The mismatch here **reports itself** — package missing, app missing, or
   signature mismatch, each with a message and an immediate exit. No silent hang.
-- `termux-x11 :0 &` starts the server; `export DISPLAY=:0` (fish:
-  `set -x DISPLAY :0`) tells clients where to find it.
+- `termux-x11 :0 &` starts the server; `export DISPLAY=:0` tells clients where
+  to find it. That line works in bash and in fish, whose own form is
+  `set -x DISPLAY :0`.
 - `DISPLAY=:0` means **the socket `X0` in `$TMPDIR/.X11-unix/`**. Both halves
   derive that path from `$TMPDIR`, which is why they agree — and why anything
   that cannot see that directory cannot draw.
-- Test with `xdpyinfo` for the connection and `xclock` for the pixels.
-  **`xterm` is not packaged for Termux.**
+- Test with `xdpyinfo` for the connection and `xclock` for the pixels — smaller
+  and more obvious than the `xterm` other guides reach for.
 - An undecorated, unmovable clock on black **is success**. Window management is
   somebody else's job.
 - Black screen with a cursor → `-legacy-drawing`. Swapped colours →

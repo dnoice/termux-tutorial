@@ -1,4 +1,53 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Reading the Device (Termux Tutorial Edition - v1.1)
+#     - File Name: reading-the-device.mdx
+#     - Relative Path: termux-tutorial-intermediate/src/content/docs/bridge/reading-the-device.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — From the
+#       learner-path audit Dennis asked for so a learner can work start to
+#       finish without gaps. The capture-into-a-variable step used bash syntax
+#       that fish refuses, so the fish learner got an error and an empty
+#       variable; it is now the fish form with the bash form beside it. Also:
+#       microphone and phone permission prompts named, the command miscount
+#       fixed, beginner citations linked.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic -
+#       Claude Opus 5] — The page as written before this header; that history
+#       is in git log.
+#
+# ✒ Description:
+#     Lesson two. The learner reads battery, Wi-Fi, telephony, sensors,
+#     location, camera and microphone as JSON and cuts each down to one value
+#     with jq, then meets the three rules for using that capability on their own
+#     device only.
+#
+# ✒ Key Features:
+#     - Nine termux-* reader commands, each piped into jq
+#     - set level (command | jq .field) at the fish prompt, with the bash and
+#       script spelling beside it
+#     - Which permission each command needs, and that they belong to the
+#       Termux:API app
+#     - The one-value-from-anything table and the three privacy rules
+#
+# ✒ Other Important Information:
+#     - Dependencies: bridge/api-setup (termux-api, Termux:API app, jq); the
+#       fish shell from course one; imports LessonComplete.tsx and Starlight
+#       Steps
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+, with
+#       the Termux:API app from the same source; rendered by Astro + Starlight
+#     - Limitations: no practice terminal — a browser tab has no sensors;
+#       termux-camera-photo is unreliable on some devices and the page says so.
+# ==============================================================================
 title: Reading the Device
 description: Battery, network, telephony, motion sensors, GPS, camera and microphone — every one of them a command that prints JSON you can parse.
 sidebar:
@@ -9,6 +58,12 @@ sidebar:
 
 import LessonComplete from '../../../components/profile/LessonComplete.tsx';
 import { Steps } from '@astrojs/starlight/components';
+
+{/* Links into the beginner course. It is a sibling project that sits outside
+    this course's base, and a raw <a href> in MDX bypasses rehypeBasePaths, so
+    the URL is derived from BASE_URL — the same derivation where-next.mdx uses
+    for SERIES. Never hardcode the series path here. */}
+export const C1 = `${import.meta.env.BASE_URL.replace(/\/$/, '').replace(/\/[^/]+$/, '')}/beginner`;
 
 {/* No <TermuxTerminal> on this page, deliberately. The practice simulator
     implements none of the termux-* API commands, has no jq, and explicitly
@@ -45,9 +100,9 @@ phone keyboard. So, before anything else:
 | **Volume Down** + `C` | **Ctrl-C**, to stop a command that keeps printing |
 
 Volume **Down** turns any letter into Ctrl + that letter. Volume **Up** is a
-short fixed list, and those two are on it. If you built the extra-keys row in
-the beginner course, `|` is probably one tap away already — but the volume
-combinations work whether or not that row is showing.
+short fixed list, and those two are on it. If you added `|` to your <a href={`${C1}/foundations/extra-keys/`}>extra-keys
+rows in the beginner course</a>, it is one tap away already — but the
+volume combinations work whatever those rows are showing.
 
 ## Every command has the same shape
 
@@ -122,8 +177,8 @@ right place to build the habit.
 4. **Put it in a variable.** This is the move the rest of the course is built
    on:
 
-   ```bash
-   level=$(termux-battery-status | jq .percentage)
+   ```fish
+   set level (termux-battery-status | jq .percentage)
    echo "Battery is at $level%"
    ```
 
@@ -131,10 +186,17 @@ right place to build the habit.
    Battery is at 63%
    ```
 
+   That first line is fish, the shell you set up in course one. In bash — and
+   inside the scripts you write two lessons from now — the same capture is
+   spelled `level=$(termux-battery-status | jq .percentage)`: no `set`, and no
+   spaces around the `=`. Typed at a fish prompt, that bash form is refused
+   with a message telling you to use `set`.
+
 </Steps>
 
-`$( … )` runs the command inside and hands back its output. Swap the command in
-the middle and you have a variable holding any fact on this page.
+The brackets run the command inside them and hand back whatever it printed:
+`set name ( … )` in fish, `name=$( … )` in bash and in scripts. Swap the
+command in the middle and you have a variable holding any fact on this page.
 
 :::note[What the battery fields mean]
 | Field | Values you'll see |
@@ -198,7 +260,9 @@ termux-telephony-deviceinfo | jq .
 ```
 
 Carrier name, country code, network type, SIM state, roaming status, phone type
-— a couple of dozen fields.
+— a couple of dozen fields. Android may ask for the **Phone** permission the
+first time; it is Termux:API asking, and allowing it is what lets the command
+read the SIM's state. Run the command again afterwards.
 
 ```bash
 termux-telephony-deviceinfo | jq -r .network_operator_name
@@ -448,6 +512,11 @@ termux-microphone-record -f ~/note.m4a -l 10
 stops itself. `-l 0` means unlimited, which is exactly as advisable as it
 sounds. The default encoder is AAC, so `.m4a` is the extension that matches.
 
+The first run raises a **Microphone** permission dialog for Termux:API. Allow
+it, then run the command again — the run that raised the dialog may not have
+recorded anything. If no dialog appears and no file is written, grant it by hand under
+**Settings → Apps → Termux:API → Permissions → Microphone**.
+
 ```bash
 termux-microphone-record -i    # is it recording, and where to?
 termux-microphone-record -q    # stop now
@@ -461,7 +530,7 @@ the battery dies. Set `-l`. Then check with `-i`, and stop with `-q`.
 
 ## Now the honest part
 
-You have just worked through seven commands. Six of them read something the
+You have just worked through nine commands. Most of them read something the
 phone knows about *you*: where you are, which network you're on, which towers
 you're near, how you're holding the device, what the camera sees, what the
 microphone hears.
@@ -492,8 +561,8 @@ rather than an app changes nothing about that.
 **2. Treat the output like the thing it is.** A file of GPS fixes is a file of
 GPS fixes whether you called it `log.txt` or not. Don't sync it to a cloud
 folder, don't paste it into an issue report, don't commit it to a public repo.
-Keep it in `~`, and remember from the beginner course that `~` is wiped on
-uninstall — which here is a feature.
+Keep it in `~`, and remember from <a href={`${C1}/foundations/storage/`}>the beginner course's storage lesson</a>
+that `~` is wiped on uninstall — which here is a feature.
 
 **3. Prefer the least data that answers your question.** If you want "am I
 home?", that's an SSID comparison, not a coordinate log. If you want "is the
@@ -527,13 +596,16 @@ Everything on this page, reduced to the form you'll actually reach for:
 | Coordinates | `termux-location -p network \| jq -r '"\(.latitude),\(.longitude)"'` |
 | Cameras present | `termux-camera-info \| jq -r '.[].facing'` |
 
-Wrap any of them in `$( … )` and it's a variable. That's the whole skill.
+Put any of them inside `set name ( … )` — or `name=$( … )` in a script — and
+it's a variable. That's the whole skill.
 
 ## Recap
 
 - Every `termux-*` reader prints JSON; `jq` reduces it to one value, and `-r`
   drops the quotes.
-- `$(command | jq .field)` is how device telemetry becomes a shell variable.
+- `set name (command | jq .field)` is how device telemetry becomes a shell
+  variable at the fish prompt. In bash and in scripts it is spelled
+  `name=$(command | jq .field)`.
 - `|` is **Volume Up + L**, `_` is **Volume Up + U**, and **Volume Down + C**
   stops anything that streams.
 - Permissions live on the **Termux:API** app, not on Termux — and a denied one

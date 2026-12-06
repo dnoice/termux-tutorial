@@ -1,6 +1,73 @@
 /*
- * Termux for Beginners — design system.
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Termux Advanced Design System (Termux Tutorial Edition - v1.1)
+ *     - File Name: global.css
+ *     - Relative Path: termux-tutorial-advanced/src/styles/global.css
+ *     - Artifact Type: stylesheet
+ *     - Version: 1.1.0
+ *     - Date: 12/05/2026
+ *     - Update: Saturday, December 05, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+ *       commit trailer)
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
+ * ✒ Changelog:
+ *     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Dennis reported
+ *       sidebar text wrapping and an unbalanced page on his desktop. Sidebar
+ *       rows are now a label column and a badge column, so a badge can no
+ *       longer break mid-word; badges take the 11px badge token; the rail is
+ *       22.5rem from 90rem up while the table of contents keeps its width; the
+ *       root font size steps up at 120rem and 160rem. Below 90rem only
+ *       the row layout and a thin rail scrollbar change, plus one phone fix:
+ *       the practice terminal's touch keys are two even rows of five.
+ *     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The stylesheet
+ *       as built before this header existed; that history is in git log.
+ *
+ * ✒ Description:
+ *     The whole design system for the Termux Advanced course: the Fire Watch
+ *     tokens, the bridge that maps Starlight onto them, and every layout,
+ *     prose and component rule the course renders with. Edit it when the
+ *     course's look, layout or responsive behaviour needs to change.
+ *
+ * ✒ Key Features:
+ *     - Fire Watch v6 tokens: Parchment Dossier (light) and Sentinel Obsidian
+ *       (dark), brass as the single accent, terminal surfaces dark in both
+ *     - The BRIDGE: Starlight's sl-color and Expressive Code variables mapped
+ *       onto those tokens, so consumers never touch Starlight's names
+ *     - Unlayered on purpose, which is what lets it outrank Starlight's layered
+ *       rules without a specificity war
+ *     - Prose, tables, callouts, cards and the React island chrome (terminal,
+ *       profile badge, progress dashboard, lesson-complete control)
+ *     - Phone-first responsive rules: 44px tap targets, the menu drawer, the
+ *       soft-keyboard-aware terminal, short-viewport and landscape handling
+ *     - Wide-display rules: a wider lesson rail and two root-size steps
+ *     - Capability queries: forced colours, more contrast, reduced motion, data
+ *       and transparency, hover-less and coarse pointers
+ *     - One documented breakpoint scale, in range syntax throughout
+ *
+ * ✒ Usage Instructions:
+ *     Listed in customCss in this course's astro.config.mjs, before print.css.
+ *     Use tokens only: never a raw hex or rgba in a rule or a component.
+ *
+ *     The three courses each carry their own copy of this file and the copies
+ *     are meant to agree. A change to shared layout or tokens belongs in all
+ *     three (termux-tutorial-for-beginners, -intermediate, -advanced), and a
+ *     token change also belongs in hub/src/styles/_tokens.css.
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: Starlight 0.41 (class names and layer names this file
+ *       targets); the four self-hosted font families declared by FONT_FACES in
+ *       astro.config.mjs
+ *     - Compatible platforms: current Chromium (including Chrome for Android
+ *       and Android WebView), Firefox and Safari; needs media-query range
+ *       syntax and color-mix()
+ *     - Limitations: a new font family or a renamed font token must be mirrored
+ *       in FONT_FACES or the face will not load
+ * ----------------------------------------------------------------------------
+ */
+/*
  * ADOPTED from FIREWATCH Design Tokens v6: Parchment Dossier (light) +
  * Sentinel Obsidian (cool-neutral dark) with brass gold as the single warm
  * anchor. Fire Watch token names (--bg-*, --fg-*, --color-*, --shadow-*) are
@@ -1100,6 +1167,56 @@ h1#_top {
 	font-family: var(--font-mono);
 }
 
+/* Sidebar rows: the label and its badge are TWO COLUMNS, not one run of text.
+   Starlight renders the row as a block link holding an inline label and an
+   inline-block badge, with `overflow-wrap: anywhere` on both. So whenever a
+   row ran out of room the badge was fair game for the line breaker: on the
+   live site "Recommended" set as "Recommen" / "ded" and "Interactive" as
+   "Interact" / "ive", inside their own pill. A badge is a label, and a label
+   that hyphenates itself is a rendering bug, not a wrap.
+
+   As a flex row the label takes what is left and wraps at word boundaries if
+   it must; the badge keeps its width, never breaks, and parks on the right
+   edge, so the badges line up down the rail instead of trailing each title at
+   a different x. This is the phone drawer's layout as well — the tap-target
+   rule in MOBILE / RESPONSIVE already made these rows flex there. */
+.sidebar-content a {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+/* The rail reserves a scrollbar gutter whether or not it scrolls (Starlight
+   sets scrollbar-gutter: stable), and on Windows that gutter is a full 16px
+   of a 300px rail. A thin scrollbar hands roughly half of it back to the
+   rows — enough, with the tighter side padding below, for "Why Termux (not
+   the Play Store)" to set on one line at laptop widths, where it had been
+   wrapping for want of 4px. Desktop only: the phone drawer is full-width. */
+@media (width >= 50rem) {
+	.sidebar-pane {
+		scrollbar-width: thin;
+		scrollbar-color: var(--border-default) transparent;
+	}
+	.sidebar-content {
+		--sl-sidebar-pad-x: 0.75rem;
+	}
+}
+.sidebar-content a > :first-child {
+	min-width: 0;
+	/* Starlight spaces label from badge with a 0.25em margin; `gap` does that
+	   job now, and the two together cost a row 4px it could not spare. */
+	margin-inline-end: 0;
+}
+.sidebar-content .sl-badge {
+	flex: none;
+	white-space: nowrap;
+	overflow-wrap: normal;
+	/* --text-2xs is the token this scale reserves for kickers and badges;
+	   Starlight's own size put an 11-character badge at 100px, which is 40%
+	   of a 300px rail's usable row. At 11px it is 87px. */
+	font-size: var(--text-2xs);
+}
+
 /* ================================================================== *
  * MDX LAYOUT HELPERS.
  * ================================================================== */
@@ -1735,6 +1852,24 @@ html[data-splash] {
 	color: var(--tmx-screen);
 	background: var(--tmx-screen-brand);
 	border-color: var(--tmx-screen-brand);
+}
+/* Phones: two even rows of five, not eight and a stretched two.
+   Ten keys at the 44px floor need about 480px. On a 360-412px phone the
+   wrapping flex row fitted eight and left `~` and CTRL to share the second
+   row, each grown to half the terminal's width — so the modifier, the key a
+   thumb aims for most, sat somewhere different from every other key and the
+   row read as broken. A five-column grid gives every key the same size and
+   CTRL a fixed corner. From 37.5rem up all ten fit on one line and the flex
+   row above is right. */
+@media (width < 37.5rem) {
+	.tmx-terminal__keys {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+	.tmx-terminal__key {
+		min-width: 0;
+		padding-inline: 0;
+	}
 }
 
 /* --- Sandbox state chrome -------------------------------------------
@@ -2804,6 +2939,71 @@ a.tmx-series__link:hover {
 }
 
 /* ================================================================== *
+ * WIDE DISPLAYS — spend the room instead of leaving it empty.
+ *
+ * Everything above was tuned between 360px and about 1440px, and nothing
+ * changed past that. On a 1920px or 2560px desktop the result was a 300px
+ * rail — 12% of the screen — with three lesson titles wrapping inside it,
+ * then some 600px of empty canvas, then a 720px column of 17px text. Measured
+ * on the live site at 2560x1440: rail 300, article 720, dead space 1,240.
+ *
+ * Two levers, and both are deliberately dull:
+ *
+ *   1. THE RAIL GETS WIDER once the article can no longer be squeezed by it.
+ *      Below 90rem Starlight is already trading article width for the rail
+ *      and the table of contents (at 1280px the article is 700px, not 720),
+ *      so the rail holds at Starlight's 18.75rem there. From 90rem up it is
+ *      22.5rem, which is the width at which the longest row in the series
+ *      ("Upgrade Your Shell to Fish" plus its badge) sets on one line.
+ *
+ *      Starlight sizes THREE things off --sl-sidebar-width: the rail, the
+ *      "On this page" column, and the header's search position. Only the
+ *      rail needed the room, and widening all three took 48px out of the
+ *      article at 1440px. So the variable is restored to Starlight's value
+ *      inside .main-frame and .header: the rail and the frame's left padding
+ *      read it from :root and get 22.5rem, everything to their right still
+ *      computes against 18.75rem. Cost at exactly 1440px: the article is
+ *      702px instead of 720px; from 1476px up it has its full 45rem.
+ *
+ *   2. THE ROOT FONT SIZE STEPS UP on genuinely large viewports. Every length
+ *      in this stylesheet and in Starlight's is in rem, so one declaration
+ *      scales the rail, the measure, the type and the spacing together and
+ *      keeps their proportions — the same thing browser zoom does, applied
+ *      where a reader would otherwise have to reach for it. The characters
+ *      per line do not change, so the reading measure is untouched.
+ *      Media queries in rem resolve against the browser's default size, not
+ *      this one, so no breakpoint in this file moves.
+ *
+ * Neither lever exists below 90rem: phones and tablets — the devices this
+ * course is about — get exactly the layout they had.
+ * ================================================================== */
+@media (width >= 90rem) {
+	:root {
+		--sl-sidebar-width: 22.5rem;
+	}
+	.main-frame,
+	.header {
+		--sl-sidebar-width: 18.75rem;
+	}
+}
+@media (width >= 120rem) {
+	html {
+		font-size: 106.25%;
+	}
+	/* The "On this page" list is 16.75rem wide inside a column that is, by
+	   now, at least twice that, so long headings wrapped beside open canvas.
+	   Let the list use some of its own column. */
+	.right-sidebar-panel .sl-container {
+		width: min(100%, 22rem);
+	}
+}
+@media (width >= 160rem) {
+	html {
+		font-size: 112.5%;
+	}
+}
+
+/* ================================================================== *
  * CAPABILITY QUERIES — what the DEVICE and the PERSON can handle.
  *
  * The width queries above answer "how much room is there". These answer
@@ -2829,7 +3029,10 @@ a.tmx-series__link:hover {
  *   72rem   (1152px) Starlight's wide breakpoint (5 rules). The sticky terminal
  *                    and the right-hand table of contents both need this much.
  *   90rem   (1440px) wide desktop — the hub fixes its course grid to 3 columns
- *                    rather than letting auto-fit make them thin
+ *                    rather than letting auto-fit make them thin; the course
+ *                    rail widens to 22.5rem (see WIDE DISPLAYS)
+ *   120rem  (1920px) full-HD desktop and up — root font size 106.25%
+ *   160rem  (2560px) QHD / ultrawide — root font size 112.5%
  *
  * HEIGHT — because a dashboard and a sticky panel are bounded vertically, and
  * a width query cannot see a short viewport at all. A phone in landscape is

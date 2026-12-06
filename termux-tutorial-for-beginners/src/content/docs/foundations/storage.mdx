@@ -1,4 +1,52 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Bridging Android Storage (Termux Tutorial Edition - v1.1)
+#     - File Name: storage.mdx
+#     - Relative Path: termux-tutorial-for-beginners/src/content/docs/foundations/storage.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
+#       audit Dennis asked for: mkdir ~/projects failed on a phone because the
+#       folder already existed (now mkdir -p), there was no restore procedure
+#       (added), and the re-run text described the simulator.
+#     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson eight. The learner runs termux-setup-storage, learns what each
+#     ~/storage shortcut points to, and learns the rule that code lives in ~
+#     while backups go to ~/storage/shared. It ends with a backup of ~/projects
+#     and the package list, and how to restore both.
+#
+# ✒ Key Features:
+#     - The permission dialog step by step, per Android version, and what to do
+#       after tapping Deny
+#     - A practice terminal primed with termux-setup-storage already run
+#     - Why code must not live in shared storage
+#     - A four-step backup: mkdir -p, tar czf, pkg list-installed
+#     - A three-step restore for after a reinstall
+#     - A second practice terminal for the whole backup flow
+#
+# ✒ Other Important Information:
+#     - Dependencies: the six commands and tar from Files & Folders, and the
+#       ~/projects folder that lesson leaves behind; TermuxTerminal.tsx,
+#       PracticeSection.astro, LessonComplete.tsx and Starlight's Steps
+#       component
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+#     - Limitations: the wording of a second termux-setup-storage run and the
+#       exact set of names in ~/storage were not checked on a device in this
+#       revision
+# ==============================================================================
 title: Bridging Android Storage
 description: Run termux-setup-storage to safely connect Termux to your photos, downloads, and shared files — and learn where your data really lives.
 sidebar:
@@ -48,27 +96,32 @@ you can get wrong, so it gets its own steps.
    ls ~/storage
    ```
 
-   Success looks like six names — `dcim  downloads  movies  music  pictures
-   shared`. An empty result, or "No such file or directory", means it didn't
+   Success looks like a list that includes these six names — `dcim  downloads
+   movies  music  pictures  shared`. Some Termux versions add a few more, which
+   is fine. An empty result, or "No such file or directory", means it didn't
    take.
 
 </Steps>
 
 :::caution[Tapped Deny, or nothing appeared?]
-Running `termux-setup-storage` again reports that storage is already configured
-and does nothing — so it looks like the command is fine when it isn't. Fix the
-permission by hand first:
+Running `termux-setup-storage` again will not always bring the dialog back, so
+fix the permission by hand first:
 
 **Settings → Apps → Termux → Permissions → Files and media → Allow**
 
-Then run `termux-setup-storage` again. Without this, every remaining command in
+Then run `termux-setup-storage` again. If it says `~/storage` already exists and
+asks whether to rebuild it, answer `y`. Without this, every remaining command in
 this lesson fails with errors that never mention permissions.
+
+The practice terminal below answers a second run with "already configured".
+Your phone does not print that; it asks the rebuild question instead.
 :::
 
 <PracticeSection>
 
-Try it in the practice terminal below. Run `termux-setup-storage`, then
-`ls ~/storage` to see what appeared:
+Try it in the practice terminal below. It has already run
+`termux-setup-storage` for you — read what it printed, then type `ls ~/storage`
+to see what appeared:
 
 <TermuxTerminal
   client:only="react"
@@ -150,9 +203,12 @@ Folders](/foundations/files-and-folders/); this is what they were for.
 1. Work in your home directory, where permissions behave:
 
    ```bash
-   mkdir ~/projects
+   mkdir -p ~/projects
    cd ~/projects
    ```
+
+   You made this folder in the last lesson. `-p` means no complaint if it is
+   already there; a plain `mkdir ~/projects` would stop with *File exists*.
 
 2. Make a backup folder in shared storage:
 
@@ -180,6 +236,42 @@ Folders](/foundations/files-and-folders/); this is what they were for.
 That archive lives in Android storage, so it survives an uninstall — while your
 actual code stays somewhere it can execute.
 
+### Getting it back
+
+A backup you cannot restore is not a backup. After a reinstall, on a fresh
+Termux:
+
+<Steps>
+
+1. Reconnect storage, and approve the Android dialog again:
+
+   ```bash
+   termux-setup-storage
+   ```
+
+2. Unpack the archive into your home directory:
+
+   ```bash
+   cd ~
+   tar xzf ~/storage/shared/termux-backups/projects-backup.tar.gz
+   ```
+
+   `ls ~/projects` should show your files again.
+
+3. Read the package list back:
+
+   ```bash
+   cat ~/storage/shared/termux-backups/packages.txt
+   ```
+
+   Each line starts with a package name, up to the `/`. Run `pkg update`, then
+   `pkg install` the names you still want — `pkg install fish git`, say. You
+   don't need all of them: most of the list is what Termux ships with anyway.
+   A fresh Termux starts in bash again, so if fish was your shell, install it
+   and repeat `chsh -s fish`.
+
+</Steps>
+
 :::tip[Why `-C ~ projects` and not `~/projects`]
 Both work. `tar czf … ~/projects` makes tar print
 *`Removing leading '/' from member names`* and stores the whole absolute path
@@ -193,7 +285,7 @@ building muscle memory for:
 
 <TermuxTerminal
   client:only="react"
-  hint="Try: termux-setup-storage → mkdir ~/projects → mkdir -p ~/storage/shared/termux-backups → tar czf ~/storage/shared/termux-backups/projects-backup.tar.gz -C ~ projects → tar tzf ~/storage/shared/termux-backups/projects-backup.tar.gz"
+  hint="Try: termux-setup-storage → mkdir -p ~/projects → mkdir -p ~/storage/shared/termux-backups → tar czf ~/storage/shared/termux-backups/projects-backup.tar.gz -C ~ projects → tar tzf ~/storage/shared/termux-backups/projects-backup.tar.gz"
   height={420}
 />
 
@@ -213,6 +305,8 @@ you'll recognise it.
   no permission bits, so scripts there can never be made executable.
 - Back up the archive *and* `pkg list-installed`, or you'll restore files you
   can't run.
+- To restore: `termux-setup-storage`, `tar xzf` the archive from `~`, then
+  `pkg install` what the saved list names.
 
 Next: the tool you'll use in every single session — [Package Management with
 pkg](/foundations/packages/).

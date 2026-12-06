@@ -1,4 +1,53 @@
 ---
+# ==============================================================================
+# ✒ Metadata
+#     - Title: Building Packages of Your Own (Termux Tutorial Edition - v1.1)
+#     - File Name: building.mdx
+#     - Relative Path: termux-tutorial-advanced/src/content/docs/hardware/building.mdx
+#     - Artifact Type: docs
+#     - Version: 1.1.0
+#     - Date: 12/05/2026
+#     - Update: Saturday, December 05, 2026
+#     - Author: Dennis 'dendogg' Smaltz
+#     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+#       commit trailer)
+#     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+#
+# ✒ Changelog:
+#     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Two steps
+#       failed as written. "Ask the container" logged the learner into Debian
+#       and never left, so the Termux-side commands that follow ran in the wrong
+#       place; it is now a one-command login. "Build inside the container" ran
+#       ./configure in /root, where there is no source; it now fetches and
+#       unpacks a fresh tarball first and ends with a check.
+#     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+#       written before this header; that history is in git log.
+#
+# ✒ Description:
+#     Lesson eight of the advanced course. When a tool is in no repository, the
+#     learner installs a toolchain, proves it with a three-line C file, builds
+#     GNU hello from source with --prefix=$PREFIX, and learns when to build
+#     inside the Debian container instead.
+#
+# ✒ Key Features:
+#     - Ruling out the cheap answers first: pkg search, tur-repo, and
+#       proot-distro login debian -- apt search.
+#     - The toolchain (build-essential, clang) and the check.c test that settles
+#       whether the compiler works.
+#     - The full cycle on GNU hello — curl, tar, ./configure --prefix=$PREFIX,
+#       make, make install — checked with hello and command -v hello.
+#     - The same cycle inside the container from a fresh tarball, a table of
+#       Android-specific build failures, and advice on heat and parallel jobs.
+#
+# ✒ Other Important Information:
+#     - Dependencies: the Debian container from container/first-distro; the
+#       one-command login form from container/living-in-it; network access to
+#       ftp.gnu.org; imports LessonComplete and Starlight Steps.
+#     - Compatible platforms: Termux from F-Droid or GitHub on Android 7+;
+#       rendered by Astro + Starlight
+#     - Limitation: GNU hello builds on many devices under bionic and stops on
+#       some; the page says so and points to the container build.
+# ==============================================================================
 title: Building Packages of Your Own
 description: Compiling for aarch64 on the device, and what to do when a package is not in any repo.
 sidebar:
@@ -32,6 +81,11 @@ section, and it is the section that saves you an afternoon.
 
 Compiling is the expensive answer. Spend two minutes ruling out the cheap ones.
 
+These run at the **Termux** prompt. If you are still inside the container from
+the GPU lesson, `exit` first — and stop what that lesson left running
+(<kbd class="tmx-kbd">Ctrl-C</kbd> in the virgl server's session, then
+`pkill termux-x11`). A compiler wants those cores and that memory.
+
 <Steps>
 
 1. **Search the main repo properly.** `pkg search` matches descriptions, not
@@ -55,17 +109,20 @@ Compiling is the expensive answer. Spend two minutes ruling out the cheap ones.
    fight the rest of this lesson describes.
 
 3. **Ask the container.** Debian has packaged nearly everything that has ever
-   been packaged:
+   been packaged. The one-command login form from [Living in the
+   Container](/container/living-in-it/) asks without leaving Termux:
 
    ```bash
-   proot-distro login debian
-   apt search fortune
+   proot-distro login debian -- apt search fortune
    ```
 
-   If the tool only needs to work *inside* the container — for something you run
-   from the desktop, say — then `apt install` is a build you never have to do.
+   The prompt comes straight back on the Termux side. If the tool only needs to
+   work *inside* the container — for something you run from the desktop, say —
+   then `apt install` in there is a build you never have to do.
 
 </Steps>
+
+Everything from here down to *The other machine* runs on the **Termux side**.
 
 :::caution[The prebuilt binary on the releases page probably will not run]
 You will be tempted by an asset named something like `tool-linux-arm64.tar.gz`.
@@ -438,7 +495,21 @@ build and an afternoon.
    apt install -y build-essential curl pkg-config
    ```
 
-3. **Run the same cycle, minus the workarounds.** No `--prefix` needed —
+3. **Fetch a fresh copy of the source, inside.** The tarball you unpacked
+   earlier is in Termux's home; this login starts in `/root`, which has none of
+   it.
+
+   ```bash
+   cd ~
+   curl -LO https://ftp.gnu.org/gnu/hello/hello-2.12.2.tar.gz
+   tar -xf hello-2.12.2.tar.gz
+   cd hello-2.12.2
+   ```
+
+   Do not reuse the tree you built in Termux, even if you can reach it through
+   a bind. It is already configured for clang and `$PREFIX`.
+
+4. **Run the same cycle, minus the workarounds.** No `--prefix` needed —
    `/usr/local/bin` is writable and already on `PATH` inside:
 
    ```bash
@@ -447,7 +518,19 @@ build and an afternoon.
    make install
    ```
 
-4. **Leave when you're done.**
+5. **Prove it.**
+
+   ```bash
+   hello
+   command -v hello
+   ```
+
+   ```text
+   Hello, world!
+   /usr/local/bin/hello
+   ```
+
+6. **Leave when you're done.**
 
    ```bash
    exit
