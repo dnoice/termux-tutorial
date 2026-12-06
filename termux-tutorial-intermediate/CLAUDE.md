@@ -1,18 +1,21 @@
 <!--
 ✒ Metadata
-    - Title: Termux Intermediate Working Notes (Termux Tutorial Edition - v1.1)
+    - Title: Termux Intermediate Working Notes (Termux Tutorial Edition - v1.2)
     - File Name: CLAUDE.md
     - Relative Path: termux-tutorial-intermediate/CLAUDE.md
     - Artifact Type: docs
-    - Version: 1.1.0
-    - Date: 12/05/2026
-    - Update: Saturday, December 05, 2026
+    - Version: 1.2.0
+    - Date: 12/06/2026
+    - Update: Sunday, December 06, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
       commit trailer)
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.2.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Records the
+      footer colophon Dennis asked for, the astro-icon 1.2 update and the icon
+      folder it needs, and corrects the note that said src/assets/ was empty.
     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — After the
       learner-path audit: records that prompt commands are written for fish,
       and that five lessons now deep-link into course one through a C1
@@ -164,8 +167,11 @@ should carry across. The rule is not "never share storage", it is "never share
 - **React 19** islands for anything interactive (`@astrojs/react`).
 - **xterm.js 6** (`@xterm/xterm` + fit + web-links) for both terminals.
 - **astro-icon** with the Iconify Font Awesome 6 sets, inlined as SVG at build
-  time. `iconDir: 'src/assets/icons'` is configured but that directory does not
-  exist; every `<Icon>` resolves from the `@iconify-json/*` packages.
+  time. `iconDir: 'src/assets/icons'` points at a folder that holds only a
+  `.gitkeep`: no local icon has been added, and every `<Icon>` resolves from the
+  `@iconify-json/*` packages. The folder is tracked because astro-icon 1.2 logs
+  `Failed to load icons from "src/assets/icons"` on every build when the
+  configured directory is missing. Drop an `.svg` in it to use a local icon.
 - **Fontsource variable** fonts (Inter, Crimson Pro, Source Serif 4, JetBrains
   Mono), self-hosted — but *not* via the Fontsource entrypoints, which pull
   every subset. The eight **latin** faces are copied into `public/fonts/` by
@@ -198,7 +204,9 @@ src/components/
   splash/BootSplash.astro       the landing page's boot animation
   icons/icons.tsx       inline SVG icons for JSX, where astro-icon can't reach
   overrides/Sidebar.astro       injects the profile badge above Starlight's nav
+  overrides/SiteTitle.astro     the series switcher in the header
   overrides/ThemeSelect.astro   replaces Starlight's theme <select>
+  overrides/Footer.astro        Starlight's footer plus the studio colophon
 src/lib/progress.ts     localStorage store + LESSONS + export/import
 src/lib/useProgress.ts  React hook over the store's pub/sub
 src/styles/global.css   the whole design system
@@ -560,6 +568,32 @@ and the `visualViewport` handler already own the geometry. It is deliberately
   the script uses a delegated document listener and updates every
   `.tmx-theme-toggle`. Never give it an `id`.
 
+### The footer is Starlight's, plus the studio colophon
+
+`components/overrides/Footer.astro` renders Starlight's default footer untouched
+— edit link, last-updated date, previous and next lesson — and adds one credit
+underneath: "Brought to you by digiSpace Studio", a chip linking to the
+repository and naming the licence, and "Made with epic amounts of coffee by
+Dennis Smaltz". It appears on every page, 404 included.
+
+- **It wraps the default; it does not replace it.** `<Default><slot /></Default>`
+  is what keeps the Next-button rail. Rewriting the footer by hand would mean
+  re-implementing pagination.
+- **It is one of four copies.** The file is identical below its header in all
+  three courses, and the hub renders the same credit from
+  `hub/src/components/Colophon.astro`. Change the wording in one and change it
+  in the other three.
+- **The `{' '}` either side of the coffee cup are load-bearing.** Astro strips
+  the whitespace around an inline `<svg>`; without them a screen reader, and
+  the clipboard, get "coffeeby Dennis Smaltz".
+- **The stacked form is a container query, not a media query.** One line needs
+  about 52rem. A lesson's reading column is narrower than that at every
+  viewport, so lessons always show three centred lines, while the landing page
+  and 404 (which have no sidebars) show one line on a desktop.
+- Its styles are scoped inside the component, on the course tokens. Nothing was
+  added to `global.css` for it, and the focus ring comes from the site-wide
+  `:focus-visible` rule there.
+
 ## Known issues — verified, unfixed
 
 ### `markdown.rehypePlugins` is deprecated
@@ -609,17 +643,17 @@ migration — so fix that checker's BASE first) rather than as a drive-by.
 
 - Tab indentation in CSS/TS. Comments explain *why*, citing the before/after.
 - **Shared artwork lives in `global-assets/` at the monorepo root, and this
-  project keeps no copy of it.** Stylesheets reach it with
-  `url('../../../global-assets/…')` and build-time imports with
-  `'../../../../global-assets/…?raw'`; Vite resolves across the project
-  boundary and hashes the file into this project's own `_astro/`. `src/assets/`
-  is empty here and should stay that way.
+  project carries generated copies of it.** Root `npm run assets:sync` writes
+  the two scatter-field SVGs and `termux_linux_elements.svg` into `src/assets/`,
+  and `favicon.svg` and the eight `fonts/*.woff2` into `public/`. Edit the
+  original in `global-assets/`, never a copy, then sync; `npm run assets:check`
+  fails on drift. (The header of `scripts/sync-assets.mjs` records why reaching
+  across the project boundary with `../../../global-assets/…` was abandoned.)
 
-  Two exceptions are generated copies, because `public/` cannot be aliased:
-  `public/favicon.svg` and `public/fonts/*.woff2`. Run `npm run assets:sync`
-  from the root after changing either upstream; `npm run assets:check` fails on
-  drift. `public/og-default.*` is deliberately NOT synced — the social card
-  names this course, so the copies genuinely differ.
+  The only other thing in `src/assets/` is `icons/`, the empty folder
+  astro-icon's `iconDir` points at — see Stack. `public/og-default.*` is
+  deliberately NOT synced — the social card names this course, so the copies
+  genuinely differ.
 
   Media the frontend does not serve lives in the git-ignored `scratchpad/`. Keep `src/assets/` to the SVGs the build
   actually references (`termux_linux_elements.svg` is one: BootSplash inlines

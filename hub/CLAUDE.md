@@ -1,18 +1,23 @@
 <!--
 ✒ Metadata
-    - Title: Series Hub Working Notes (Termux Tutorial Edition - v1.1)
+    - Title: Series Hub Working Notes (Termux Tutorial Edition - v1.2)
     - File Name: CLAUDE.md
     - Relative Path: hub/CLAUDE.md
     - Artifact Type: docs
-    - Version: 1.1.0
-    - Date: 12/05/2026
-    - Update: Saturday, December 05, 2026
+    - Version: 1.2.0
+    - Date: 12/06/2026
+    - Update: Sunday, December 06, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
       commit trailer)
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.2.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Records the
+      footer colophon Dennis asked for (Colophon.astro, one copy for both
+      pages) and closes two known issues that were no longer true: the
+      Starlight credit in the footer, and the claim that the hub ships no
+      fonts.
     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — After the site
       went live: the boot splash section records the Fire Watch re-skin, the
       removed page reset and the restored once-per-session gate; the storage
@@ -381,7 +386,7 @@ The artwork of record is `global-assets/termux_linux_elements.svg`, imported
 
 ## Design system: Fire Watch v6
 
-`src/styles/hub.css` (about 1693 lines) imports `src/styles/_tokens.css` (273 lines).
+`src/styles/hub.css` (about 1800 lines) imports `src/styles/_tokens.css` (273 lines).
 The same rules as the courses apply:
 
 - **Tokens only.** Never a raw hex or rgba in a component or a rule.
@@ -466,6 +471,7 @@ src/layouts/Layout.astro  <head>, canonical + og tags, the pre-paint theme scrip
 src/components/
   Hero.astro            ten rotating headlines over one fixed promise
   PromptMark.astro      the `>_` mark — ONE copy, used by both pages
+  Colophon.astro        the footer credit — ONE copy, used by both pages
   SeriesDashboard.tsx   cross-course progress (client:only)
   ProfileManager.tsx    identity, progress, backup, reset (client:only)
   SettingsDialog.astro  native <dialog>: theme, motion, storage readout
@@ -519,39 +525,42 @@ kept because it costs nothing and is the hook a second island on one page would
 need. If you add one, subscribe to it — do not assume `storage` will tell you
 about your own write.
 
+### 5. `Colophon.astro` is one copy here, and one of four across the series
+
+Both pages end in `<Colophon />`: "Brought to you by digiSpace Studio", a chip
+that links to the repository and names the licence, and "Made with epic amounts
+of coffee by Dennis Smaltz". It replaced two loose spans that were pasted into
+each page.
+
+- **Keep it in step with the courses.** Each course renders the same credit from
+  its own `src/components/overrides/Footer.astro`. Change the wording here and
+  change it there.
+- **No `<style>` block**, for the reason `PromptMark.astro` has none: the
+  `.hub__foot` and `.colophon__*` rules are global, in `hub.css` under "Footer".
+- **`.hub__foot` still owns `margin-block-start: auto`.** That one declaration
+  is what pins the bar to the bottom of the one-screen column. The component
+  keeps both classes on the element for that reason.
+- **The `{' '}` either side of the coffee cup are load-bearing.** Astro strips
+  the whitespace around an inline `<svg>`; without them a screen reader, and
+  the clipboard, get "coffeeby Dennis Smaltz".
+- **The stacked form is a container query.** One line needs about 52rem; below
+  54rem of footer width the chip takes its own row, so a phone shows three
+  centred lines instead of a ragged wrap.
+
 ## Known issues — verified, unfixed
 
-### The hub ships no fonts, so it does not render in the courses' faces
+**None open as of 12/06/2026.** Two entries used to sit here. Both are closed,
+and each keeps one paragraph so nobody reports it again.
 
-Verified: there is **no `@font-face` rule, no font preload, no `public/fonts/`
-directory and no Fontsource dependency anywhere in this project**
-(`public/` contains only `favicon.svg` and `og-default.png`). The courses declare
-eight latin woff2 faces via the `FONT_FACES` array in their own
-`astro.config.mjs`. `@font-face` is registered per document, so a font file
-already cached from a course page cannot be used by a hub page that never
-declares the family.
-
-The practical effect is that every `--font-*` token here falls through to its
-fallback stack: `--font-heading` and `--font-detail` both land on **Georgia**
-rather than Crimson Pro and Source Serif 4, and `--font-ui` lands on the system
-UI face rather than Inter. The tokens name the variable families first, and
-`hub.css` sets `body { font-family: var(--font-detail) }`, so the intent is
-clearly the courses' typography.
-
-**Whether this is deliberate is UNVERIFIED** — nothing in this project, the root
-README or the deploy workflow documents it either way, and the stated purpose of
-`_tokens.css` is that the hub and the courses are "provably one product". Treat
-it as an open question, not as a settled decision, and resolve it deliberately
-rather than as a drive-by.
-
-### The footer credits Starlight on a page that does not use it
-
-Both pages' footers read "Built with Astro + Starlight. BSD 3-Clause."
-(`index.astro` line 131, `profile.astro` line 44). It is defensible as a credit
-for the assembled *site*, three quarters of which is Starlight, and it is
-learner-facing copy — so it has been left alone rather than changed on an
-agent's judgement. Flagged here so the next reader knows it was noticed, not
-missed.
+- **"The hub ships no fonts."** Closed 2026-08-11. `Layout.astro` declares the
+  same eight latin faces as the courses (its `FONT_FACES` array, with the two
+  above-the-fold preloads), and `public/fonts/` holds the files, written by root
+  `npm run assets:sync` and guarded by `npm run assets:check`. Measured
+  12/06/2026: the footer's computed face is `Inter Variable`, not a fallback.
+- **"The footer credits Starlight on a page that does not use it."** Closed
+  12/06/2026 on Dennis's direction. The footer is now the studio colophon — see
+  gotcha 5. The Astro and Starlight credit survives as the chip's `title` text
+  and in the root README, where it describes the whole site.
 
 ## Do not undo
 
@@ -570,6 +579,7 @@ missed.
 - **This project has no deploy workflow and must not get one.** Pages publishes
   one artifact per repository; the root workflow assembles all four.
 - **`PromptMark.astro` stays one component**, without a scoped `<style>` block.
+  The same goes for `Colophon.astro`.
 - **`WORKSPACE = join(process.cwd(), '..')`.** Not `import.meta.url`. It has
   already failed silently once that way.
 
@@ -579,9 +589,10 @@ missed.
 - `tsconfig.json` extends `astro/tsconfigs/strict` and adds only the React JSX
   options. `allowJs` comes from `astro/tsconfigs/base`, which is what lets
   `courses.ts` import `scripts/projects.mjs` and pick up its JSDoc types.
-- `npm run check` is currently green: **0 errors, 0 warnings, 0 hints over 13
-  files.** CI runs it before the build, so a type error here fails the pipeline
-  for the whole monorepo.
+- `npm run check` is currently green: **0 errors, 0 warnings, 1 hint over 15
+  files** (the hint is an unused `svg` parameter in `BootSplash.astro`'s
+  `wireLine`). CI runs it before the build, so a type error here fails the
+  pipeline for the whole monorepo.
 - Licence: **BSD-3-Clause** — `package.json` line 6, and the full text in
   `hub/LICENSE`. Same as the root and all three courses.
 

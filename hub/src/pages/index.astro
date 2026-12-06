@@ -1,9 +1,64 @@
 ---
+/*
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Series Hub Front Door (Termux Tutorial Edition - v1.1)
+ *     - File Name: index.astro
+ *     - Relative Path: hub/src/pages/index.astro
+ *     - Artifact Type: markup
+ *     - Version: 1.1.0
+ *     - Date: 12/06/2026
+ *     - Update: Sunday, December 06, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+ *       commit trailer)
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Changelog:
+ *     - 1.1.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Header added.
+ *       On Dennis's direction the pasted footer became the shared Colophon
+ *       component, his studio credit from Physics Playground.
+ *     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The page as
+ *       built before this header existed; that history is in git log.
+ *
+ * ✒ Description:
+ *     The hub's home page, served at the site root: the wordmark, the rotating
+ *     hero, the cross-course progress dashboard, the three course cards with
+ *     their reference links, the privacy note and the colophon. Edit it when
+ *     the front door's content or order changes.
+ *
+ * ✒ Key Features:
+ *     - Course cards built from COURSES in lib/courses.ts, which reads each
+ *       course's lesson list from disk at build time
+ *     - A course with no lessons behind it renders as "Not written yet" rather
+ *       than as a dead link
+ *     - Cheatsheet and troubleshooting links sit on the card they belong to
+ *     - Every internal link is prefixed with BASE_URL; none is hardcoded
+ *     - The dashboard is a client-only React island, because progress exists
+ *       only in the visitor's browser
+ *     - Mounts the boot splash, once per session
+ *     - Ends in the shared Colophon component
+ *
+ * ✒ Usage Instructions:
+ *     Served at /termux-tutorial/. Run it with `npm run dev` at the monorepo
+ *     root: its links point into the three courses, which exist only in the
+ *     assembled site.
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: layouts/Layout.astro; components Hero, PromptMark,
+ *       SettingsDialog, BootSplash, SeriesDashboard and Colophon;
+ *       lib/courses.ts; styles/hub.css
+ *     - Compatible platforms: built by Astro 7; any browser the hub supports
+ *     - Limitations: nothing in this project checks its links. Only root
+ *       `npm run build` does, against the assembled site.
+ * ----------------------------------------------------------------------------
+ */
 import Layout from '../layouts/Layout.astro';
 import SettingsDialog from '../components/SettingsDialog.astro';
 import Hero from '../components/Hero.astro';
 import BootSplash from '../components/splash/BootSplash.astro';
 import PromptMark from '../components/PromptMark.astro';
+import Colophon from '../components/Colophon.astro';
 import SeriesDashboard from '../components/SeriesDashboard.tsx';
 import { COURSES, COURSE_MANIFEST } from '../lib/courses.ts';
 
@@ -145,9 +200,6 @@ const REFS = [
 			it from Leaning Technologies, and only when you click.
 		</p>
 
-		<footer class="hub__foot">
-			<span>Built with Astro + Starlight. BSD 3-Clause.</span>
-			<a href="https://github.com/dnoice/termux-tutorial">Source on GitHub</a>
-		</footer>
+		<Colophon />
 	</div>
 </Layout>

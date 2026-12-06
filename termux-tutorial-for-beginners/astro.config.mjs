@@ -1,4 +1,67 @@
 // @ts-check
+/*
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Course One Site Configuration (Termux for Beginners Edition - v1.1)
+ *     - File Name: astro.config.mjs
+ *     - Relative Path: termux-tutorial-for-beginners/astro.config.mjs
+ *     - Artifact Type: config
+ *     - Version: 1.1.0
+ *     - Date: 12/06/2026
+ *     - Update: Sunday, December 06, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+ *       commit trailer)
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Changelog:
+ *     - 1.1.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Header added.
+ *       Registers the Footer override that puts the studio colophon Dennis
+ *       asked for under Starlight's own footer.
+ *     - 1.0.0 (08/10/2026) [dendogg + Anthropic - Claude Opus 5] — The
+ *       configuration as built before this header existed; that history is in
+ *       git log.
+ *
+ * ✒ Description:
+ *     The Astro and Starlight configuration for this course: where it is
+ *     served, what its sidebar and therefore its curriculum order is, which
+ *     fonts and code themes it ships and which Starlight components it
+ *     overrides. Edit it to add or reorder a lesson, change the head tags or
+ *     register an override.
+ *
+ * ✒ Key Features:
+ *     - `site` and `base` from the SITE and BASE environment variables, with
+ *       /termux-tutorial/beginner as the default base
+ *     - The sidebar array, which is the curriculum: Starlight builds the
+ *       previous and next links from its order
+ *     - rehypeBasePaths, which prefixes root-relative links in lesson bodies
+ *     - FONT_FACES: the eight latin faces as an inline @font-face block, with
+ *       preloads
+ *     - Two hand-authored Expressive Code themes for the syntax palette
+ *     - Social-card tags and schema.org Course JSON-LD in the head
+ *     - The cross-origin-isolation service worker script and the xterm SSR
+ *       workarounds
+ *     - Component overrides: Sidebar, SiteTitle, ThemeSelect and Footer
+ *     - A Vite HMR path unique to this project, so four dev servers can share
+ *       one proxy
+ *
+ * ✒ Usage Instructions:
+ *     Read by `astro dev`, `astro build` and `astro check`. Work from the
+ *     monorepo root (`npm run dev`, `npm run build`), which runs all four
+ *     projects behind one URL.
+ *
+ *         SITE=https://example.org BASE=/docs npm run build
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: astro, @astrojs/starlight, @astrojs/react, astro-icon
+ *       and the three Font Awesome 6 icon sets. The HMR path must match
+ *       hmrPathOf() in scripts/projects.mjs at the monorepo root.
+ *     - Compatible platforms: Node 22.12 or newer; Astro 7 and Starlight 0.41
+ *     - Limitations: the BASE literal is repeated in this course's link
+ *       checker. Change one and change the other. A new lesson must also be
+ *       added to src/lib/progress.ts, or the curriculum guard fails the build.
+ * ----------------------------------------------------------------------------
+ */
 import { createRequire } from 'node:module';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
@@ -573,6 +636,9 @@ export default defineConfig({
 				// One cycling button instead of a <select> for three options —
 				// see the file header for the geometry it replaces.
 				ThemeSelect: './src/components/overrides/ThemeSelect.astro',
+				// The studio colophon under Starlight's own footer, on every page.
+				// It wraps the default; pagination and the edit link are untouched.
+				Footer: './src/components/overrides/Footer.astro',
 			},
 			editLink: {
 				baseUrl:
