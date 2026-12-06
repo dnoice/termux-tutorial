@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Where We Left Off (Termux Tutorial Edition - v2.1)
+    - Title: Where We Left Off (Termux Tutorial Edition - v2.2)
     - File Name: WHERE-WE-LEFT-OFF.md
     - Relative Path: WHERE-WE-LEFT-OFF.md
     - Artifact Type: docs
-    - Version: 2.1.0
+    - Version: 2.2.0
     - Date: 12/06/2026
     - Update: Sunday, December 06, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 2.2.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Records the
+      README rewrite Dennis asked for and the new root CLAUDE.md that took its
+      maintainer notes; adds the repository's About box to the open items.
     - 2.1.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Adds the day
       after: the studio colophon Dennis asked for, on every page, and the
       astro-icon update that removed a deprecated build dependency he had
@@ -170,10 +173,23 @@ edge antialiasing differs. Each course gained a tracked, empty
 `src/assets/icons/` because 1.2.0 warns when its configured icon folder is
 missing.
 
+**The README is a public introduction again.** It had become the place every
+maintainer note landed. It now says what the tutorial is, links the live site,
+lists the three courses and their lessons, and gives a four-command setup, with
+two screenshots from `.github/readme/`. Everything it used to carry about how
+the monorepo works moved to a new root `CLAUDE.md`, with four statements
+corrected on the way (asset syncing, the hand-held copies of the project
+layout, where the pre-monorepo histories live, and how to install). That file
+opens with a table of which document is for which reader.
+
 ## Waiting on you
 
-- **The studio's name.** The new colophon says "digiSpace Studio", as the
-  Physics Playground footer does. The boot splash still says "digiSpace
+- **The repository's About box** has no website set. Adding
+  `https://dnoice.github.io/termux-tutorial/` there puts the live link at the
+  top of the repository page; the description still reads "a front-end
+  tutorial for Termux".
+- **The studio's name.** The new colophon and the README's closing line say
+  "digiSpace Studio", as the Physics Playground footer does. The boot splash still says "digiSpace
   Research Studio" (`hub/src/components/splash/BootSplash.astro`, the default
   `subtitle`). Say which one is current and the other gets changed to match.
 
