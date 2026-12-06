@@ -1,19 +1,23 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Series Hub Styles (Termux Tutorial Edition - v1.1)
+ *     - Title: Series Hub Styles (Termux Tutorial Edition - v1.2)
  *     - File Name: hub.css
  *     - Relative Path: hub/src/styles/hub.css
  *     - Artifact Type: stylesheet
- *     - Version: 1.1.0
- *     - Date: 12/05/2026
- *     - Update: Saturday, December 05, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/06/2026
+ *     - Update: Sunday, December 06, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
  *       commit trailer)
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — On Dennis's
+ *       direction, from the footer of his Physics Playground: the two loose
+ *       footer spans became the studio colophon (components/Colophon.astro),
+ *       centred, with the source link and licence in one chip.
  *     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — On Dennis's
  *       report that the home screen needed rebalancing: spare height on tall
  *       viewports is now split above and below the content instead of pooling
@@ -39,6 +43,8 @@
  *     - Capability queries mirroring the courses: forced colours, contrast,
  *       reduced motion, data and transparency, hover-less and coarse pointers
  *     - Print rules and the profile page's styles
+ *     - The colophon: studio credit, source-and-licence chip and author credit,
+ *       one line on a desktop and three centred lines on a phone
  *
  * ✒ Usage Instructions:
  *     Imported by hub/src/layouts/Layout.astro. It imports _tokens.css itself.
@@ -684,22 +690,123 @@ body::before {
 }
 
 
-/* --- Footer --------------------------------------------------------- */
+/* --- Footer: the colophon (components/Colophon.astro) ----------------
+   WAS: two loose spans pushed to opposite edges — "Built with Astro +
+   Starlight. BSD 3-Clause." and "Source on GitHub" — written out twice, once
+   per page, and crediting Starlight on a page that does not use it.
+
+   NOW: one centred credit in three parts: the studio, a chip that carries the
+   source link and the licence, and the author. `.hub__foot` still does the
+   one job the layout depends on — `margin-block-start: auto` pins the bar to
+   the bottom of the page column — and the `.colophon__*` rules lay out what
+   is inside it.
+
+   The three parts are flex items that wrap as whole units, so a phone gets
+   three centred lines rather than a sentence broken mid-phrase. Text inside a
+   part can still wrap: at 320px the author line is wider than the screen. */
 .hub__foot {
 	margin-block-start: auto;
 	padding-block-start: 1.1rem;
 	border-block-start: 1px solid var(--border-subtle);
 	font-family: var(--font-ui);
 	font-size: var(--text-xs);
+	line-height: var(--leading-normal);
 	color: var(--fg-muted);
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem 1.5rem;
-	justify-content: space-between;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem 0.9rem;
+	text-align: center;
+	container: colophon / inline-size;
 }
 
-.hub__foot a {
-	color: inherit;
+.colophon__item strong {
+	font-weight: 600;
+	color: var(--fg-default);
+}
+
+/* Glyphs sit in the text line and scale with it. The space either side of
+   one is a real space character in the markup, so the sentence still reads
+   correctly with the glyph removed; only the leading mark needs a little
+   more room than a word space gives it. */
+.colophon__ico {
+	display: inline-block;
+	inline-size: 1.2em;
+	block-size: 1.2em;
+	vertical-align: -0.22em;
+	color: var(--color-brand);
+}
+
+.colophon__ico--lead {
+	margin-inline-end: 0.2em;
+}
+
+.colophon__mid {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.9rem;
+}
+
+/* One line needs about 52rem. In anything narrower — a phone, or a lesson's
+   reading column between two sidebars — plain wrapping would leave the chip
+   and a stray star hanging off the end of the first line. Giving the middle
+   part the full row instead makes the wrapped form deliberate: studio, chip,
+   author, each centred on its own line. A container query, not a media
+   query, because the same markup sits in a 1100px hub and a 700px column at
+   the same viewport width. */
+@container colophon (width < 54rem) {
+	.colophon__mid {
+		flex-basis: 100%;
+	}
+}
+
+.colophon__sep {
+	flex: none;
+	inline-size: 0.7em;
+	block-size: 0.7em;
+	fill: var(--color-brand);
+}
+
+/* The chip is the footer's only link. It is set in the mono face and small
+   caps like a build stamp, with the licence as the emphasised half. The
+   padding is what gives a 11px label a 24px-tall target. */
+.colophon__chip {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.6em;
+	padding: 0.3rem 0.6rem;
+	border: 1px solid var(--border-default);
+	border-radius: var(--radius-md);
+	font-family: var(--font-mono);
+	font-size: var(--text-2xs);
+	letter-spacing: var(--tracking-wide);
+	text-transform: uppercase;
+	text-decoration: none;
+	white-space: nowrap;
+	color: var(--fg-muted);
+	transition:
+		color 0.15s ease,
+		border-color 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.colophon__chip b {
+	font-weight: 700;
+	color: var(--color-brand-emphasis);
+}
+
+.colophon__chip:hover,
+.colophon__chip:focus-visible {
+	color: var(--fg-default);
+	border-color: var(--color-brand);
+	background: var(--color-brand-muted);
+}
+
+.colophon__chip:focus-visible {
+	outline: 2px solid var(--color-brand-emphasis);
+	outline-offset: 2px;
 }
 
 /* Visually hidden, still announced. */
@@ -960,10 +1067,6 @@ body::before {
 	.dash__actions .btn {
 		inline-size: 100%;
 		justify-content: center;
-	}
-
-	.hub__foot {
-		gap: 0.35rem;
 	}
 }
 
@@ -1600,7 +1703,8 @@ body::before {
 
 :root[data-tmx-motion='reduce'] .hub__mark-chevron,
 :root[data-tmx-motion='reduce'] .course,
-:root[data-tmx-motion='reduce'] .meter__fill {
+:root[data-tmx-motion='reduce'] .meter__fill,
+:root[data-tmx-motion='reduce'] .colophon__chip {
 	transition: none;
 }
 

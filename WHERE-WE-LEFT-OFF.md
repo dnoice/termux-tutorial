@@ -1,18 +1,22 @@
 <!--
 ✒ Metadata
-    - Title: Where We Left Off (Termux Tutorial Edition - v2.0)
+    - Title: Where We Left Off (Termux Tutorial Edition - v2.1)
     - File Name: WHERE-WE-LEFT-OFF.md
     - Relative Path: WHERE-WE-LEFT-OFF.md
     - Artifact Type: docs
-    - Version: 2.0.0
-    - Date: 12/05/2026
-    - Update: Saturday, December 05, 2026
+    - Version: 2.1.0
+    - Date: 12/06/2026
+    - Update: Sunday, December 06, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
       commit trailer)
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 2.1.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Adds the day
+      after: the studio colophon Dennis asked for, on every page, and the
+      astro-icon update that removed a deprecated build dependency he had
+      spotted in the install log. One new decision is waiting on him.
     - 2.0.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Rewritten from
       scratch. The August note said the site was two switches away from live;
       Dennis enabled Pages on 12/05/2026 and it deployed, so every "blocked"
@@ -41,7 +45,7 @@
 ---------
 -->
 
-# Where we left off — 2026-12-05
+# Where we left off — 2026-12-06
 
 ## The site is live
 
@@ -140,7 +144,38 @@ None of this was run on a physical Android device. Each audit record ends with
 a **Needs a real device** list; those are the statements to check with a phone
 in hand.
 
+## Added on 2026-12-06
+
+**A footer colophon on every page**, after the one on Dennis's Physics
+Playground: "Brought to you by digiSpace Studio", a chip linking to the
+repository and naming the BSD-3-Clause licence, and "Made with epic amounts of
+coffee by Dennis Smaltz". One line on a desktop, three centred lines on a phone
+and in a lesson's reading column.
+
+- The hub renders it from `hub/src/components/Colophon.astro`, replacing the
+  old "Built with Astro + Starlight" line on both pages.
+- Each course renders it from `src/components/overrides/Footer.astro`, under
+  Starlight's own footer, so the Next-button rail is untouched.
+- Checked in a browser at 1366, 412 and 320 wide in both themes: no horizontal
+  scroll, text contrast 5.3:1 or better, the link reachable by keyboard with a
+  visible ring, and the sentence reading correctly with the icons removed.
+
+**`astro-icon` 1.1.5 → 1.2.0 in all three courses.** `npm` had been printing
+`whatwg-encoding@3.1.1: Use @exodus/bytes instead` on every install. That
+package arrived through astro-icon's old icon toolchain and was only ever used
+at build time; 1.2.0 drops that branch, taking 44 packages with it, and no
+deprecated package is left in any course lockfile. Every icon on the site was
+compared pixel by pixel between the two builds: same sizes, and nothing beyond
+edge antialiasing differs. Each course gained a tracked, empty
+`src/assets/icons/` because 1.2.0 warns when its configured icon folder is
+missing.
+
 ## Waiting on you
+
+- **The studio's name.** The new colophon says "digiSpace Studio", as the
+  Physics Playground footer does. The boot splash still says "digiSpace
+  Research Studio" (`hub/src/components/splash/BootSplash.astro`, the default
+  `subtitle`). Say which one is current and the other gets changed to match.
 
 - **The Pages source switch**, above.
 - **The standalone splash harness** (`scratchpad/load-screen-idea/` on your

@@ -1,0 +1,246 @@
+---
+/*
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Course Footer Colophon (Termux Advanced Edition - v1.0)
+ *     - File Name: Footer.astro
+ *     - Relative Path: termux-tutorial-advanced/src/components/overrides/Footer.astro
+ *     - Artifact Type: markup
+ *     - Version: 1.0.0
+ *     - Date: 12/06/2026
+ *     - Update: Sunday, December 06, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+ *       commit trailer)
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Changelog:
+ *     - 1.0.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — First version,
+ *       built to Dennis's brief: the studio colophon from his Physics
+ *       Playground footer, brought to every page of the course.
+ *
+ * ✒ Description:
+ *     A Starlight Footer override. It renders Starlight's own footer unchanged
+ *     (edit link, last-updated date, previous and next lesson) and adds the
+ *     studio colophon underneath: who the site is from, where its source and
+ *     licence live, and who made it. One line on a desktop, three centred
+ *     lines on a phone.
+ *
+ * ✒ Key Features:
+ *     - Wraps the default footer instead of replacing it, so pagination, the
+ *       edit link and the last-updated date keep coming from Starlight
+ *     - Three parts in a fixed order: studio credit, source-and-licence chip,
+ *       author credit
+ *     - The chip is the only link, and it goes to the repository on GitHub
+ *     - Every glyph is inline SVG drawn in currentColor, so nothing depends on
+ *       an icon set or on a symbol the latin font subset does not carry
+ *     - Decorative marks are hidden from assistive technology; the sentence
+ *       reads cleanly without them
+ *     - Styles are scoped to this file and use the course's own tokens, so the
+ *       three courses' diverging global.css files do not have to change
+ *
+ * ✒ Usage Instructions:
+ *     Registered in astro.config.mjs:
+ *
+ *         components: { Footer: './src/components/overrides/Footer.astro' }
+ *
+ *     Starlight then renders it at the foot of every page, including the
+ *     landing page and 404. There is nothing to import in a lesson.
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: @astrojs/starlight (the default Footer it wraps); the
+ *       Fire Watch tokens declared in src/styles/global.css
+ *     - Compatible platforms: any browser the course supports; no script
+ *     - Keep in step: this file is identical below its header in all three
+ *       courses, and the hub renders the same credit from
+ *       hub/src/components/Colophon.astro. Change the wording in one and
+ *       change it in the other three, or the series stops reading as one
+ *       product.
+ *     - Focus ring: the chip takes the site-wide `:focus-visible` rule in
+ *       global.css; do not add an outline here.
+ * ----------------------------------------------------------------------------
+ */
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+const SOURCE_URL = 'https://github.com/dnoice/termux-tutorial';
+---
+
+<Default><slot /></Default>
+
+<div class="tmx-colophon">
+	<span class="tmx-colophon__item">
+		<svg
+			class="tmx-colophon__ico tmx-colophon__ico--lead"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+			focusable="false"
+		>
+			<rect x="2.5" y="4" width="19" height="16" rx="3"></rect>
+			<path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"></path>
+		</svg>{' '}Brought to you by <strong>digiSpace Studio</strong>
+	</span>
+
+	<span class="tmx-colophon__mid">
+		<svg class="tmx-colophon__sep" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+			<path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"></path>
+		</svg>
+		<a
+			class="tmx-colophon__chip"
+			href={SOURCE_URL}
+			title="Termux Tutorial on GitHub: the source, built with Astro and Starlight, under the BSD 3-Clause licence"
+		>
+			Source <b>BSD-3-Clause</b>
+		</a>
+		<svg class="tmx-colophon__sep" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+			<path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"></path>
+		</svg>
+	</span>
+
+	<span class="tmx-colophon__item">
+		{/* The two {' '} are load-bearing. Astro strips the whitespace either side
+		    of an inline <svg>, and without them the sentence reaches a screen
+		    reader, and the clipboard, as "coffeeby Dennis Smaltz". */}
+		Made with epic amounts of coffee{' '}<svg class="tmx-colophon__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+			<path fill="currentColor" d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path>
+			<path
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				d="M16 10.5h1.25a2.75 2.75 0 0 1 0 5.5H15.6M8 2.5v3M12 2.5v3"
+			></path>
+		</svg>{' '}by <strong>Dennis Smaltz</strong>
+	</span>
+</div>
+
+<style>
+	/* The three parts are flex items that wrap as whole units, so a phone gets
+	   three centred lines rather than a sentence broken mid-phrase. Text inside
+	   a part can still wrap: at 320px the author line is wider than the screen.
+
+	   Unlayered on purpose. Starlight's own footer rules live in
+	   `@layer starlight.core`, so these win without any specificity contest. */
+	.tmx-colophon {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.35rem 0.9rem;
+		margin-block-start: 2rem;
+		padding-block-start: 1.1rem;
+		border-block-start: 1px solid var(--border-subtle);
+		font-family: var(--font-ui);
+		font-size: var(--text-xs);
+		line-height: var(--leading-normal);
+		color: var(--fg-muted);
+		text-align: center;
+		container: tmx-colophon / inline-size;
+	}
+
+	.tmx-colophon__item strong {
+		font-weight: 600;
+		color: var(--fg-default);
+	}
+
+	/* Glyphs sit in the text line and scale with it. The space either side of
+	   one is a real space character in the markup, so the sentence still reads
+	   correctly with the glyph removed; only the leading mark needs a little
+	   more room than a word space gives it. */
+	.tmx-colophon__ico {
+		display: inline-block;
+		inline-size: 1.2em;
+		block-size: 1.2em;
+		vertical-align: -0.22em;
+		color: var(--color-brand);
+	}
+
+	.tmx-colophon__ico--lead {
+		margin-inline-end: 0.2em;
+	}
+
+	.tmx-colophon__mid {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.9rem;
+	}
+
+	/* One line needs about 52rem. In anything narrower — a phone, or a lesson's
+	   reading column between two sidebars — plain wrapping would leave the chip
+	   and a stray star hanging off the end of the first line. Giving the middle
+	   part the full row instead makes the wrapped form deliberate: studio, chip,
+	   author, each centred on its own line. A container query, not a media
+	   query, because the same markup sits in a 1100px hub and a 700px column at
+	   the same viewport width. */
+	@container tmx-colophon (width < 54rem) {
+		.tmx-colophon__mid {
+			flex-basis: 100%;
+		}
+	}
+
+	.tmx-colophon__sep {
+		flex: none;
+		inline-size: 0.7em;
+		block-size: 0.7em;
+		fill: var(--color-brand);
+	}
+
+	/* The chip is the colophon's only link. It is set in the mono face and
+	   small caps like a build stamp, with the licence as the emphasised half.
+	   The padding is what gives an 11px label a 24px-tall target. */
+	.tmx-colophon__chip {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.6em;
+		padding: 0.3rem 0.6rem;
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-md);
+		font-family: var(--font-mono);
+		font-size: var(--text-2xs);
+		letter-spacing: var(--tracking-wide);
+		text-transform: uppercase;
+		text-decoration: none;
+		white-space: nowrap;
+		color: var(--fg-muted);
+		transition:
+			color 0.15s ease,
+			border-color 0.15s ease,
+			background-color 0.15s ease;
+	}
+
+	.tmx-colophon__chip b {
+		font-weight: 700;
+		color: var(--color-brand-emphasis);
+	}
+
+	.tmx-colophon__chip:hover,
+	.tmx-colophon__chip:focus-visible {
+		color: var(--fg-default);
+		border-color: var(--color-brand);
+		background: var(--color-brand-muted);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tmx-colophon__chip {
+			transition: none;
+		}
+	}
+
+	/* On paper the credit stays and the link styling goes: a bordered chip
+	   reads as a button nobody can press. */
+	@media print {
+		.tmx-colophon {
+			break-inside: avoid;
+		}
+
+		.tmx-colophon__chip {
+			border: 0;
+			padding: 0;
+		}
+	}
+</style>
