@@ -4,15 +4,19 @@
     - File Name: CLAUDE.md
     - Relative Path: CLAUDE.md
     - Artifact Type: docs
-    - Version: 1.0.0
-    - Date: 12/06/2026
-    - Update: Sunday, December 06, 2026
+    - Version: 1.1.0
+    - Date: 12/07/2026
+    - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
       commit trailer)
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.1.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — Each course's
+      src/lib/series.ts, new with the series rail and breadcrumb, joins the
+      list of places that hold the course layout by hand. Prompted by Dennis's
+      review of the rail asking that future courses integrate smoothly.
     - 1.0.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — First version.
       Dennis asked for the README to become a public introduction; the
       maintainer notes it had been carrying moved here. Four were corrected on
@@ -30,7 +34,7 @@
 ✒ Key Features:
     - Which document is for which reader, so notes stop landing in the README
     - Every root command and what it guards
-    - The topology manifest and the two places that still copy it by hand
+    - The topology manifest and the three places that still copy it by hand
     - Why live reload needs a unique HMR path per project
     - How shared assets are fanned out, and why they are copies
     - Deployment status and the one switch still to flip
@@ -141,7 +145,7 @@ proxy, the assembler, the cross-course link checker, the HMR guard, the asset
 sync, `each.mjs` and the hub's course loader all read it, so adding a course is
 one entry there *for those tools*.
 
-**Two places still hold the layout by hand and must be updated with it:**
+**Three places still hold the layout by hand and must be updated with it:**
 
 - **`.github/workflows/deploy.yml`** — its `cache-dependency-path` list and its
   per-project install, typecheck and build steps name all four directories.
@@ -149,6 +153,13 @@ one entry there *for those tools*.
   manifest, but its `BLURBS` and `FALLBACK_KEYS` maps are keyed by course id. A
   course added to the manifest and not there gets an empty blurb, which is at
   least visible on the page.
+- **`src/lib/series.ts` in every course** — `SERIES_COURSES` and the
+  `CourseId` type list the three courses for the series rail, the breadcrumb's
+  course menu and the phone's course row. The copies are identical below their
+  headers, so change all three together. A course missing from its *own* list
+  fails its build, because `seriesPaths()` throws when the base path names no
+  known course. A course missing from the *other* courses' lists fails nothing:
+  their rail and menus simply do not offer it.
 
 Each course's `scripts/check-links.mjs` also lists the assembled course
 segments in `COURSE_SEGMENTS`; see "Two things that will bite".
