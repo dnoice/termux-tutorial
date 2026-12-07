@@ -1,18 +1,21 @@
 <!--
 ✒ Metadata
-    - Title: Where We Left Off (Termux Tutorial Edition - v2.2)
+    - Title: Where We Left Off (Termux Tutorial Edition - v2.3)
     - File Name: WHERE-WE-LEFT-OFF.md
     - Relative Path: WHERE-WE-LEFT-OFF.md
     - Artifact Type: docs
-    - Version: 2.2.0
-    - Date: 12/06/2026
-    - Update: Sunday, December 06, 2026
+    - Version: 2.3.0
+    - Date: 12/07/2026
+    - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
       commit trailer)
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 2.3.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — Records the
+      series rail and interactive breadcrumb Dennis asked for, which replace
+      the course switcher in the header of all three courses.
     - 2.2.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Records the
       README rewrite Dennis asked for and the new root CLAUDE.md that took its
       maintainer notes; adds the repository's About box to the open items.
@@ -181,6 +184,31 @@ the monorepo works moved to a new root `CLAUDE.md`, with four statements
 corrected on the way (asset syncing, the hand-held copies of the project
 layout, where the pre-monorepo histories live, and how to install). That file
 opens with a table of which document is for which reader.
+
+## Added on 2026-12-07
+
+**The course switcher left the header.** On Dennis's direction the three
+numbered course links now live in two places in every course:
+
+- **A series rail** at the far left on tablets and desktops: the hub and the
+  three courses as numbered tiles, collapsed by default, with a toggle that
+  shows their names. From 100rem wide it is open by default and pushes the page
+  over, and the choice is remembered across all three courses. Narrower than
+  that it opens as a flyout over the lesson list. On a phone the same links sit
+  at the top of the slide-out menu.
+- **A breadcrumb** above every page title, course home and 404 included:
+  series home, course, section, page. The course, section and page steps each
+  open a menu of their neighbours, so it doubles as a way to switch course or
+  jump to another section or lesson.
+
+The header now shows the course's own title on every width. The components are
+in `src/components/series/` in each course, with the course list in
+`src/lib/series.ts`; each course's `CLAUDE.md` has a section on what will bite.
+
+Verified: the root build (45 pages, 2,068 internal links, 400 crossing a course
+boundary, 0 broken) and typecheck (0 errors), 38 scripted interaction checks,
+and a walk of every page at five width and theme combinations. Not verified on
+a physical phone.
 
 ## Waiting on you
 

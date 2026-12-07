@@ -1,11 +1,61 @@
 ---
 /*
- * Sidebar override — renders the local ProfileBadge above Starlight's default
- * sidebar navigation, so the avatar + progress bar appear on every page.
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Sidebar Override (Termux Advanced Edition - v1.1)
+ *     - File Name: Sidebar.astro
+ *     - Relative Path: termux-tutorial-advanced/src/components/overrides/Sidebar.astro
+ *     - Artifact Type: markup
+ *     - Version: 1.1.0
+ *     - Date: 12/07/2026
+ *     - Update: Monday, December 07, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+ *       commit trailer)
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Changelog:
+ *     - 1.1.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — Adds the
+ *       series menu row above the profile badge, for phones: with the course
+ *       switcher gone from the header, the slide-out menu is where a phone
+ *       reader reaches the other courses. Header brought to the house standard.
+ *     - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The profile
+ *       badge above Starlight's lesson list, with its box reserved up front.
+ *
+ * ✒ Description:
+ *     Starlight's lesson list with two things above it: on a phone, the row of
+ *     the three courses; everywhere, the learner's profile badge with their
+ *     avatar and progress. Starlight renders this in the left column on a
+ *     desktop and in the slide-out menu on a phone.
+ *
+ * ✒ Key Features:
+ *     - Wraps the default sidebar, so the lesson list, its groups, badges and
+ *       remembered open sections are all Starlight's
+ *     - The course row is phone-only; on wider screens the series rail carries
+ *       the same links, and exactly one of the two is ever drawn
+ *     - The badge's box is reserved before React hydrates, so the lesson list
+ *       does not jump down on every page load
+ *
+ * ✒ Usage Instructions:
+ *     Registered in astro.config.mjs:
+ *
+ *         components: { Sidebar: './src/components/overrides/Sidebar.astro' }
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: @astrojs/starlight (the default Sidebar it wraps);
+ *       src/components/series/SeriesMenu.astro;
+ *       src/components/profile/ProfileBadge.tsx; `.tmx-profile-slot` in
+ *       src/styles/global.css, which holds the height derivation
+ *     - Compatible platforms: any browser the course supports
+ *     - Keep in step: identical below its header in all three courses.
+ * ----------------------------------------------------------------------------
  */
 import Default from '@astrojs/starlight/components/Sidebar.astro';
 import ProfileBadge from '../profile/ProfileBadge.tsx';
+import SeriesMenu from '../series/SeriesMenu.astro';
 ---
+
+<SeriesMenu />
 
 {/*
 	The badge is `client:only`, so the server emits an EMPTY <astro-island> and

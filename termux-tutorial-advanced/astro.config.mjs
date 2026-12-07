@@ -2,19 +2,23 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Course Three Site Configuration (Termux Advanced Edition - v1.1)
+ *     - Title: Course Three Site Configuration (Termux Advanced Edition - v1.2)
  *     - File Name: astro.config.mjs
  *     - Relative Path: termux-tutorial-advanced/astro.config.mjs
  *     - Artifact Type: config
- *     - Version: 1.1.0
- *     - Date: 12/06/2026
- *     - Update: Sunday, December 06, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/07/2026
+ *     - Update: Monday, December 07, 2026
  *     - Author: Dennis 'dendogg' Smaltz
  *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
  *       commit trailer)
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — Registers
+ *       the Header, PageTitle and Hero overrides for the collapsible series
+ *       rail and the breadcrumb Dennis asked for, and drops the SiteTitle
+ *       override whose header switcher they replace.
  *     - 1.1.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Header added.
  *       Registers the Footer override that puts the studio colophon Dennis
  *       asked for under Starlight's own footer.
@@ -41,7 +45,8 @@
  *     - Social-card tags and schema.org Course JSON-LD in the head
  *     - The cross-origin-isolation service worker script and the xterm SSR
  *       workarounds
- *     - Component overrides: Sidebar, SiteTitle, ThemeSelect and Footer
+ *     - Component overrides: Header (the series rail), PageTitle and Hero
+ *       (the breadcrumb), Sidebar, ThemeSelect and Footer
  *     - A Vite HMR path unique to this project, so four dev servers can share
  *       one proxy
  *
@@ -644,9 +649,14 @@ export default defineConfig({
 			components: {
 				// Inject the local profile badge above the default sidebar nav.
 				Sidebar: './src/components/overrides/Sidebar.astro',
-				// The series switcher — the only route out of a course. See the
-				// component header for why it hangs off SiteTitle.
-				SiteTitle: './src/components/overrides/SiteTitle.astro',
+				// The series rail (left of the lesson list) and the breadcrumb
+				// above each title: the routes out of a course to the hub and the
+				// other two. Header carries the rail because it renders once on
+				// every page; PageTitle and Hero between them reach every page's
+				// title. PageFrame is deliberately not overridden.
+				Header: './src/components/overrides/Header.astro',
+				PageTitle: './src/components/overrides/PageTitle.astro',
+				Hero: './src/components/overrides/Hero.astro',
 				// One cycling button instead of a <select> for three options —
 				// see the file header for the geometry it replaces.
 				ThemeSelect: './src/components/overrides/ThemeSelect.astro',
