@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Termux Intermediate Working Notes (Termux Tutorial Edition - v1.4)
+    - Title: Termux Intermediate Working Notes (Termux Tutorial Edition - v1.5)
     - File Name: CLAUDE.md
     - Relative Path: termux-tutorial-intermediate/CLAUDE.md
     - Artifact Type: docs
-    - Version: 1.4.0
+    - Version: 1.5.0
     - Date: 12/07/2026
     - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,10 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.5.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — Records why
+      `@astrojs/markdown-remark` is a dependency: the npm audit fixes moved
+      Astro to 7.4, which no longer installs it, and the course's rehype
+      plugin runs only with it (TT-06).
     - 1.4.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — The course's
       unmounted boot splash copy is gone, on Dennis's answer to TT-04: the
       architecture map drops it, gotcha 6 now says the splash lives in the hub,
@@ -662,6 +666,13 @@ Pages. It works, but it sits on an Astro 7 removal path, so the migration to
 `unified({...})` is a *when*, not an *if*. Do it deliberately, with
 `npm run build` (whose link check is the only thing that would catch a botched
 migration — so fix that checker's BASE first) rather than as a drive-by.
+
+**`@astrojs/markdown-remark` must stay in `package.json`.** Since Astro 7.4 it
+is no longer installed with Astro, because Sätteri is now the default Markdown
+processor, and Astro runs the legacy `rehypePlugins` on the `unified` processor
+only when this package is there. Nothing in the course imports it, so it looks
+unused; remove it and `astro check` and `astro build` both stop at the config,
+before a page is built. The migration above will import it directly.
 
 
 
