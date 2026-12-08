@@ -17,7 +17,8 @@
       in the component, not the harness, which now predates it; where the
       artwork ids live; and three rules the rework found broken (invisible
       first keyframes, no inherited property in the final-state block,
-      linear dash runners). `npm run check` is down to zero hints.
+      linear dash runners). `npm run check` is down to zero hints. The
+      courses' older splash copies are gone, on Dennis's answer to TT-04.
     - 1.2.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Records the
       footer colophon Dennis asked for (Colophon.astro, one copy for both
       pages) and closes two known issues that were no longer true: the
@@ -336,8 +337,9 @@ key made it true.
 ## The boot splash
 
 `src/components/splash/BootSplash.astro` + `splash.css`. **The hub is the only
-project that renders one** — the courses each still carry an unmounted copy of
-the older component, deliberately, so a per-course splash stays a mount away.
+project that has one.** The courses' unmounted copies of an older version were
+removed on 12/07/2026 (TT-04); a per-course splash would be a fresh port of this
+one.
 
 It plays one story in four acts, each caused by the one before: the screen
 powers on, a shell session runs one prompt at a time, the terminal fires a

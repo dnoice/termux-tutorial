@@ -115,8 +115,8 @@ function load(
 	 * A course whose progress.ts exists but yields no lessons is a PARSE
 	 * failure, not an empty course — and silently rendering it as "not written
 	 * yet" is how the hub would ship claiming a finished course does not exist.
-	 * Fail the build instead, the same way must() does in the COURSES'
-	 * splash/BootSplash.astro — there is no BootSplash in the hub.
+	 * Fail the build instead: a loud failure here beats a quiet wrong number
+	 * on the front door.
 	 */
 	if (lessons.length === 0) {
 		throw new Error(
