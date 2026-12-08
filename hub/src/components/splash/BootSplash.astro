@@ -23,7 +23,8 @@
  *       (which flew tail-first) and the out-of-phase node breathing are gone;
  *       one synchronizing lap of the ring lights each chip as it passes.
  *       The rail fills with the figure. The failsafe scales with slow review
- *       speeds. Sequence is 7.95s, from 8.15s.
+ *       speeds. Sequence is 7.95s, from 8.15s. The default subtitle is
+ *       "digiSpace Studio", matching the colophon, on Dennis's answer to TT-02.
  *     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — On Dennis's
  *       ruling that the splash must look like the site it opens onto: chip
  *       pulse hues moved to the Fire Watch palette alongside the recoloured
@@ -78,7 +79,7 @@
  * ✒ Usage Instructions:
  *     Mounted once, by hub/src/pages/index.astro:
  *         <BootSplash />
- *         <BootSplash title="Termux Tutorial" subtitle="digiSpace Research Studio" />
+ *         <BootSplash title="Termux Tutorial" subtitle="digiSpace Studio" />
  *
  *     Retime the sequence here. Every timing number is in the LINES, CUES,
  *     PHASES, LOG and PROGRESS tables at the top of the engine. To watch it
@@ -110,7 +111,7 @@ interface Props {
 	title?: string;
 	subtitle?: string;
 }
-const { title = 'Termux Tutorial', subtitle = 'digiSpace Research Studio' } = Astro.props;
+const { title = 'Termux Tutorial', subtitle = 'digiSpace Studio' } = Astro.props;
 
 /*
  * Strip the XML prolog and Inkscape's leading metadata comment: neither is
