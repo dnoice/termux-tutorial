@@ -1,0 +1,100 @@
+---
+/*
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Termux Prompt (Termux Tutorial Edition - v1.0)
+ *     - File Name: TermuxPrompt.astro
+ *     - Relative Path: termux-tutorial-for-beginners/src/components/lesson/TermuxPrompt.astro
+ *     - Artifact Type: markup
+ *     - Version: 1.0.0
+ *     - Date: 12/07/2026
+ *     - Update: Monday, December 07, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Description:
+ *     A still picture of a Termux prompt waiting for input: the prompt text on
+ *     the terminal screen, then a block cursor that blinks. Use it where a
+ *     lesson shows what the learner's screen looks like, not a command to copy;
+ *     a fenced code block cannot blink and offers a copy button for text that
+ *     is not a command.
+ *
+ * ✒ Key Features:
+ *     - The same screen as the practice terminals: the dark-locked
+ *       --tmx-screen tokens, the shared frame border and radius, JetBrains Mono
+ *     - A brass block cursor on xterm's rhythm, 600ms on and 600ms off, so it
+ *       matches the cursor in the course's live terminals
+ *     - Steady under prefers-reduced-motion: the course's global rule ends
+ *       every animation at once, and the cursor's resting state is visible
+ *     - The prompt is real text, so it reads aloud and selects as "~ $"; the
+ *       cursor is hidden from assistive technology
+ *     - not-content keeps Starlight's prose styles off the screen
+ *
+ * ✒ Usage Instructions:
+ *     Import it in a lesson and place it where the screen is described:
+ *
+ *       import TermuxPrompt from '../../../components/lesson/TermuxPrompt.astro';
+ *       <TermuxPrompt />
+ *       <TermuxPrompt prompt="~ ❯" />
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: the --tmx-screen, --tmx-screen-ink, --tmx-screen-brand,
+ *       --border-default, --tmx-radius, --font-mono, --text-sm and
+ *       --leading-normal tokens in src/styles/global.css
+ *     - Compatible platforms: built by Astro 7; any browser the course supports
+ *     - Limitations: a picture, not a terminal; nothing can be typed into it
+ * ----------------------------------------------------------------------------
+ */
+interface Props {
+	/** The prompt as Termux draws it, before the cursor. */
+	prompt?: string;
+}
+
+const { prompt = '~ $' } = Astro.props;
+---
+
+<div class="tmx-prompt not-content">
+	<pre class="tmx-prompt__screen"><code>{prompt} <span class="tmx-prompt__cursor" aria-hidden="true"></span></code></pre>
+</div>
+
+<style>
+	.tmx-prompt__screen {
+		margin: 0;
+		padding: 0.875rem 1rem;
+		overflow-x: auto;
+		background: var(--tmx-screen);
+		color: var(--tmx-screen-ink);
+		border: 1px solid var(--border-default);
+		border-radius: var(--tmx-radius);
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		line-height: var(--leading-normal);
+	}
+
+	.tmx-prompt__screen code {
+		font: inherit;
+		color: inherit;
+		background: none;
+		padding: 0;
+	}
+
+	/* One character cell wide, as xterm's block cursor is. The resting state is
+	   visible: under prefers-reduced-motion global.css ends every animation
+	   after 0.001ms, and with no fill-mode the cursor settles back on this. */
+	.tmx-prompt__cursor {
+		display: inline-block;
+		inline-size: 1ch;
+		block-size: 1.25em;
+		vertical-align: text-bottom;
+		background: var(--tmx-screen-brand);
+		animation: tmx-prompt-blink 1.2s steps(1, end) infinite;
+	}
+
+	/* xterm.js blinks its cursor every 600ms; this is the same rhythm. */
+	@keyframes tmx-prompt-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+</style>
