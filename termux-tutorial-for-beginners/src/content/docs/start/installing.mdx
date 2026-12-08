@@ -1,19 +1,23 @@
 ---
 # ==============================================================================
 # ✒ Metadata
-#     - Title: Installing Termux Safely (Termux Tutorial Edition - v1.1)
+#     - Title: Installing Termux Safely (Termux Tutorial Edition - v1.2)
 #     - File Name: installing.mdx
 #     - Relative Path: termux-tutorial-for-beginners/src/content/docs/start/installing.mdx
 #     - Artifact Type: docs
-#     - Version: 1.1.0
-#     - Date: 12/05/2026
-#     - Update: Saturday, December 05, 2026
+#     - Version: 1.2.0
+#     - Date: 12/07/2026
+#     - Update: Monday, December 07, 2026
 #     - Author: Dennis 'dendogg' Smaltz
 #     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
 #       commit trailer)
 #     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 #
 # ✒ Changelog:
+#     - 1.2.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+#       first prompt the learner sees is drawn by TermuxPrompt, on the
+#       terminal screen with a cursor that blinks, as the sentence above it
+#       says. It was a code block, which could not blink, on Dennis's ask.
 #     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Learner-path
 #       audit Dennis asked for: the prompt note implied real fish draws this
 #       site's ❯ and said export FOO=bar fails in fish. It now says stock fish
@@ -51,6 +55,7 @@ sidebar:
 
 import LessonComplete from '../../../components/profile/LessonComplete.tsx';
 import { Steps } from '@astrojs/starlight/components';
+import TermuxPrompt from '../../../components/lesson/TermuxPrompt.astro';
 
 Time to get it on your phone. We're going through **F-Droid** — the smart
 default for beginners. It updates Termux automatically and keeps every piece
@@ -126,9 +131,7 @@ partway through, and the step used to skip straight past it.
 
 You'll land on a black screen with a blinking prompt that looks like this:
 
-```text
-~ $
-```
+<TermuxPrompt />
 
 Two symbols, two facts. The `~` says you're in your **home folder** — the one
 place on the phone that belongs to Termux. The `$` says the shell is **waiting

@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Termux for Beginners Working Notes (Termux Tutorial Edition - v1.4)
+    - Title: Termux for Beginners Working Notes (Termux Tutorial Edition - v1.5)
     - File Name: CLAUDE.md
     - Relative Path: termux-tutorial-for-beginners/CLAUDE.md
     - Artifact Type: docs
-    - Version: 1.4.0
+    - Version: 1.5.0
     - Date: 12/07/2026
     - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.5.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — The
+      architecture map lists TermuxPrompt, the blinking prompt that replaced
+      the installing lesson's static code block; the typecheck covers 27 files.
     - 1.4.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — Records why
       `@astrojs/markdown-remark` is a dependency: the npm audit fixes moved
       Astro to 7.4, which no longer installs it, and the course's rehype
@@ -173,6 +176,8 @@ src/components/
   terminal/LiveSandbox.tsx      the optional real Debian VM (CheerpX/WebVM)
   profile/              Avatar, ProfileBadge, LessonComplete, ProgressDashboard
   lesson/PracticeSection.astro  sticky wrapper around a lesson's terminal
+  lesson/TermuxPrompt.astro     a still prompt with a blinking cursor, for
+                        showing the learner's screen rather than a command
   icons/icons.tsx       inline SVG icons for JSX, where astro-icon can't reach
   overrides/Sidebar.astro       injects the profile badge above Starlight's nav
   overrides/Header.astro        Starlight's header plus the series rail
@@ -588,7 +593,7 @@ before a page is built. The migration above will import it directly.
   actually references.
 - `tsconfig.json` extends `astro/tsconfigs/strict`. `typescript` and
   `@astrojs/check` **are** installed and `npm run check` is green (0 errors, 0
-  warnings, 0 hints over 26 files); CI runs it before the build, so a type error
+  warnings, 0 hints over 27 files); CI runs it before the build, so a type error
   does fail the pipeline. `astro build` on its own still does not typecheck —
   run `npm run check` yourself.
 - `npm run build` first runs `scripts/check-curriculum.mjs`, which fails the
