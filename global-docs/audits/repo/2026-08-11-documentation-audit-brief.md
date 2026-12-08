@@ -91,7 +91,6 @@ The second lane—**inline source-code documentation—is the higher priority an
 
 > **Assume every copied or course-specific comment may be stale until the current implementation proves otherwise. Never let existing prose outrank the code it claims to describe.**
 
-
 ### Phase 0 — Establish the repository as the source of truth
 
 Before changing any documentation, establish the **current implementation** as authoritative.
@@ -108,12 +107,12 @@ Not:
 
 Before beginning:
 
-* confirm the GitHub/workflow changes are complete;
-* work from the current repository state;
-* inventory the documentation surfaces;
-* identify obvious cross-file relationships;
-* note duplicated or manually synchronized information;
-* do not make functional changes merely to make old documentation appear correct.
+- confirm the GitHub/workflow changes are complete;
+- work from the current repository state;
+- inventory the documentation surfaces;
+- identify obvious cross-file relationships;
+- note duplicated or manually synchronized information;
+- do not make functional changes merely to make old documentation appear correct.
 
 If documentation and implementation disagree, **flag the disagreement first and determine which reflects the intended current state.**
 
@@ -125,18 +124,18 @@ Audit all documentation that exists primarily for humans outside the source impl
 
 This includes, where applicable:
 
-* `README.md`
-* Markdown and MDX documentation
-* course/tutorial content
-* contribution/development documentation
-* deployment notes
-* architecture notes
-* ADRs
-* handoff documents
-* troubleshooting material
-* setup/install instructions
-* repository-level documentation
-* documentation embedded in supporting non-source artifacts
+- `README.md`
+- Markdown and MDX documentation
+- course/tutorial content
+- contribution/development documentation
+- deployment notes
+- architecture notes
+- ADRs
+- handoff documents
+- troubleshooting material
+- setup/install instructions
+- repository-level documentation
+- documentation embedded in supporting non-source artifacts
 
 ### What to audit
 
@@ -163,12 +162,12 @@ Especially for architectural or pedagogical decisions.
 
 Produce a list organized by:
 
-* **Incorrect / stale**
-* **Missing**
-* **Duplicated**
-* **Unclear**
-* **Historically useful but misplaced**
-* **Good as-is**
+- **Incorrect / stale**
+- **Missing**
+- **Duplicated**
+- **Unclear**
+- **Historically useful but misplaced**
+- **Good as-is**
 
 Then make or propose the necessary revisions.
 
@@ -182,34 +181,34 @@ Inspect inline documentation in **every relevant source and configuration file**
 
 Depending on the repository, this may include:
 
-* `.js`
-* `.mjs`
-* `.ts`
-* `.tsx`
-* `.jsx`
-* `.astro`
-* `.css`
-* shell scripts
-* Node scripts
-* config files
-* workflow/configuration files where comments explain behavior
-* build tooling
-* tests
-* utilities
-* integration code
+- `.js`
+- `.mjs`
+- `.ts`
+- `.tsx`
+- `.jsx`
+- `.astro`
+- `.css`
+- shell scripts
+- Node scripts
+- config files
+- workflow/configuration files where comments explain behavior
+- build tooling
+- tests
+- utilities
+- integration code
 
 Review:
 
-* `//` comments
-* `/* ... */` blocks
-* `/** ... */` JSDoc
-* file headers
-* function documentation
-* TODO/FIXME/HACK/NOTE comments
-* warning comments
-* inline rationale beside configuration values
-* commented-out code
-* comments referring to other files or required synchronization
+- `//` comments
+- `/* ... */` blocks
+- `/** ... */` JSDoc
+- file headers
+- function documentation
+- TODO/FIXME/HACK/NOTE comments
+- warning comments
+- inline rationale beside configuration values
+- commented-out code
+- comments referring to other files or required synchronization
 
 Do **not** equate this audit with “remove comments” or “make comments shorter.”
 
@@ -235,12 +234,12 @@ If the code explains **what**, the comment should usually explain **why**.
 
 Examples:
 
-* two structures must stay synchronized;
-* this route must match another subsystem;
-* this stylesheet must remain last;
-* this service worker must stay scoped;
-* this ordering has semantic meaning;
-* this value cannot simply be derived from another value.
+- two structures must stay synchronized;
+- this route must match another subsystem;
+- this stylesheet must remain last;
+- this service worker must stay scoped;
+- this ordering has semantic meaning;
+- this value cannot simply be derived from another value.
 
 These are often among the most valuable comments in a codebase.
 
@@ -318,13 +317,13 @@ Leave it alone or make only editorial improvements.
 
 The underlying information is important, but the comment is:
 
-* too long;
-* confusing;
-* imprecise;
-* historically overloaded;
-* duplicated;
-* poorly placed;
-* too emotional to communicate priority clearly.
+- too long;
+- confusing;
+- imprecise;
+- historically overloaded;
+- duplicated;
+- poorly placed;
+- too emotional to communicate priority clearly.
 
 Preserve the reasoning while improving the documentation.
 
@@ -334,13 +333,13 @@ Preserve the reasoning while improving the documentation.
 
 The comment:
 
-* merely narrates obvious code;
-* repeats identifiers;
-* describes behavior already expressed clearly by the implementation;
-* refers to code that no longer exists;
-* describes another course/project/version;
-* is demonstrably incorrect;
-* provides no durable maintenance value.
+- merely narrates obvious code;
+- repeats identifiers;
+- describes behavior already expressed clearly by the implementation;
+- refers to code that no longer exists;
+- describes another course/project/version;
+- is demonstrably incorrect;
+- provides no durable maintenance value.
 
 ---
 
@@ -350,13 +349,13 @@ The information is useful, but inline source code is the wrong home.
 
 Likely candidates include:
 
-* benchmark reports;
-* optimization experiments;
-* migration history;
-* extensive `WAS / NOW` narratives;
-* rejected alternatives;
-* historical package-size measurements;
-* detailed design essays.
+- benchmark reports;
+- optimization experiments;
+- migration history;
+- extensive `WAS / NOW` narratives;
+- rejected alternatives;
+- historical package-size measurements;
+- detailed design essays.
 
 Move those concepts into a suitable architecture/design/history document if retaining them has value.
 
@@ -378,13 +377,13 @@ Examples:
 
 Ask whether this should instead become:
 
-* a build assertion;
-* unit test;
-* integration test;
-* generated value;
-* shared data structure;
-* lint rule;
-* validation script.
+- a build assertion;
+- unit test;
+- integration test;
+- generated value;
+- shared data structure;
+- lint rule;
+- validation script.
 
 The ideal outcome may be **less documentation because the invariant has become executable.**
 
@@ -414,13 +413,13 @@ Git already preserves implementation history.
 
 Examples:
 
-* exact byte counts;
-* exact file counts;
-* exact percentages;
-* exact numbers of lessons;
-* exact numbers of code blocks;
-* exact bundle sizes;
-* one-time performance measurements.
+- exact byte counts;
+- exact file counts;
+- exact percentages;
+- exact numbers of lessons;
+- exact numbers of code blocks;
+- exact bundle sizes;
+- one-time performance measurements.
 
 Ask:
 
@@ -440,9 +439,9 @@ Examples:
 
 Determine whether:
 
-* the version is pinned;
-* the claim still applies;
-* the comment needs a deletion/update condition.
+- the version is pinned;
+- the claim still applies;
+- the comment needs a deletion/update condition.
 
 ---
 
@@ -452,14 +451,14 @@ This repository has already demonstrated the danger of carrying documentation fo
 
 Search specifically for:
 
-* references to the wrong course;
-* old lesson names;
-* old routes;
-* previous repository names;
-* outdated BASE paths;
-* stale package names;
-* old architectural assumptions;
-* comments describing features absent from the current project.
+- references to the wrong course;
+- old lesson names;
+- old routes;
+- previous repository names;
+- outdated BASE paths;
+- stale package names;
+- old architectural assumptions;
+- comments describing features absent from the current project.
 
 Treat contradictions between nearby code and prose as **high-priority defects**.
 
@@ -483,10 +482,10 @@ Avoid:
 
 Reserve:
 
-* `IMPORTANT`
-* `WARNING`
-* `INVARIANT`
-* all caps
+- `IMPORTANT`
+- `WARNING`
+- `INVARIANT`
+- all caps
 
 for things whose violation causes meaningful failure.
 
@@ -524,18 +523,18 @@ Do not rewrite a comment from intuition alone.
 
 For every substantive factual claim, verify it against whichever sources are available in the repository:
 
-* implementation;
-* imports;
-* package manifest/lockfile;
-* related components;
-* routes;
-* build configuration;
-* scripts;
-* tests;
-* styles;
-* workflow configuration;
-* generated metadata;
-* actual lesson structure.
+- implementation;
+- imports;
+- package manifest/lockfile;
+- related components;
+- routes;
+- build configuration;
+- scripts;
+- tests;
+- styles;
+- workflow configuration;
+- generated metadata;
+- actual lesson structure.
 
 If a claim cannot be verified, mark it:
 
@@ -609,16 +608,16 @@ After the audit is understood, perform the documentation cleanup.
 
 While editing:
 
-* preserve useful architectural reasoning;
-* preserve important pedagogical reasoning;
-* preserve non-obvious failure modes;
-* remove stale history;
-* eliminate contradictions;
-* collapse duplication;
-* move long-form history where appropriate;
-* make comments proportional to the complexity they explain;
-* convert enforceable invariants into validation where practical;
-* avoid changing runtime behavior unless explicitly required and separately justified.
+- preserve useful architectural reasoning;
+- preserve important pedagogical reasoning;
+- preserve non-obvious failure modes;
+- remove stale history;
+- eliminate contradictions;
+- collapse duplication;
+- move long-form history where appropriate;
+- make comments proportional to the complexity they explain;
+- convert enforceable invariants into validation where practical;
+- avoid changing runtime behavior unless explicitly required and separately justified.
 
 ---
 
@@ -632,13 +631,13 @@ For each non-trivial section, ask:
 
 > If I encountered this six months from now with no memory of the implementation work, would the surrounding code and documentation tell me:
 
-> * what responsibility this section owns?
-> * why the unusual parts exist?
-> * what I am allowed to change?
-> * what must remain true?
-> * what else is coupled to it?
-> * what failure should I expect if I break that contract?
-> * whether a workaround can eventually be removed?
+> - what responsibility this section owns?
+> - why the unusual parts exist?
+> - what I am allowed to change?
+> - what must remain true?
+> - what else is coupled to it?
+> - what failure should I expect if I break that contract?
+> - whether a workaround can eventually be removed?
 
 If yes, the documentation is doing its job.
 
@@ -680,14 +679,14 @@ Documentation remediation must not silently become behavioral remediation.
 
 While examining documentation, agents will inevitably notice code that could be:
 
-* cleaner;
-* shorter;
-* faster;
-* more elegant;
-* more type-safe;
-* more abstract;
-* reorganized;
-* refactored.
+- cleaner;
+- shorter;
+- faster;
+- more elegant;
+- more type-safe;
+- more abstract;
+- reorganized;
+- refactored.
 
 Those observations are **out of scope unless they directly affect the truthfulness or maintainability of the documentation being audited**.
 
@@ -703,12 +702,12 @@ Length is not the defect.
 
 A long comment may be entirely justified when it captures:
 
-* a subtle architectural constraint;
-* an unavoidable compatibility workaround;
-* a dangerous failure mode;
-* a non-obvious browser behavior;
-* a pedagogical dependency;
-* an important deletion condition.
+- a subtle architectural constraint;
+- an unavoidable compatibility workaround;
+- a dangerous failure mode;
+- a non-obvious browser behavior;
+- a pedagogical dependency;
+- an important deletion condition.
 
 Likewise, a one-line comment can be useless.
 
@@ -782,14 +781,14 @@ If the implementation demonstrates that something works in one specific context,
 
 Preserve relevant boundaries:
 
-* browser;
-* package version;
-* course;
-* route;
-* platform;
-* build mode;
-* device architecture;
-* deployment environment.
+- browser;
+- package version;
+- course;
+- route;
+- platform;
+- build mode;
+- device architecture;
+- deployment environment.
 
 Documentation must be at least as precise as the behavior it describes.
 
@@ -803,10 +802,10 @@ Do not preserve them merely because they once justified a decision.
 
 Either:
 
-* verify that the value remains relevant;
-* make it reproducible;
-* move it to historical/performance documentation;
-* or replace it with the durable conclusion it originally supported.
+- verify that the value remains relevant;
+- make it reproducible;
+- move it to historical/performance documentation;
+- or replace it with the durable conclusion it originally supported.
 
 ---
 
@@ -822,13 +821,13 @@ When documentation says things such as:
 
 investigate whether the relationship can instead be:
 
-* derived;
-* generated;
-* shared;
-* asserted;
-* tested;
-* linted;
-* validated at build time.
+- derived;
+- generated;
+- shared;
+- asserted;
+- tested;
+- linted;
+- validated at build time.
 
 Do not automatically implement such architectural changes during the documentation pass, but **flag them explicitly as AUTOMATE / VALIDATE candidates**.
 
@@ -860,12 +859,12 @@ Each file or clearly defined source region should have one remediation owner at 
 
 Otherwise two locally sensible rewrites can:
 
-* contradict one another;
-* use different terminology;
-* duplicate explanations;
-* remove context another agent depended upon;
-* create merge conflicts;
-* produce inconsistent documentation styles.
+- contradict one another;
+- use different terminology;
+- duplicate explanations;
+- remove context another agent depended upon;
+- create merge conflicts;
+- produce inconsistent documentation styles.
 
 ---
 
@@ -919,14 +918,14 @@ An agent should not quietly “clean up a few other comments while it was there.
 
 If an agent discovers something outside the assigned documentation scope—such as:
 
-* an actual functional bug;
-* broken route;
-* security concern;
-* dead dependency;
-* questionable architectural decision;
-* performance regression;
-* stale package;
-* failing build assumption—
+- an actual functional bug;
+- broken route;
+- security concern;
+- dead dependency;
+- questionable architectural decision;
+- performance regression;
+- stale package;
+- failing build assumption—
 
 **surface it separately.**
 
@@ -946,9 +945,9 @@ But accidental duplication is waste.
 
 The orchestrator should know:
 
-* who owns each repository region;
-* which areas deliberately receive a second review;
-* which findings require cross-agent reconciliation.
+- who owns each repository region;
+- which areas deliberately receive a second review;
+- which findings require cross-agent reconciliation.
 
 Parallelism should increase coverage, not chaos.
 
@@ -972,11 +971,11 @@ If the first agent encounters a giant `WAS/NOW` comment and immediately rewrites
 
 Perform enough reconnaissance to identify:
 
-* recurring documentation patterns;
-* copied structures;
-* shared conventions;
-* systemic problems;
-* canonical sources;
+- recurring documentation patterns;
+- copied structures;
+- shared conventions;
+- systemic problems;
+- canonical sources;
 
 before initiating broad remediation.
 
@@ -990,12 +989,12 @@ Sub-agents should return **findings and reasoning**, not just patches.
 
 For significant findings, the orchestrator needs:
 
-* location;
-* evidence;
-* classification;
-* reasoning;
-* risk;
-* proposed disposition.
+- location;
+- evidence;
+- classification;
+- reasoning;
+- risk;
+- proposed disposition.
 
 A diff can show **what changed**.
 
