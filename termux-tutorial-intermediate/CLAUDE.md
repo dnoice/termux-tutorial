@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Termux Intermediate Working Notes (Termux Tutorial Edition - v1.3)
+    - Title: Termux Intermediate Working Notes (Termux Tutorial Edition - v1.4)
     - File Name: CLAUDE.md
     - Relative Path: termux-tutorial-intermediate/CLAUDE.md
     - Artifact Type: docs
-    - Version: 1.3.0
+    - Version: 1.4.0
     - Date: 12/07/2026
     - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,10 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.4.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — The course's
+      unmounted boot splash copy is gone, on Dennis's answer to TT-04: the
+      architecture map drops it, gotcha 6 now says the splash lives in the hub,
+      and the asset notes no longer list termux_linux_elements.svg.
     - 1.3.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — Records the
       series rail and breadcrumb that replace the header switcher, on Dennis's
       direction: the architecture map, a new section on what will bite, and
@@ -205,7 +209,6 @@ src/components/
   terminal/LiveSandbox.tsx      the optional real Debian VM (CheerpX/WebVM)
   profile/              Avatar, ProfileBadge, LessonComplete, ProgressDashboard
   lesson/PracticeSection.astro  sticky wrapper — present, currently unused
-  splash/BootSplash.astro       the landing page's boot animation
   icons/icons.tsx       inline SVG icons for JSX, where astro-icon can't reach
   overrides/Sidebar.astro       injects the profile badge above Starlight's nav
   overrides/Header.astro        Starlight's header plus the series rail
@@ -456,35 +459,15 @@ fall back to `u0_a123` for the default "Guest") and puts the result in
 changed** — an unconditional `render()` there repaints the input line under the
 learner's caret every time any lesson is ticked complete.
 
-### 6. `BootSplash` rewrites Inkscape-formatted SVG — every rewrite is asserted
+### 6. There is no boot splash in this course
 
-`components/splash/BootSplash.astro` inlines
-`src/assets/termux_linux_elements.svg?raw` and tags its parts at build time so
-CSS can animate them. The artwork is **Inkscape-pretty-printed: every attribute
-sits on its own line**, so the obvious patterns (`'<svg '`,
-`'<rect width="1280" height="832"'`) match *nothing*. `String.replace()` that
-matches nothing returns its input unchanged and reports success, so the failure
-is a silent visual bug with correct-looking CSS and no element to attach to.
-Every rewrite therefore goes through `must()`, which throws and **fails the
-build** when a pattern stops matching. If you edit that SVG in a vector editor,
-expect `must()` to catch it; fix the pattern, never soften the assertion.
-
-The splash is bound by rules that are easy to erode: once per session
-(`sessionStorage`, not local), landing page only (mounted from `index.mdx`, not
-a layout override — the last thing that rendered site-wide took the sticky
-header with it), skippable by any pointer/key/wheel/touch event, no splash at
-all under `prefers-reduced-motion`, and **fails open** — the markup ships
-`hidden` and an inline pre-paint script reveals it, so no JS means no curtain.
-`.tmx-splash[hidden] { display: none }` in `global.css` is what keeps that last
-guarantee true, because the component's own `display: grid` would otherwise beat
-the UA sheet's `hidden`.
-
-**The teardown timer is NOT derived here — it is hand-synced, and that is the
-hazard.** This copy hardcodes `setTimeout(end, 4400)` in the component while the
-phase delays and the 500 ms exit animation live as separate literals in
-`global.css`. Change one and you must change the other, with nothing to tell you
-that you did not. The beginner course's copy was rebuilt to emit both from one
-`T` object and no longer has this problem; porting it forward is the real fix.
+The series' boot splash lives in the hub, `hub/src/components/splash/`, at the
+front door, and plays once per session. This course carried an older, unmounted
+copy of the component until 12/07/2026; it was removed with its styles and its
+copy of `termux_linux_elements.svg`, because copying from it would undo the
+hub's later work. A per-course splash, if one is ever wanted, is a fresh port of
+the hub's component, mounted from the landing page and never from a layout
+override.
 
 ### 7. The terminal is built for a phone, and that shows up in five places
 
@@ -711,8 +694,8 @@ migration — so fix that checker's BASE first) rather than as a drive-by.
 - Tab indentation in CSS/TS. Comments explain *why*, citing the before/after.
 - **Shared artwork lives in `global-assets/` at the monorepo root, and this
   project carries generated copies of it.** Root `npm run assets:sync` writes
-  the two scatter-field SVGs and `termux_linux_elements.svg` into `src/assets/`,
-  and `favicon.svg` and the eight `fonts/*.woff2` into `public/`. Edit the
+  the two scatter-field SVGs into `src/assets/`, and `favicon.svg` and the
+  eight `fonts/*.woff2` into `public/`. Edit the
   original in `global-assets/`, never a copy, then sync; `npm run assets:check`
   fails on drift. (The header of `scripts/sync-assets.mjs` records why reaching
   across the project boundary with `../../../global-assets/…` was abandoned.)
@@ -723,8 +706,7 @@ migration — so fix that checker's BASE first) rather than as a drive-by.
   genuinely differ.
 
   Media the frontend does not serve lives in the git-ignored `scratchpad/`. Keep `src/assets/` to the SVGs the build
-  actually references (`termux_linux_elements.svg` is one: BootSplash inlines
-  it).
+  actually references.
 - `tsconfig.json` extends `astro/tsconfigs/strict`. `typescript` and
   `@astrojs/check` **are** installed and `npm run check` is green; CI runs it
   before the build, so a type error does fail the pipeline. (The file count and

@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Termux Advanced Working Notes (Termux Tutorial Edition - v1.3)
+    - Title: Termux Advanced Working Notes (Termux Tutorial Edition - v1.4)
     - File Name: CLAUDE.md
     - Relative Path: termux-tutorial-advanced/CLAUDE.md
     - Artifact Type: docs
-    - Version: 1.3.0
+    - Version: 1.4.0
     - Date: 12/07/2026
     - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,11 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.4.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — The course's
+      unmounted boot splash copy is gone, on Dennis's answer to TT-04: the
+      architecture map and the mount list drop it, the design-system note says
+      the splash lives in the hub, and the asset notes no longer list
+      termux_linux_elements.svg.
     - 1.3.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — Records the
       series rail and breadcrumb that replace the header switcher, on Dennis's
       direction: the architecture map, gotcha 5 rewritten for them, and
@@ -234,7 +239,6 @@ src/components/
   terminal/TermuxTerminal.tsx   ported, UNUSED here
   terminal/LiveSandbox.tsx      ported, UNUSED here
   lesson/PracticeSection.astro  ported, UNUSED here
-  splash/BootSplash.astro       ported, UNUSED here (no landing-page splash)
 src/lib/progress.ts     localStorage store + LESSONS + export/import
 src/lib/useProgress.ts  React hook over the store's pub/sub
 src/lib/series.ts       the three courses and the paths between them
@@ -305,8 +309,8 @@ course's signature failure.
 This is the biggest structural difference between this course and the other two,
 and the most likely thing for a future pass to "fix" by breaking it.
 
-**No page in this course mounts `<TermuxTerminal>`, `<LiveSandbox>`,
-`<PracticeSection>` or `<BootSplash>`.** Verified: the only components any
+**No page in this course mounts `<TermuxTerminal>`, `<LiveSandbox>` or
+`<PracticeSection>`.** Verified: the only components any
 content file imports are `LessonComplete` and `ProgressDashboard`.
 
 The reason is not laziness, it is that the simulator cannot tell the truth here.
@@ -352,9 +356,9 @@ Three live consequences of there being no terminal:
   all still sit in the config. Nothing imports xterm, so no chunk is emitted and
   none of it fires. They become load-bearing again the instant a terminal
   returns, and deleting them buys nothing.
-- **There is no boot splash on the landing page.** `BootSplash.astro` and its
-  `must()` build-time SVG assertions exist but are never rendered, so the SVG
-  rewrite guard does not run in this course's build.
+- **There is no boot splash in this course.** The series splash lives in the
+  hub, at the front door. The unmounted copy this course carried was removed
+  on 12/07/2026, with its styles and its copy of `termux_linux_elements.svg`.
 
 ## Design system rules
 
@@ -659,7 +663,7 @@ Verified by running the gates on 2026-08-11, after the port-drift fixes landed.
 
 - `npm run build` — **passes.** Curriculum guard green (9 lessons), 14 pages
   built, link checker green (0 broken, 0 unprefixed over 14 pages).
-- `npm run check` — **passes: 0 errors, 0 warnings, 0 hints over 27 files.**
+- `npm run check` — **passes: 0 errors, 0 warnings, 0 hints over 26 files.**
 - `node scripts/check-assembled-links.mjs _site` from the monorepo root —
   **passes:** 45 pages, 1,391 internal links, 142 crossing a course boundary,
   0 broken.
@@ -766,8 +770,8 @@ migration) rather than as a drive-by.
 - Tab indentation in CSS/TS. Comments explain *why*, citing the before/after.
 - **Shared artwork lives in `global-assets/` at the monorepo root, and this
   project carries generated copies of it.** Root `npm run assets:sync` writes
-  the two scatter-field SVGs and `termux_linux_elements.svg` into `src/assets/`,
-  and `favicon.svg` and the eight `fonts/*.woff2` into `public/`. Edit the
+  the two scatter-field SVGs into `src/assets/`, and `favicon.svg` and the
+  eight `fonts/*.woff2` into `public/`. Edit the
   original in `global-assets/`, never a copy, then sync; `npm run assets:check`
   fails on drift. (The header of `scripts/sync-assets.mjs` records why reaching
   across the project boundary with `../../../global-assets/…` was abandoned.)

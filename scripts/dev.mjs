@@ -165,6 +165,21 @@ function stopAll() {
 
 /* ── the proxy ─────────────────────────────────────────────────────────── */
 
+/*
+ * Which project served each root-level path (`/@id/…`, `/node_modules/…`,
+ * `/@react-refresh`), so that path's own imports can follow it. See the routing
+ * comment below. Two projects can request the same path; the latest wins, which
+ * is right while you work in one project at a time, and both serve the same
+ * dependency either way. Capped so a long session cannot grow it without end.
+ */
+const servedBy = new Map();
+const SERVED_CAP = 20000;
+function remember(path, project) {
+	servedBy.delete(path);
+	servedBy.set(path, project);
+	if (servedBy.size > SERVED_CAP) servedBy.delete(servedBy.keys().next().value);
+}
+
 const server = createServer((req, res) => {
 	const pathname = (req.url ?? '/').split('?')[0];
 
@@ -183,6 +198,16 @@ const server = createServer((req, res) => {
 	 * so the sub-resource goes back to the same upstream. Only a request with no
 	 * usable Referer — someone typing a bare address — gets the front door.
 	 *
+	 * The Referer is not always a page, though. A module's own imports carry the
+	 * MODULE as their Referer: `/@id/astro:scripts/before-hydration.js` imports
+	 * `/@react-refresh`, and that request's Referer is the hydration script, not
+	 * the page. Redirecting it to the front door made the import resolve to HTML,
+	 * and every client:only island failed with "Failed to fetch dynamically
+	 * imported module" in dev only (the hub's progress panel never loaded). So
+	 * every root-level path the proxy routes is remembered with the project that
+	 * served it, and a request whose Referer is one of those goes to the same
+	 * project: the module was fetched before it could import anything.
+	 *
 	 * This is dev-only. A production build rewrites these to hashed `_astro/`
 	 * paths underneath the project's base, where normal routing applies.
 	 */
@@ -197,12 +222,16 @@ const server = createServer((req, res) => {
 		} catch {
 			/* Malformed Referer: treat it as absent. */
 		}
-		if (!refPath.startsWith(SERIES_BASE)) {
+		if (refPath.startsWith(SERIES_BASE)) {
+			target = projectFor(refPath);
+		} else if (servedBy.has(refPath)) {
+			target = servedBy.get(refPath);
+		} else {
 			res.writeHead(302, { Location: `${SERIES_BASE}/` });
 			res.end();
 			return;
 		}
-		target = projectFor(refPath);
+		remember(pathname, target);
 	}
 	const upstream = httpRequest(
 		{ host: HOST, port: target.port, path: req.url, method: req.method, headers: req.headers },

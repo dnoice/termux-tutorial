@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Monorepo Working Notes (Termux Tutorial Edition - v1.0)
+    - Title: Monorepo Working Notes (Termux Tutorial Edition - v1.2)
     - File Name: CLAUDE.md
     - Relative Path: CLAUDE.md
     - Artifact Type: docs
-    - Version: 1.1.0
+    - Version: 1.2.0
     - Date: 12/07/2026
     - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,9 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.2.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — The Pages
+      source switch is ticked: it is GitHub Actions now, and the Jekyll run
+      no longer follows each push. The Title's version had lagged at v1.0.
     - 1.1.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — Each course's
       src/lib/series.ts, new with the series rail and breadcrumb, joins the
       list of places that hold the course layout by hand. Prompted by Dennis's
@@ -284,14 +287,13 @@ request runs the same build and guards without deploying.
       failed inside the **build** job with "Get Pages site failed" — before the
       deploy job started at all, which is why a green build log could still end
       in a red run.
-- [ ] **Settings → Pages → Source = GitHub Actions**, not "Deploy from a
-      branch". The workflow deploys either way, because it publishes its own
-      artifact. But with the branch source selected, GitHub also runs its own
-      Jekyll "pages build and deployment" on every push to `main`, and that run
-      fails: Jekyll cannot build this tree, and would drop `_astro/` (it
-      ignores paths starting with an underscore) if it could. Still failing on
-      12/06/2026. Switching the source removes the red run; nothing in the
-      repository can change it.
+- [x] **Settings → Pages → Source = GitHub Actions** (switched on the evening
+      of 12/07/2026; the API reports `build_type: workflow`). The workflow
+      deployed either way, because it publishes its own artifact, but the
+      branch source also ran GitHub's own Jekyll "pages build and deployment"
+      on every push to `main`, and that run failed: Jekyll cannot build this
+      tree, and would drop `_astro/` (it ignores paths starting with an
+      underscore) if it could. Leave it on GitHub Actions.
 
 **Pre-public check, run 2026-08-11 — clean.** Going public exposes every
 commit, not just the current tree, so this was checked across the whole

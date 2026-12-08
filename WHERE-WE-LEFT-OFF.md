@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Where We Left Off (Termux Tutorial Edition - v2.3)
+    - Title: Where We Left Off (Termux Tutorial Edition - v2.5)
     - File Name: WHERE-WE-LEFT-OFF.md
     - Relative Path: WHERE-WE-LEFT-OFF.md
     - Artifact Type: docs
-    - Version: 2.3.0
+    - Version: 2.5.0
     - Date: 12/07/2026
     - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,15 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 2.5.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — PR #6
+      merged with the splash and the studio name only, so the rest of the
+      round is on PR #7; PR #8 carries the npm audit fixes Dennis chose in
+      TT-06. TT-07 replaces TT-06 as the open question.
+    - 2.4.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — Records the
+      evening's round, decided through the Decision Queue (TT-01 to TT-05):
+      the splash rework, the studio name, the old splash copies removed, the
+      dev proxy fix, the About box and branch deletion. The Pages switch is
+      flipped. Open items now live in the queue; this file points to them.
     - 2.3.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — Records the
       series rail and interactive breadcrumb Dennis asked for, which replace
       the course switcher in the header of all three courses.
@@ -51,7 +60,7 @@
 ---------
 -->
 
-# Where we left off — 2026-12-06
+# Where we left off — 12/07/2026
 
 ## The site is live
 
@@ -64,14 +73,9 @@ A push to `main` rebuilds and redeploys everything through
 `.github/workflows/deploy.yml`. A pull request runs the same build and guards
 without deploying.
 
-## One switch still to flip
-
-**Settings → Pages → Source → "GitHub Actions".** It is currently "Deploy from a
-branch". The site deploys anyway, because our workflow publishes its own
-artifact — but with the branch source selected GitHub *also* starts its own
-Jekyll build on every push to `main`, and that run fails (run `47501164346`,
-"pages build and deployment"). So every push will show one green run and one
-red one until the source is changed. Nothing in the repo can change it.
+The Pages source is GitHub Actions now, so GitHub's own Jekyll run no longer
+follows each push and fails beside the real deploy. The repository's About box
+links to the live site.
 
 ## What this round changed
 
@@ -210,29 +214,56 @@ boundary, 0 broken) and typecheck (0 errors), 38 scripted interaction checks,
 and a walk of every page at five width and theme combinations. Not verified on
 a physical phone.
 
+## Added on the evening of 12/07/2026
+
+Open questions for Dennis now go to the Decision Queue, project
+`termux-tutorial` (codes TT-01 and on), not into this file or the chat. The
+round's answers are all in. **PR #6** merged that evening with the splash and
+the studio name; **PR #7** carries the rest, and **PR #8** the audit fixes:
+
+- **The boot splash tells one story** (TT-01). Everything but the chips and the
+  ring was reworked: the screen powers on, one command types at a time, the
+  terminal sends a trace to each chip clockwise, and one sweep laps the ring.
+  Skip and reduced motion no longer cut the terminal text off. `hub/CLAUDE.md`
+  has the detail.
+- **The studio is "digiSpace Studio"** everywhere now, the splash included
+  (TT-02).
+- **The courses' old splash copies are gone** (TT-04): the unmounted
+  `BootSplash.astro`, its styles and its copy of `termux_linux_elements.svg`, in
+  all three. The splash lives in the hub only. The standalone harness in
+  `scratchpad/load-screen-idea/` stays, as Dennis's working area; it predates
+  the rework, so nothing is copied back from it.
+- **The hub's progress panel loads under `npm run dev`** (TT-05). The dev proxy
+  had sent a module's own imports to the front door; `scripts/dev.mjs` now
+  routes them to the project that served the module.
+- **npm 11's install-script prompts are answered** (TT-05): esbuild, and sharp
+  in the courses, are allowed in each `package.json`'s `allowScripts`. The
+  entries are pinned to the installed versions, so an upgrade asks again.
+- **The npm audit fixes, non-breaking only** (TT-06, PR #8). Astro moves to
+  7.4.14 inside `^7`, and with it comes Vite's fix for its Windows dev-server
+  flaw. The hub has no findings left; each course keeps one, its direct sharp
+  0.34.5, whose fix is a major. Astro 7.4 no longer installs
+  `@astrojs/markdown-remark`, which the courses' rehype plugin needs, so each
+  course now lists it; its `CLAUDE.md` says why. Astro 7.4 also drops esbuild,
+  so #8 prunes those `allowScripts` entries.
+
+Done outside the repository: the About box carries the live link and the
+description "A hands-on, three-course Termux tutorial you can start in the
+browser" (TT-03), and merged branches are deleted automatically (TT-05).
+
+Verified: assets in sync, typecheck 0 errors, 0 warnings and 0 hints in all
+four projects, and the root build at 45 pages and 2,068 internal links with 0
+broken; the dev fix in a browser, with no console errors. PR #7 and PR #8 both
+passed CI's build.
+
 ## Waiting on you
 
-- **The repository's About box** has no website set. Adding
-  `https://dnoice.github.io/termux-tutorial/` there puts the live link at the
-  top of the repository page; the description still reads "a front-end
-  tutorial for Termux".
-- **The studio's name.** The new colophon and the README's closing line say
-  "digiSpace Studio", as the Physics Playground footer does. The boot splash still says "digiSpace
-  Research Studio" (`hub/src/components/splash/BootSplash.astro`, the default
-  `subtitle`). Say which one is current and the other gets changed to match.
-
-- **The Pages source switch**, above.
-- **The standalone splash harness** (`scratchpad/load-screen-idea/` on your
-  machine, outside the repo) still has its own palette, the page reset and the
-  old bezel measurement. `hub/CLAUDE.md` lists the three things that must
-  survive the next re-port.
-- **`global-assets/retired-backgrounds/`** — about 7 MB of superseded artwork
-  nothing references. Your artwork, your call.
-- **Per-course splashes.** Still unmounted in all three courses. Note those
-  copies are the *older* component; a per-course splash should be a port of the
-  hub's, not a mount of what is there.
+- **PR #7, then PR #8**, for your merge, in that order. Until #7 merges, #8
+  lists #7's commits as well. Each goes live when merged.
+- **TT-07 in the Decision Queue:** whether to drop the courses' direct sharp
+  0.34.5, which nothing loads now that Astro brings its own 0.35.6.
 - **Git history** still carries pre-scratchpad blobs. Rewriting it would shrink
-  the clone and is invasive; untouched.
+  the clone and is invasive; untouched, as the root `CLAUDE.md` records.
 
 ## Picking it back up
 
