@@ -1,18 +1,22 @@
 <!--
 ✒ Metadata
-    - Title: Termux for Beginners Working Notes (Termux Tutorial Edition - v1.1)
+    - Title: Termux for Beginners Working Notes (Termux Tutorial Edition - v1.2)
     - File Name: CLAUDE.md
     - Relative Path: termux-tutorial-for-beginners/CLAUDE.md
     - Artifact Type: docs
-    - Version: 1.1.0
-    - Date: 12/06/2026
-    - Update: Sunday, December 06, 2026
+    - Version: 1.2.0
+    - Date: 12/07/2026
+    - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
       commit trailer)
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.2.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — Records the
+      series rail and breadcrumb that replace the header switcher, on Dennis's
+      direction: the architecture map, a new section on what will bite, and
+      the typecheck tally (now 27 files).
     - 1.1.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Header added.
       Records the footer colophon Dennis asked for, the astro-icon 1.2 update
       and the icon folder it needs, and corrects the note that said
@@ -27,7 +31,7 @@
 
 ✒ Key Features:
     - Where to run npm and what each build guard checks
-    - The architecture map, including the four Starlight overrides
+    - The architecture map, including the Starlight overrides
     - Design-system rules: tokens only, brass as the one accent
     - Gotchas with the reason each one exists
     - Known issues and a "do not undo" list
@@ -164,11 +168,17 @@ src/components/
   splash/BootSplash.astro       the landing page's boot animation
   icons/icons.tsx       inline SVG icons for JSX, where astro-icon can't reach
   overrides/Sidebar.astro       injects the profile badge above Starlight's nav
-  overrides/SiteTitle.astro     the series switcher in the header
+  overrides/Header.astro        Starlight's header plus the series rail
+  overrides/PageTitle.astro     the breadcrumb above each lesson's title
+  overrides/Hero.astro          the breadcrumb above the course home's hero
+  series/SeriesRail.astro       the collapsible course rail, tablet and up
+  series/Breadcrumbs.astro      the interactive breadcrumb
+  series/SeriesMenu.astro       the course row at the top of the phone menu
   overrides/ThemeSelect.astro   replaces Starlight's theme <select>
   overrides/Footer.astro        Starlight's footer plus the studio colophon
 src/lib/progress.ts     localStorage store + LESSONS (curriculum totals)
 src/lib/useProgress.ts  React hook over the store's pub/sub
+src/lib/series.ts       the three courses and the paths between them
 src/styles/global.css   the whole design system
 src/styles/print.css    the paper edition; listed LAST in customCss so it wins
 public/fonts/           eight latin woff2 faces, written by `npm run fonts:sync`
@@ -474,6 +484,63 @@ Dennis Smaltz". It appears on every page, 404 included.
   added to `global.css` for it, and the focus ring comes from the site-wide
   `:focus-visible` rule there.
 
+### The series rail and the breadcrumb are the way out of a course
+
+Each course is its own Starlight site, and its sidebar knows only its own
+lessons. Two things connect it to the rest of the series. They replaced the
+switcher `SiteTitle.astro` used to put in the header (12/07/2026, on Dennis's
+direction):
+
+- **The series rail** (`components/series/SeriesRail.astro`) is a column at
+  the far left on tablets and desktops: the hub and the three courses as
+  numbered tiles. Collapsed it is 3.75rem wide, and the toggle at its top shows
+  the names. From 100rem wide it is open by default and pushes the page over,
+  and the reader's choice is remembered in `tmx:series-rail:v1`. Narrower than
+  that, opening it is a flyout over the lesson list, which closes on Escape, a
+  click elsewhere or focus leaving it, and is never remembered.
+- **The breadcrumb** (`components/series/Breadcrumbs.astro`) sits above every
+  page title: series home, course, section, page. The course, section and page
+  steps each open a short menu of their neighbours.
+- **On a phone** the rail is not drawn. The three courses sit at the top of the
+  slide-out menu (`components/series/SeriesMenu.astro`), and the breadcrumb
+  carries them on pages that have no menu, such as the course home.
+
+Things that will bite:
+
+- **PageFrame is still not overridden.** The rail is mounted from a `Header`
+  override, which renders once on every page, and positions itself with
+  `position: fixed`. That works only because nothing in the header creates a
+  containing block for fixed descendants. Give the header a `transform`,
+  `filter`, `backdrop-filter` or `contain` and the rail will be positioned
+  against the header instead of the viewport.
+- **The room is made through one variable.** `--tmx-rail-push` is folded into
+  Starlight's `--sl-content-inline-start`, which moves the article, the
+  header's search column and the phone-width "On this page" bar together.
+  Starlight's sidebar is offset by the same amount by hand. Anything new that
+  is positioned from the left edge needs the same treatment.
+- **The breadcrumb is mounted twice**, from the `PageTitle` override (lessons
+  and reference pages) and the `Hero` override (the course home and 404).
+  Starlight renders one or the other on a page, never both. It is built from
+  Starlight's sidebar route data, so it follows the `sidebar` array and has no
+  list of its own to keep in step.
+- **`data-pagefind-ignore` on the breadcrumb is load-bearing.** It sits inside
+  `<main data-pagefind-body>`, and its menus hold every lesson title in a
+  section. Without the attribute every page would index them, and a search for
+  a lesson's title would match every page in its section. Searching for text
+  that appears only in a menu ("Sections in Beginner") returns nothing.
+- **`data-tmx-rail` on `<html>` is the stored choice; `data-series-rail` marks
+  the rail.** The first build used one attribute for both, and the script found
+  `<html>` instead of the rail for anyone with a stored preference.
+- **Eight files are identical below their headers in all three courses:**
+  `src/lib/series.ts`, the three files in `src/components/series/`, and the
+  `Header`, `PageTitle`, `Hero` and `Sidebar` overrides. `series.ts` works out
+  which course it is from the last segment of `base` and fails the build if
+  that is not a course id, so there is no per-course constant to edit when
+  copying. Change one copy and change the other two.
+- Their styles are scoped inside the components, including the 44px
+  coarse-pointer floor the rest of the course gets from `global.css`, where a
+  global rule would tie with the scoped sizes and win or lose by load order.
+
 ## Known issues — verified, unfixed
 
 ### `markdown.rehypePlugins` is deprecated
@@ -534,7 +601,7 @@ migration) rather than as a drive-by.
   it).
 - `tsconfig.json` extends `astro/tsconfigs/strict`. `typescript` and
   `@astrojs/check` **are** installed and `npm run check` is green (0 errors, 0
-  warnings, 0 hints over 19 files); CI runs it before the build, so a type error
+  warnings, 0 hints over 27 files); CI runs it before the build, so a type error
   does fail the pipeline. `astro build` on its own still does not typecheck —
   run `npm run check` yourself.
 - `npm run build` first runs `scripts/check-curriculum.mjs`, which fails the

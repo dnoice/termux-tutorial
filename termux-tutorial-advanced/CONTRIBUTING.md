@@ -1,3 +1,39 @@
+<!--
+✒ Metadata
+    - Title: Termux Advanced Contributing Guide (Termux Advanced Edition - v1.1)
+    - File Name: CONTRIBUTING.md
+    - Relative Path: termux-tutorial-advanced/CONTRIBUTING.md
+    - Artifact Type: docs
+    - Version: 1.1.0
+    - Date: 12/07/2026
+    - Update: Monday, December 07, 2026
+    - Author: Dennis 'dendogg' Smaltz
+    - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+      commit trailer)
+    - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+
+✒ Changelog:
+    - 1.1.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — Header added.
+      The note on cross-course links names src/lib/series.ts, which
+      replaced the header switcher's SiteTitle.astro.
+    - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The document
+      as written before this header; that history is in git log.
+
+✒ Description:
+    How to contribute to course three: how lessons are structured, how
+    links between courses are written, and what the build checks.
+
+✒ Key Features:
+    - How a lesson is put together
+    - How to link to the other courses without breaking the link check
+    - What the build guards check before a change can ship
+
+✒ Other Important Information:
+    - Dependencies: none; it describes the project it sits in
+    - Compatible platforms: rendered by GitHub; any Markdown reader
+---------
+-->
+
 # Contributing
 
 Thanks for helping make Termux more approachable! Corrections, clearer
@@ -170,8 +206,8 @@ export const SERIES_ROOT = base.replace(/\/[^/]+$/, '');   // /termux-tutorial
 ```
 
 `where-next.mdx` keeps them in one `SERIES` object at the top of the file rather
-than scattering them through the prose, and `SiteTitle.astro` does the same for
-the header switcher. `scripts/check-links.mjs` allowlists exactly four paths —
+than scattering them through the prose, and `src/lib/series.ts` does the same
+for the series rail and the breadcrumb. `scripts/check-links.mjs` allowlists exactly four paths —
 the series root plus `/beginner/`, `/intermediate/` and `/advanced/` — and
 checks them *before* the base-prefix test. Anything outside that set is still
 checked normally, which is the point: a typo in a sibling link must still fail.

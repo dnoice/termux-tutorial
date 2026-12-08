@@ -1,0 +1,630 @@
+---
+/*
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Series Breadcrumb (Termux for Beginners Edition - v1.0)
+ *     - File Name: Breadcrumbs.astro
+ *     - Relative Path: termux-tutorial-for-beginners/src/components/series/Breadcrumbs.astro
+ *     - Artifact Type: markup
+ *     - Version: 1.0.0
+ *     - Date: 12/07/2026
+ *     - Update: Monday, December 07, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+ *       commit trailer)
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Changelog:
+ *     - 1.0.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — First version,
+ *       built to Dennis's brief for an interactive breadcrumb to go with the
+ *       new series rail.
+ *
+ * ✒ Description:
+ *     The trail above every page title: series home, course, section, page.
+ *     Each step after the first opens a short menu of its neighbours, so the
+ *     breadcrumb doubles as a way to switch course, jump to another section, or
+ *     move to another lesson in this one. On a phone it is the course switcher
+ *     on pages that have no slide-out menu, such as a course's home page.
+ *
+ * ✒ Key Features:
+ *     - Built from Starlight's own sidebar for this page, so it cannot
+ *       disagree with the lesson list or the curriculum order
+ *     - Course: the name links to the course home; the chevron beside it
+ *       opens the three courses
+ *     - Section: opens every section in the course, each linking to its first
+ *       page, with a count of its pages
+ *     - Page: marked aria-current="page"; opens the other pages in its section
+ *     - Disclosure pattern, not an ARIA menu: real links in a list, opened by a
+ *       button with aria-expanded. Escape closes and returns focus; so does a
+ *       click elsewhere or focus leaving the breadcrumb. Arrow Down on a
+ *       button opens it and moves into the list; Up, Down, Home and End move
+ *       within it.
+ *     - Menus are clamped to the viewport, so a menu opened at the end of a
+ *       wrapped trail on a 320px phone does not cause sideways scrolling
+ *     - data-pagefind-ignore: without it every page would index the titles in
+ *       its menus, and searching for any lesson would return every page
+ *     - Works with no script as a plain trail of links; only the menus need it
+ *
+ * ✒ Usage Instructions:
+ *     Rendered by src/components/overrides/PageTitle.astro (lesson and
+ *     reference pages) and src/components/overrides/Hero.astro (the course
+ *     home page and 404), directly above the page's <h1>. Takes no props.
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: src/lib/series.ts; Astro.locals.starlightRoute (sidebar,
+ *       entry); the Fire Watch tokens in src/styles/global.css
+ *     - Compatible platforms: any browser the course supports
+ *     - Keep in step: identical below its header in all three courses.
+ *     - Element ids (tmx-crumbs-*) assume one breadcrumb per page.
+ * ----------------------------------------------------------------------------
+ */
+import { SERIES_COURSES, seriesPaths } from '../../lib/series';
+
+const route = Astro.locals.starlightRoute;
+const { hub, current, home, courseHref } = seriesPaths();
+
+type Entry = (typeof route.sidebar)[number];
+type Group = Extract<Entry, { type: 'group' }>;
+type Link = Extract<Entry, { type: 'link' }>;
+
+/** The groups leading to the current page, and the page itself. */
+function trailTo(entries: Entry[], groups: Group[] = []): { groups: Group[]; link: Link } | undefined {
+	for (const entry of entries) {
+		if (entry.type === 'link') {
+			if (entry.isCurrent) return { groups, link: entry };
+		} else {
+			const hit = trailTo(entry.entries, [...groups, entry]);
+			if (hit) return hit;
+		}
+	}
+	return undefined;
+}
+
+function firstLink(entries: Entry[]): Link | undefined {
+	for (const entry of entries) {
+		if (entry.type === 'link') return entry;
+		const inner = firstLink(entry.entries);
+		if (inner) return inner;
+	}
+	return undefined;
+}
+
+const countLinks = (entries: Entry[]): number =>
+	entries.reduce((n, e) => n + (e.type === 'link' ? 1 : countLinks(e.entries)), 0);
+
+const isGroup = (e: Entry): e is Group => e.type === 'group';
+const isLink = (e: Entry): e is Link => e.type === 'link';
+
+const hit = trailTo(route.sidebar);
+const course = SERIES_COURSES.find((c) => c.id === current)!;
+// The course home is the first page of the first section, but in a trail it
+// is the course itself: "Series / Beginner", not "Series / Beginner / Start
+// Here / Welcome".
+const onHome = Astro.url.pathname === home;
+const is404 = route.entry.id === '404' || route.entry.id.endsWith('/404');
+
+/** One step per section between the course and the page. */
+const sections =
+	hit && !onHome
+		? hit.groups.map((group, i) => ({
+				group,
+				id: `tmx-crumbs-section-${i}`,
+				siblings: (i === 0 ? route.sidebar : hit.groups[i - 1]!.entries).filter(isGroup),
+			}))
+		: [];
+
+const pageLabel = is404 ? 'Page not found' : (hit?.link.label ?? route.entry.data.title);
+const parentGroup = hit?.groups.at(-1);
+const pageSiblings = hit && !onHome ? (parentGroup?.entries ?? route.sidebar).filter(isLink) : [];
+const pageHasMenu = pageSiblings.length > 1;
+---
+
+<nav class="tmx-crumbs not-content print:hidden" aria-label="Breadcrumb" data-tmx-crumbs data-pagefind-ignore>
+	<ol class="tmx-crumbs__list" role="list">
+		<li class="tmx-crumbs__item">
+			<a class="tmx-crumbs__seg tmx-crumbs__seg--root" href={hub}>
+				<span class="tmx-crumbs__prompt" aria-hidden="true">&gt;_</span>
+				<span class="tmx-crumbs__root-label">Termux Tutorial</span>
+			</a>
+		</li>
+
+		<li class="tmx-crumbs__item">
+			<svg class="tmx-crumbs__sep" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+				<path d="M6 3.5l4.5 4.5L6 12.5"></path>
+			</svg>
+			<span class="tmx-crumbs__split">
+				<a class="tmx-crumbs__seg tmx-crumbs__seg--course" href={home} aria-current={onHome ? 'page' : undefined}>
+					{course.label}
+				</a>
+				<button
+					class="tmx-crumbs__more"
+					type="button"
+					aria-expanded="false"
+					aria-controls="tmx-crumbs-courses"
+					data-crumb-toggle
+				>
+					<span class="tmx-crumbs__sr">Switch course</span>
+					<svg class="tmx-crumbs__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+						<path d="M4 6l4 4 4-4"></path>
+					</svg>
+				</button>
+			</span>
+			<div class="tmx-crumbs__menu" id="tmx-crumbs-courses" hidden>
+				<p class="tmx-crumbs__menu-title">Courses in this series</p>
+				<ul class="tmx-crumbs__options" role="list">
+					{
+						SERIES_COURSES.map((c) => (
+							<li>
+								<a
+									class="tmx-crumbs__opt"
+									href={courseHref(c.id)}
+									aria-current={c.id === current ? (onHome ? 'page' : 'true') : undefined}
+								>
+									<span class="tmx-crumbs__tile" aria-hidden="true">
+										{c.num}
+									</span>
+									<span class="tmx-crumbs__opt-text">
+										<span>{c.label}</span>
+										<span class="tmx-crumbs__opt-meta">{c.topics}</span>
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</li>
+
+		{
+			sections.map(({ group, id, siblings }) => (
+				<li class="tmx-crumbs__item">
+					<svg class="tmx-crumbs__sep" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+						<path d="M6 3.5l4.5 4.5L6 12.5" />
+					</svg>
+					{siblings.length > 1 ? (
+						<>
+							<button
+								class="tmx-crumbs__seg tmx-crumbs__seg--menu"
+								type="button"
+								aria-expanded="false"
+								aria-controls={id}
+								data-crumb-toggle
+							>
+								<span>{group.label}</span>
+								<span class="tmx-crumbs__sr">, other sections</span>
+								<svg class="tmx-crumbs__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+									<path d="M4 6l4 4 4-4" />
+								</svg>
+							</button>
+							<div class="tmx-crumbs__menu" id={id} hidden>
+								<p class="tmx-crumbs__menu-title">Sections in {course.label}</p>
+								<ul class="tmx-crumbs__options" role="list">
+									{siblings.map((s) => {
+										const target = firstLink(s.entries);
+										const n = countLinks(s.entries);
+										return target ? (
+											<li>
+												<a
+													class="tmx-crumbs__opt"
+													href={target.href}
+													aria-current={s === group ? 'true' : undefined}
+												>
+													<span class="tmx-crumbs__opt-text">
+														<span>{s.label}</span>
+														<span class="tmx-crumbs__opt-meta">
+															{n} {n === 1 ? 'page' : 'pages'}
+														</span>
+													</span>
+												</a>
+											</li>
+										) : null;
+									})}
+								</ul>
+							</div>
+						</>
+					) : (
+						<span class="tmx-crumbs__seg tmx-crumbs__seg--text">{group.label}</span>
+					)}
+				</li>
+			))
+		}
+
+		{
+			!onHome && (
+				<li class="tmx-crumbs__item tmx-crumbs__item--page">
+					<svg class="tmx-crumbs__sep" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+						<path d="M6 3.5l4.5 4.5L6 12.5" />
+					</svg>
+					{pageHasMenu ? (
+						<>
+							<button
+								class="tmx-crumbs__seg tmx-crumbs__seg--menu tmx-crumbs__seg--page"
+								type="button"
+								aria-current="page"
+								aria-expanded="false"
+								aria-controls="tmx-crumbs-pages"
+								data-crumb-toggle
+							>
+								<span class="tmx-crumbs__page-label">{pageLabel}</span>
+								<span class="tmx-crumbs__sr">
+									, other pages in {parentGroup?.label ?? course.label}
+								</span>
+								<svg class="tmx-crumbs__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+									<path d="M4 6l4 4 4-4" />
+								</svg>
+							</button>
+							<div class="tmx-crumbs__menu" id="tmx-crumbs-pages" hidden>
+								<p class="tmx-crumbs__menu-title">{parentGroup?.label ?? course.label}</p>
+								<ul class="tmx-crumbs__options" role="list">
+									{pageSiblings.map((l) => (
+										<li>
+											<a
+												class="tmx-crumbs__opt"
+												href={l.href}
+												aria-current={l.isCurrent ? 'page' : undefined}
+											>
+												<span class="tmx-crumbs__opt-text">
+													<span>{l.label}</span>
+												</span>
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						</>
+					) : (
+						<span class="tmx-crumbs__seg tmx-crumbs__seg--page" aria-current="page">
+							<span class="tmx-crumbs__page-label">{pageLabel}</span>
+						</span>
+					)}
+				</li>
+			)
+		}
+	</ol>
+</nav>
+
+<script>
+	function init(nav: HTMLElement) {
+		let open: HTMLButtonElement | null = null;
+
+		const menuOf = (button: HTMLButtonElement) =>
+			document.getElementById(button.getAttribute('aria-controls') ?? '') as HTMLElement | null;
+		const optionsIn = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLAnchorElement>('a')];
+
+		/** Below the step that opened it, left-aligned with it, kept on screen. */
+		function place(button: HTMLButtonElement, menu: HTMLElement) {
+			const box = nav.getBoundingClientRect();
+			const anchor = (button.closest('.tmx-crumbs__split') ?? button).getBoundingClientRect();
+			const viewport = document.documentElement.clientWidth;
+			const gutter = 8;
+			const width = menu.offsetWidth;
+			const left = Math.max(
+				gutter - box.left,
+				Math.min(anchor.left - box.left, viewport - gutter - width - box.left)
+			);
+			menu.style.left = `${Math.round(left)}px`;
+			menu.style.top = `${Math.round(anchor.bottom - box.top + 4)}px`;
+		}
+
+		function hide(returnFocus = false) {
+			if (!open) return;
+			const button = open;
+			open = null;
+			const menu = menuOf(button);
+			if (menu) menu.hidden = true;
+			button.setAttribute('aria-expanded', 'false');
+			if (returnFocus) button.focus();
+		}
+
+		function show(button: HTMLButtonElement, moveFocus: boolean) {
+			if (open && open !== button) hide();
+			const menu = menuOf(button);
+			if (!menu) return;
+			menu.hidden = false;
+			button.setAttribute('aria-expanded', 'true');
+			open = button;
+			place(button, menu);
+			if (moveFocus) {
+				const options = optionsIn(menu);
+				(options.find((a) => a.hasAttribute('aria-current')) ?? options[0])?.focus();
+			}
+		}
+
+		nav.addEventListener('click', (e) => {
+			const button = (e.target as Element).closest<HTMLButtonElement>('[data-crumb-toggle]');
+			if (!button) return;
+			if (open === button) hide();
+			else show(button, false);
+		});
+
+		nav.addEventListener('keydown', (e) => {
+			const target = e.target as HTMLElement;
+			const button = target.closest<HTMLButtonElement>('[data-crumb-toggle]');
+			if (button && e.key === 'ArrowDown') {
+				e.preventDefault();
+				show(button, true);
+				return;
+			}
+			if (!open) return;
+			if (e.key === 'Escape') {
+				e.preventDefault();
+				hide(true);
+				return;
+			}
+			const menu = menuOf(open);
+			if (!menu?.contains(target)) return;
+			const options = optionsIn(menu);
+			const at = options.indexOf(target as HTMLAnchorElement);
+			const next =
+				e.key === 'ArrowDown'
+					? options[(at + 1) % options.length]
+					: e.key === 'ArrowUp'
+						? options[(at - 1 + options.length) % options.length]
+						: e.key === 'Home'
+							? options[0]
+							: e.key === 'End'
+								? options[options.length - 1]
+								: undefined;
+			if (next) {
+				e.preventDefault();
+				next.focus();
+			}
+		});
+
+		nav.addEventListener('focusout', (e) => {
+			if (open && !nav.contains(e.relatedTarget as Node | null)) hide();
+		});
+		document.addEventListener('pointerdown', (e) => {
+			if (open && !nav.contains(e.target as Node)) hide();
+		});
+		window.addEventListener('resize', () => {
+			if (open) {
+				const menu = menuOf(open);
+				if (menu) place(open, menu);
+			}
+		});
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-tmx-crumbs]').forEach(init);
+</script>
+
+<style>
+	.tmx-crumbs {
+		position: relative;
+		margin-block-end: 0.25rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-xs);
+		line-height: var(--leading-snug);
+	}
+	.tmx-crumbs__list {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.125rem 0.125rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tmx-crumbs__item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.125rem;
+		min-inline-size: 0;
+		max-inline-size: 100%;
+	}
+
+	.tmx-crumbs__sep,
+	.tmx-crumbs__chev {
+		flex: 0 0 auto;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.75;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.tmx-crumbs__sep {
+		inline-size: 0.875rem;
+		block-size: 0.875rem;
+		color: var(--fg-subtle);
+	}
+	.tmx-crumbs__chev {
+		inline-size: 0.875rem;
+		block-size: 0.875rem;
+		opacity: 0.7;
+	}
+	[aria-expanded='true'] > .tmx-crumbs__chev {
+		transform: rotate(180deg);
+		opacity: 1;
+	}
+
+	/* One look for every step, link or button. */
+	.tmx-crumbs__seg,
+	.tmx-crumbs__more {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		min-inline-size: 0;
+		min-block-size: 1.75rem;
+		padding: 0.125rem 0.5rem;
+		border: 1px solid transparent;
+		border-radius: var(--radius-sm);
+		background: transparent;
+		color: var(--fg-secondary);
+		font: inherit;
+		font-weight: var(--weight-medium);
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.tmx-crumbs__seg--text {
+		cursor: default;
+	}
+	:is(a.tmx-crumbs__seg, button.tmx-crumbs__seg, .tmx-crumbs__more):hover,
+	[aria-expanded='true'].tmx-crumbs__seg,
+	[aria-expanded='true'].tmx-crumbs__more {
+		background: var(--bg-hover);
+		color: var(--fg-default);
+	}
+	.tmx-crumbs__seg--page {
+		color: var(--fg-default);
+		font-weight: var(--weight-semibold);
+	}
+	.tmx-crumbs__page-label {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	.tmx-crumbs__item--page {
+		flex: 0 1 auto;
+	}
+
+	.tmx-crumbs__prompt {
+		font-family: var(--font-mono);
+		font-weight: var(--weight-bold);
+		letter-spacing: -0.04em;
+		color: var(--color-brand);
+	}
+
+	/* The course name and its chevron read as one step: a split button. */
+	.tmx-crumbs__split {
+		display: inline-flex;
+		align-items: center;
+	}
+	.tmx-crumbs__split > .tmx-crumbs__seg {
+		border-start-end-radius: 0;
+		border-end-end-radius: 0;
+		padding-inline-end: 0.3rem;
+	}
+	.tmx-crumbs__more {
+		padding-inline: 0.3rem;
+		border-start-start-radius: 0;
+		border-end-start-radius: 0;
+	}
+	.tmx-crumbs__seg--course[aria-current='page'] {
+		color: var(--fg-default);
+		font-weight: var(--weight-semibold);
+	}
+
+	.tmx-crumbs__sr {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* ---- Menus ---------------------------------------------------------- */
+	.tmx-crumbs__menu {
+		position: absolute;
+		z-index: 6;
+		inline-size: max-content;
+		min-inline-size: 13rem;
+		max-inline-size: min(22rem, calc(100vw - 1rem));
+		max-block-size: min(70vh, 28rem);
+		overflow-y: auto;
+		padding: 0.375rem;
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-md);
+		background: var(--bg-elevated);
+		box-shadow: var(--shadow-lg);
+	}
+	.tmx-crumbs__menu[hidden] {
+		display: none;
+	}
+	.tmx-crumbs__menu-title {
+		margin: 0;
+		padding: 0.25rem 0.5rem 0.375rem;
+		font-size: var(--text-2xs);
+		font-weight: var(--weight-semibold);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--fg-muted);
+	}
+	.tmx-crumbs__options {
+		display: flex;
+		flex-direction: column;
+		gap: 0.125rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tmx-crumbs__opt {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-block-size: 2.25rem;
+		padding: 0.375rem 0.5rem;
+		border-radius: var(--radius-sm);
+		color: var(--fg-secondary);
+		font-size: var(--text-sm);
+		text-decoration: none;
+	}
+	.tmx-crumbs__opt:hover,
+	.tmx-crumbs__opt:focus-visible {
+		background: var(--bg-hover);
+		color: var(--fg-default);
+	}
+	.tmx-crumbs__opt[aria-current] {
+		background: var(--color-brand-muted);
+		color: var(--color-brand-emphasis);
+		font-weight: var(--weight-semibold);
+	}
+	.tmx-crumbs__opt-text {
+		display: flex;
+		flex-direction: column;
+		min-inline-size: 0;
+	}
+	.tmx-crumbs__opt-meta {
+		font-size: var(--text-2xs);
+		font-weight: var(--weight-normal);
+		color: var(--fg-muted);
+	}
+	.tmx-crumbs__tile {
+		display: grid;
+		place-items: center;
+		flex: 0 0 auto;
+		inline-size: 1.75rem;
+		block-size: 1.75rem;
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-sm);
+		background: var(--bg-surface);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		font-weight: var(--weight-bold);
+	}
+	.tmx-crumbs__opt[aria-current] .tmx-crumbs__tile {
+		border-color: var(--color-brand);
+	}
+
+	/* The course-wide 44px tap-target floor (global.css, COARSE POINTER),
+	   carried here because these sizes are scoped. */
+	@media (any-pointer: coarse) {
+		.tmx-crumbs__seg,
+		.tmx-crumbs__more,
+		.tmx-crumbs__opt {
+			min-block-size: 44px;
+		}
+	}
+
+	/* A phone: the prompt mark is the series home, the words do not fit. */
+	@media (width < 30rem) {
+		.tmx-crumbs__root-label {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+
+	@media (forced-colors: active) {
+		.tmx-crumbs__menu {
+			border-color: CanvasText;
+		}
+		.tmx-crumbs__opt[aria-current] {
+			outline: 2px solid Highlight;
+			outline-offset: -2px;
+		}
+	}
+</style>

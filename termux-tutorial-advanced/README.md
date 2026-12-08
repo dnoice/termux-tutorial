@@ -1,3 +1,39 @@
+<!--
+✒ Metadata
+    - Title: Termux Advanced README (Termux Advanced Edition - v1.1)
+    - File Name: README.md
+    - Relative Path: termux-tutorial-advanced/README.md
+    - Artifact Type: docs
+    - Version: 1.1.0
+    - Date: 12/07/2026
+    - Update: Monday, December 07, 2026
+    - Author: Dennis 'dendogg' Smaltz
+    - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+      commit trailer)
+    - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+
+✒ Changelog:
+    - 1.1.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — Header added.
+      The feature list and project tree now describe the series rail and
+      breadcrumb that replaced the header switcher.
+    - 1.0.0 (08/11/2026) [dendogg + Anthropic - Claude Opus 5] — The document
+      as written before this header; that history is in git log.
+
+✒ Description:
+    The front page of course three: what it teaches, what it assumes, how
+    it is built and where its working notes live.
+
+✒ Key Features:
+    - What the course covers and who it is for
+    - The feature list and the project tree
+    - Known issues, including those already fixed and why
+
+✒ Other Important Information:
+    - Dependencies: none; it describes the project it sits in
+    - Compatible platforms: rendered by GitHub; any Markdown reader
+---------
+-->
+
 # Termux Tutorial Series | Part 3 of 3: Termux: Advanced
 
 [![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
@@ -84,9 +120,12 @@ desired behaviour, since they are visibly the same site.
   completion tracking in `localStorage`, with JSON **export and import** so
   progress can move from the phone the course is about to the laptop it is
   often read on. No accounts, no server.
-- 🧭 **A series switcher in the header** — every page carries a route to the hub
+- 🧭 **A series rail and a breadcrumb** — every page carries a route to the hub
   and to the other two courses, so three Starlight sites read as one series
-  instead of three dead ends.
+  instead of three dead ends: a rail at the left that collapses to numbered
+  tiles on a tablet or desktop, a row at the top of the menu on a phone, and a
+  breadcrumb above every title whose steps open the neighbouring courses,
+  sections and lessons.
 - 🎨 **Fire Watch v6 design system** — Parchment Dossier (light) and Sentinel
   Obsidian (dark), with brass gold as the single accent, and a one-button theme
   control that cycles light → dark → system. Plain CSS with design tokens; no
@@ -205,7 +244,8 @@ src/
 │                     # only; large bitmaps live outside the repo.
 ├─ components/
 │  ├─ profile/        # local avatar, progress dashboard + export/import, per-lesson toggle
-│  ├─ overrides/      # Starlight overrides: Sidebar, SiteTitle (series switcher), ThemeSelect
+│  ├─ overrides/      # Starlight overrides: Header, PageTitle, Hero, Sidebar, ThemeSelect, Footer
+│  ├─ series/         # the series rail, the breadcrumb and the phone menu's course row
 │  ├─ icons/          # hand-rolled inline SVG icons for React islands
 │  ├─ terminal/       # ported from course two — UNUSED here (see above)
 │  ├─ lesson/         # PracticeSection — ported, UNUSED here
@@ -256,7 +296,8 @@ The three that were fixed, kept here because the next port will reproduce them:
   at line 204. The import rejection message on line 209 still names *"Termux:
   Intermediate"* too — no compiler error, but wrong in front of a learner.
 - `src/components/overrides/SiteTitle.astro:47` — a `c.unbuilt` branch that no
-  `COURSES` entry declares, ts(2339). Permanently falsy.
+  `COURSES` entry declares, ts(2339). Permanently falsy. (That file has since
+  been replaced: the course list is `src/lib/series.ts`.)
 
 Separately, and without any error attached: `astro.config.mjs` still carries
 course-two identity strings — the site `DESCRIPTION`, the `schema.org` `Course`

@@ -1,0 +1,54 @@
+---
+/*
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Header Override (Termux Intermediate Edition - v1.0)
+ *     - File Name: Header.astro
+ *     - Relative Path: termux-tutorial-intermediate/src/components/overrides/Header.astro
+ *     - Artifact Type: markup
+ *     - Version: 1.0.0
+ *     - Date: 12/07/2026
+ *     - Update: Monday, December 07, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+ *       commit trailer)
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Changelog:
+ *     - 1.0.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — First version,
+ *       built to Dennis's brief for a collapsible series rail and an
+ *       interactive breadcrumb, which replace the switcher SiteTitle.astro
+ *       used to render in the header.
+ *
+ * ✒ Description:
+ *     Starlight's header, unchanged, followed by the series rail. The rail is
+ *     here because the header is the one override Starlight renders exactly
+ *     once on every page, 404 included, and it comes before the lesson list in
+ *     the document, which is where the rail sits on screen.
+ *
+ * ✒ Key Features:
+ *     - Wraps the default header: site title, search, social links and the
+ *       theme button keep coming from Starlight
+ *     - Leaves PageFrame alone; the one time it was overridden it took the
+ *       sticky header with it
+ *     - Keyboard order follows the screen: header, then the rail, then
+ *       Starlight's lesson list, then the article
+ *
+ * ✒ Usage Instructions:
+ *     Registered in astro.config.mjs:
+ *
+ *         components: { Header: './src/components/overrides/Header.astro' }
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: @astrojs/starlight (the default Header it wraps);
+ *       src/components/series/SeriesRail.astro
+ *     - Compatible platforms: any browser the course supports
+ *     - Keep in step: identical below its header in all three courses.
+ * ----------------------------------------------------------------------------
+ */
+import Default from '@astrojs/starlight/components/Header.astro';
+import SeriesRail from '../series/SeriesRail.astro';
+---
+
+<Default><slot /></Default>
+<SeriesRail />

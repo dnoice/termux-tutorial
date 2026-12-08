@@ -1,0 +1,51 @@
+---
+/*
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Hero Override (Termux Intermediate Edition - v1.0)
+ *     - File Name: Hero.astro
+ *     - Relative Path: termux-tutorial-intermediate/src/components/overrides/Hero.astro
+ *     - Artifact Type: markup
+ *     - Version: 1.0.0
+ *     - Date: 12/07/2026
+ *     - Update: Monday, December 07, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+ *       commit trailer)
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Changelog:
+ *     - 1.0.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — First version,
+ *       built to Dennis's brief for a collapsible series rail and an
+ *       interactive breadcrumb, which replace the switcher SiteTitle.astro
+ *       used to render in the header.
+ *
+ * ✒ Description:
+ *     The breadcrumb, then Starlight's own hero. Starlight renders a hero in
+ *     place of the page title on splash pages, which here means the course
+ *     home and 404, so this is how those pages get the breadcrumb, and how a
+ *     phone reader on the course home reaches the other courses.
+ *
+ * ✒ Key Features:
+ *     - Wraps the default hero: title, tagline and actions are Starlight's
+ *     - The breadcrumb sits above the hero, in the same content column
+ *     - Nothing in the hero's own layout is restyled
+ *
+ * ✒ Usage Instructions:
+ *     Registered in astro.config.mjs:
+ *
+ *         components: { Hero: './src/components/overrides/Hero.astro' }
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: @astrojs/starlight (the default Hero it wraps);
+ *       src/components/series/Breadcrumbs.astro
+ *     - Compatible platforms: any browser the course supports
+ *     - Keep in step: identical below its header in all three courses.
+ * ----------------------------------------------------------------------------
+ */
+import Default from '@astrojs/starlight/components/Hero.astro';
+import Breadcrumbs from '../series/Breadcrumbs.astro';
+---
+
+<Breadcrumbs />
+<Default><slot /></Default>

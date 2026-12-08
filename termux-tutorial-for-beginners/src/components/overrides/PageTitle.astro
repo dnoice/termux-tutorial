@@ -1,0 +1,52 @@
+---
+/*
+ * ============================================================================
+ * ✒ Metadata
+ *     - Title: Page Title Override (Termux for Beginners Edition - v1.0)
+ *     - File Name: PageTitle.astro
+ *     - Relative Path: termux-tutorial-for-beginners/src/components/overrides/PageTitle.astro
+ *     - Artifact Type: markup
+ *     - Version: 1.0.0
+ *     - Date: 12/07/2026
+ *     - Update: Monday, December 07, 2026
+ *     - Author: Dennis 'dendogg' Smaltz
+ *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
+ *       commit trailer)
+ *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
+ *
+ * ✒ Changelog:
+ *     - 1.0.0 (12/07/2026) [dendogg + Anthropic - Claude Code] — First version,
+ *       built to Dennis's brief for a collapsible series rail and an
+ *       interactive breadcrumb, which replace the switcher SiteTitle.astro
+ *       used to render in the header.
+ *
+ * ✒ Description:
+ *     The breadcrumb, then Starlight's own page title. Used on every lesson and
+ *     reference page; pages with a hero (the course home and 404) get the
+ *     breadcrumb from Hero.astro instead, because Starlight renders one or the
+ *     other, never both.
+ *
+ * ✒ Key Features:
+ *     - Wraps the default title, so the <h1> and its id are Starlight's
+ *     - Puts the trail directly above the heading it leads to
+ *     - Keeps the breadcrumb out of Markdown content, so prose styles do not
+ *       reach it
+ *
+ * ✒ Usage Instructions:
+ *     Registered in astro.config.mjs:
+ *
+ *         components: { PageTitle: './src/components/overrides/PageTitle.astro' }
+ *
+ * ✒ Other Important Information:
+ *     - Dependencies: @astrojs/starlight (the default PageTitle it wraps);
+ *       src/components/series/Breadcrumbs.astro
+ *     - Compatible platforms: any browser the course supports
+ *     - Keep in step: identical below its header in all three courses.
+ * ----------------------------------------------------------------------------
+ */
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import Breadcrumbs from '../series/Breadcrumbs.astro';
+---
+
+<Breadcrumbs />
+<Default><slot /></Default>
