@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Where We Left Off (Termux Tutorial Edition - v2.6)
+    - Title: Where We Left Off (Termux Tutorial Edition - v2.7)
     - File Name: WHERE-WE-LEFT-OFF.md
     - Relative Path: WHERE-WE-LEFT-OFF.md
     - Artifact Type: docs
-    - Version: 2.6.0
+    - Version: 2.7.0
     - Date: 12/07/2026
     - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,8 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 2.7.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — Adds the
+      blinking prompt Dennis asked for in the installing lesson, on PR #10.
     - 2.6.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — PRs #7 and
       #8 merged and deployed. TT-07's answer removes the courses' unused sharp
       on PR #9, which leaves no audit findings and no allowScripts entries.
@@ -254,6 +256,11 @@ splash and the studio name, the rest of the round, and the audit fixes. **PR
   finding in each course, and nothing loaded it: Astro 7.4 brings its own sharp
   0.35.6, which its image service resolves. `npm audit` now reports 0 in all
   four projects.
+- **The first Termux prompt blinks** (PR #10). The installing lesson promises
+  "a blinking prompt"; `components/lesson/TermuxPrompt.astro` now draws it on
+  the practice terminals' screen with a brass block cursor on xterm's 600ms
+  rhythm, steady under reduced motion. It replaced a code block that could not
+  blink.
 
 Done outside the repository: the About box carries the live link and the
 description "A hands-on, three-course Termux tutorial you can start in the
@@ -266,8 +273,8 @@ CI and deployed.
 
 ## Waiting on you
 
-- **PR #9**, for your merge. It changes only the courses' dependencies; nothing
-  a visitor sees.
+- **PR #9 and PR #10**, for your merge, in either order; they touch different
+  files. #9 changes only the courses' dependencies, and #10 the one lesson.
 - **Git history** still carries pre-scratchpad blobs. Rewriting it would shrink
   the clone and is invasive; untouched, as the root `CLAUDE.md` records.
 
