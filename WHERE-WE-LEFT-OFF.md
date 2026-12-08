@@ -1,10 +1,10 @@
 <!--
 ✒ Metadata
-    - Title: Where We Left Off (Termux Tutorial Edition - v2.4)
+    - Title: Where We Left Off (Termux Tutorial Edition - v2.5)
     - File Name: WHERE-WE-LEFT-OFF.md
     - Relative Path: WHERE-WE-LEFT-OFF.md
     - Artifact Type: docs
-    - Version: 2.4.0
+    - Version: 2.5.0
     - Date: 12/07/2026
     - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
@@ -13,6 +13,10 @@
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 2.5.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — PR #6
+      merged with the splash and the studio name only, so the rest of the
+      round is on PR #7; PR #8 carries the npm audit fixes Dennis chose in
+      TT-06. TT-07 replaces TT-06 as the open question.
     - 2.4.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — Records the
       evening's round, decided through the Decision Queue (TT-01 to TT-05):
       the splash rework, the studio name, the old splash copies removed, the
@@ -214,7 +218,8 @@ a physical phone.
 
 Open questions for Dennis now go to the Decision Queue, project
 `termux-tutorial` (codes TT-01 and on), not into this file or the chat. The
-round's answers are all in, and **PR #6** carries the work:
+round's answers are all in. **PR #6** merged that evening with the splash and
+the studio name; **PR #7** carries the rest, and **PR #8** the audit fixes:
 
 - **The boot splash tells one story** (TT-01). Everything but the chips and the
   ring was reworked: the screen powers on, one command types at a time, the
@@ -234,6 +239,13 @@ round's answers are all in, and **PR #6** carries the work:
 - **npm 11's install-script prompts are answered** (TT-05): esbuild, and sharp
   in the courses, are allowed in each `package.json`'s `allowScripts`. The
   entries are pinned to the installed versions, so an upgrade asks again.
+- **The npm audit fixes, non-breaking only** (TT-06, PR #8). Astro moves to
+  7.4.14 inside `^7`, and with it comes Vite's fix for its Windows dev-server
+  flaw. The hub has no findings left; each course keeps one, its direct sharp
+  0.34.5, whose fix is a major. Astro 7.4 no longer installs
+  `@astrojs/markdown-remark`, which the courses' rehype plugin needs, so each
+  course now lists it; its `CLAUDE.md` says why. Astro 7.4 also drops esbuild,
+  so #8 prunes those `allowScripts` entries.
 
 Done outside the repository: the About box carries the live link and the
 description "A hands-on, three-course Termux tutorial you can start in the
@@ -241,14 +253,15 @@ browser" (TT-03), and merged branches are deleted automatically (TT-05).
 
 Verified: assets in sync, typecheck 0 errors, 0 warnings and 0 hints in all
 four projects, and the root build at 45 pages and 2,068 internal links with 0
-broken; the dev fix in a browser, with no console errors.
+broken; the dev fix in a browser, with no console errors. PR #7 and PR #8 both
+passed CI's build.
 
 ## Waiting on you
 
-- **PR #6**, for your merge. It goes live when merged.
-- **TT-06 in the Decision Queue:** whether to apply the npm audit fixes. None of
-  the findings reaches the built site; Vite's Windows dev-server flaw is the
-  one that touches this PC.
+- **PR #7, then PR #8**, for your merge, in that order. Until #7 merges, #8
+  lists #7's commits as well. Each goes live when merged.
+- **TT-07 in the Decision Queue:** whether to drop the courses' direct sharp
+  0.34.5, which nothing loads now that Astro brings its own 0.35.6.
 - **Git history** still carries pre-scratchpad blobs. Rewriting it would shrink
   the clone and is invasive; untouched, as the root `CLAUDE.md` records.
 
