@@ -2,19 +2,28 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Boot Splash (Termux Tutorial Edition - v1.1)
+ *     - Title: Boot Splash (Termux Tutorial Edition - v1.2)
  *     - File Name: BootSplash.astro
  *     - Relative Path: hub/src/components/splash/BootSplash.astro
  *     - Artifact Type: markup
- *     - Version: 1.1.0
- *     - Date: 12/05/2026
- *     - Update: Saturday, December 05, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/07/2026
+ *     - Update: Monday, December 07, 2026
  *     - Author: Dennis 'dendogg' Smaltz
- *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
- *       commit trailer)
+ *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — On
+ *       Dennis's review that everything but the chips and the ring read as
+ *       random, the choreography is now one causal story. Nothing shows before
+ *       its cue: the caret, trace and arrival-ring first frames had been
+ *       visible from the first frame. The session runs one prompt and one
+ *       cursor at a time and prints output whole. The free-running comets
+ *       (which flew tail-first) and the out-of-phase node breathing are gone;
+ *       one synchronizing lap of the ring lights each chip as it passes.
+ *       The rail fills with the figure. The failsafe scales with slow review
+ *       speeds. Sequence is 7.95s, from 8.15s.
  *     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — On Dennis's
  *       ruling that the splash must look like the site it opens onto: chip
  *       pulse hues moved to the Fire Watch palette alongside the recoloured
@@ -31,19 +40,30 @@
  *
  * ✒ Description:
  *     The Termux Constellation boot splash: the overlay the hub shows once per
- *     browser session while it plays an eight-second, skippable power-on
- *     sequence over the series artwork. This file holds the markup and the
- *     inline engine that schedules the sequence; splash.css holds the look.
+ *     browser session while it plays a skippable power-on sequence of just
+ *     under eight seconds over the series artwork. This file holds the markup
+ *     and the inline engine that schedules the sequence; splash.css holds the
+ *     look.
  *
  * ✒ Key Features:
- *     - Caused motion, not staggered motion: eight traces fire outward along
- *       the artwork's own wire paths and each chip detonates as its trace
- *       lands, so a 0.16s stagger reads as eight arrivals rather than one
- *       moving mass. Nothing shares a direction, so nothing groups.
+ *     - One story in four acts, every motion caused by the one before it:
+ *       the screen powers on, a shell session runs, the terminal reaches out
+ *       to its eight nodes, and one lap of the ring synchronizes them.
+ *     - Nothing shows before its cue. Every animation fills backwards from an
+ *       invisible first frame, so an element is absent until its moment,
+ *       never parked on screen waiting for it.
+ *     - A real session: one prompt and one cursor at a time, a beat before
+ *       each command types, output printed whole as a terminal prints it.
+ *     - Caused motion, not staggered motion: eight traces fire clockwise
+ *       from the top along the artwork's own wire paths and each chip mounts
+ *       as its trace lands. The boot log prints a node's line as it lands.
+ *     - The synchronizing lap leaves the top chip, passes beneath every chip
+ *       in turn, lights each frame as it passes and returns home, where the
+ *       sync ring breathes out once. Then the screen holds still.
  *     - Never touches the artwork: the engine binds by element id (the NODES
  *       and LINES tables) and mutates nothing, so the drawing ships as drawn.
- *       The component it replaced rewrote the SVG with regex at build time,
- *       a bad bet against a hand-authored Inkscape file.
+ *       Everything it adds lives in two groups of its own: tx-under, beneath
+ *       the chips, and tx-fx, above them.
  *     - One artwork of record: global-assets/termux_linux_elements.svg is the
  *       file to edit; scripts/sync-assets.mjs copies it into each project and
  *       npm run assets:check fails if a copy drifts. Imported here with ?raw.
@@ -60,11 +80,14 @@
  *         <BootSplash />
  *         <BootSplash title="Termux Tutorial" subtitle="digiSpace Research Studio" />
  *
- *     Retime the sequence in the standalone harness (scratchpad/
- *     load-screen-idea/, outside this repository, with the cue sheet in its
- *     SPLASH_INTEGRATION.md), then re-port. When re-porting, keep the token
- *     block in splash.css and the frame() measurement here: the harness
- *     still has its own palette and the transformed-rect measurement.
+ *     Retime the sequence here. Every timing number is in the LINES, CUES,
+ *     PHASES, LOG and PROGRESS tables at the top of the engine. To watch it
+ *     frame by frame, run in the browser console on the hub:
+ *         TermuxSplash.replay({ speed: 0.25 })
+ *     The standalone harness this began as (scratchpad/load-screen-idea/,
+ *     outside this repository) predates the 1.2.0 choreography, the Fire
+ *     Watch palette and the frame() fix; re-porting from it reverts all
+ *     three.
  *
  *     After re-exporting the artwork, check NODES and LINES: a renamed id
  *     drops that element from the choreography without throwing, so a clean
@@ -202,88 +225,118 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
   if (skipRun) { host.hidden = true; }
 
   /* ---------------------------------------------------------------- map
-     The only place artwork element ids appear. Re-syncing the SVG means
-     checking this table, nothing else.
+     Artwork element ids appear in two places: this table and LINES below
+     for the nodes and the session, and wireArtwork() for the field, the
+     orbits, the terminal chassis, the wires and their end dots (g24), the
+     foreground group and #title. Re-syncing the SVG means checking both.
 
      `hue` is the colour of the trace, spark and arrival ring for that node,
      and it is the colour of the logo the trace lands on — so these eight
      values are a copy of fills in global-assets/termux_linux_elements.svg
      (itself drawn in the Fire Watch terminal palette). They are literals
      because the engine writes them as SVG presentation attributes. Recolour
-     the artwork and these move with it.                                 */
+     the artwork and these move with it.
+
+     NODES is in clockwise order from the top, and that order is the
+     choreography: the traces fire in it and the synchronizing lap meets the
+     chips in it. `log` is the boot-log line printed as that node lands.   */
   var NODES = [
     { key:'linux',    group:'g28',            chip:'tux-chip',          label:'text42', wire:'path10', dot:[640,176],  hue:'#d4b15c', name:'linux kernel'   },
-    { key:'ubuntu',   group:'ubuntu',         chip:'ubuntu-chip',       label:'text54', wire:'path14', dot:[918,214],  hue:'#e8dfcc', name:'ubuntu rootfs'  },
-    { key:'sqlite',   group:'database',       chip:'sqlite-chip',       label:'text50', wire:'path13', dot:[1020,416], hue:'#e8c878', name:'sqlite3'        },
+    { key:'ubuntu',   group:'ubuntu',         chip:'ubuntu-chip',       label:'text54', wire:'path14', dot:[918,214],  hue:'#e8dfcc', name:'ubuntu rootfs',  log:'proot-distro: ubuntu rootfs detected' },
+    { key:'sqlite',   group:'database',       chip:'sqlite-chip',       label:'text50', wire:'path13', dot:[1020,416], hue:'#e8c878', name:'sqlite3',        log:'sqlite3 3.46 \u00b7 journal=wal' },
     { key:'bash',     group:'bash-shell',     chip:'bash-chip',         label:'text70', wire:'path17', dot:[918,618],  hue:'#5fb573', name:'bash 5.2'       },
     { key:'script',   group:'script-braces',  chip:'shell-script-chip', label:'text45', wire:'path11', dot:[640,656],  hue:'#7fb6e0', name:'shell scripts'  },
-    { key:'git',      group:'git',            chip:'git-chip',          label:'text66', wire:'path16', dot:[362,618],  hue:'#cc6449', name:'git 2.49'       },
+    { key:'git',      group:'git',            chip:'git-chip',          label:'text66', wire:'path16', dot:[362,618],  hue:'#cc6449', name:'git 2.49',       log:'git 2.49 \u00b7 credential helper up' },
     { key:'android',  group:'android',        chip:'android-chip',      label:'text49', wire:'path12', dot:[260,416],  hue:'#5fb573', name:'android bridge' },
     { key:'dotfiles', group:'dotfiles',       chip:'dor-chip',          label:'text62', wire:'path15', dot:[362,214],  hue:'#b5ac99', name:'dotfiles'       }
   ];
 
+  /* The session, one line at a time, the way a terminal draws it. `at` is
+     when a line appears. A command shows its prompt and the cursor at `at`,
+     waits a beat, types from `type` for `dur` seconds, and the cursor leaves
+     as Enter is pressed. Output prints whole, so it has no duration.      */
   var LINES = [
-    { id:'pkg-update',      kind:'cmd', at:1.80, dur:0.80 },
-    { id:'aarch64-package', kind:'out', at:2.66, dur:0.30 },
-    { id:'up-to-date',      kind:'out', at:2.98, dur:0.26 },
-    { id:'pip-install',     kind:'cmd', at:3.26, dur:0.55 },
-    { id:'rich-14.0',       kind:'out', at:3.87, dur:0.30 },
-    { id:'ssh',             kind:'cmd', at:4.19, dur:0.60 },
-    { id:'forge',           kind:'out', at:4.85, dur:0.32 },
-    { id:'prompt',          kind:'out', at:5.20, dur:0.20 }
+    { id:'pkg-update',      kind:'cmd', at:1.30, type:1.48, dur:0.62 },
+    { id:'aarch64-package', kind:'out', at:2.26 },
+    { id:'up-to-date',      kind:'out', at:2.40 },
+    { id:'pip-install',     kind:'cmd', at:2.56, type:2.70, dur:0.38 },
+    { id:'rich-14.0',       kind:'out', at:3.22 },
+    { id:'ssh',             kind:'cmd', at:3.38, type:3.52, dur:0.46 },
+    { id:'forge',           kind:'out', at:4.16 },
+    { id:'prompt',          kind:'out', at:4.32 }
   ];
 
-  /* Master cue sheet, in timeline seconds at speed 1. */
+  /* Master cue sheet, in timeline seconds at speed 1.
+
+     Lights that run along a path (the traces and the lap) are dashes in
+     pathLength units of 100. Each one's leading edge starts two units before
+     the path and finishes two units past the far end of its own length, so
+     no round cap is ever left showing before or after its run. The leading
+     edge moves at constant speed, which is what lets the moments below be
+     computed instead of guessed: a chip mounts when its trace's edge reaches
+     the node, and the sync ring fires when the lap's edge reaches home.  */
   var CUES = {
-    field:      0.30,
-    orbit:      0.50,
-    orbitDash:  0.88,
-    shell:      1.05,
-    shellBits:  1.58,
-    chrome:     5.30,
-    cursor:     5.45,
-    bus:        5.28,
-    traceAt:    5.45,
-    traceStep:  0.16,
-    traceDur:   0.55,
-    mountLead:  0.86,   /* chip fires at traceDur * mountLead */
-    sync:       7.05,
-    ready:      7.55,
-    outro:      8.15
+    field:      0.20,
+    orbit:      0.35,
+    orbitDash:  0.70,
+    shell:      0.80,
+    shellBits:  1.10,
+    chrome:     1.20,   /* the window's divider and footer arrive with it */
+    cursor:     4.32,   /* the final prompt's own blinking cursor         */
+    bus:        4.45,
+    traceAt:    4.55,
+    traceStep:  0.12,
+    traceDur:   0.42,
+    traceLen:   16,
+    lapAt:      5.95,
+    lapDur:     1.10,
+    lapHead:    3,
+    lapTail:    14,
+    ready:      7.30,
+    outro:      7.95    /* about a second on the finished constellation */
   };
+  var EDGE0 = -2;   /* where every leading edge starts: just off the path */
+  function edgeEnd(len) { return 100 + len + 2; }
+  function edgeTime(at, dur, len, f) {
+    return at + dur * (f - EDGE0) / (edgeEnd(len) - EDGE0);
+  }
+  /* The lap's edge returns to the top chip: synchronized. */
+  CUES.sync = edgeTime(CUES.lapAt, CUES.lapDur, CUES.lapTail, 100);
 
   var PHASES = [
     [0.00, 'cold start'],
-    [0.30, 'field wake'],
-    [1.05, 'mounting shell'],
-    [1.80, 'session bootstrap'],
-    [5.28, 'energizing bus'],
-    [5.92, 'mounting nodes'],
-    [7.05, 'synchronizing'],
-    [7.55, 'ready']
+    [0.20, 'field wake'],
+    [0.80, 'mounting shell'],
+    [1.30, 'session bootstrap'],
+    [4.45, 'energizing bus'],
+    [4.55, 'mounting nodes'],
+    [5.95, 'synchronizing'],
+    [7.30, 'ready']
   ];
 
+  /* A time is seconds, or the name of a cue. Nodes add their own lines (the
+     `log` field above) at the moment they land.                          */
   var LOG = [
-    [0.05, 'termux-boot: cold start',              'ok'  ],
-    [0.42, 'kernel aarch64 \u00b7 page size 4K',   'ok'  ],
-    [0.90, 'mount /data/data/com.termux/files',    'ok'  ],
-    [1.25, 'linker64: bionic symbols resolved',    'ok'  ],
-    [1.70, '$PREFIX/bin registered on PATH',       'ok'  ],
-    [2.10, 'login shell: bash 5.2',                'ok'  ],
-    [2.75, 'apt: reading package lists',           'info'],
-    [3.30, 'python 3.12 \u00b7 pip 25.1',          'ok'  ],
-    [3.95, 'venv "working env" attached',          'ok'  ],
-    [4.35, 'openssh 9.9 \u00b7 known_hosts ok',    'ok'  ],
-    [4.95, 'proot-distro: ubuntu rootfs detected', 'ok'  ],
-    [5.35, 'node bus energized',                   'info'],
-    [6.10, 'sqlite3 3.46 \u00b7 journal=wal',      'ok'  ],
-    [6.60, 'git 2.49 \u00b7 credential helper up', 'ok'  ],
-    [7.05, 'constellation synchronized 8/8',       'ok'  ],
-    [7.60, 'handoff \u2192 course runtime',        'ok'  ]
+    [0.05,    'termux-boot: cold start',              'ok'  ],
+    [0.30,    'kernel aarch64 \u00b7 page size 4K',   'ok'  ],
+    [0.80,    'mount /data/data/com.termux/files',    'ok'  ],
+    [1.00,    'linker64: bionic symbols resolved',    'ok'  ],
+    [1.15,    '$PREFIX/bin registered on PATH',       'ok'  ],
+    [1.30,    'login shell: bash 5.2',                'ok'  ],
+    [2.26,    'apt: reading package lists',           'info'],
+    [2.56,    'python 3.12 \u00b7 pip 25.1',          'ok'  ],
+    [3.22,    'venv "working env" attached',          'ok'  ],
+    [3.98,    'openssh 9.9 \u00b7 known_hosts ok',    'ok'  ],
+    ['bus',   'node bus energized',                   'info'],
+    ['sync',  'constellation synchronized 8/8',       'ok'  ],
+    ['ready', 'handoff \u2192 course runtime',        'ok'  ]
   ];
 
-  /* Scripted progress curve: [timeline seconds, percent]. */
-  var PROGRESS = [[0,0],[0.5,4],[1.05,10],[1.8,17],[5.28,58],[7.04,90],[7.55,97],[8.15,100]];
+  /* Scripted progress curve: [time, percent]. The rail draws this figure. */
+  var PROGRESS = [[0,0],[0.80,6],[1.30,12],[4.32,55],[5.75,88],['sync',97],['ready',100]];
+
+  function cueTime(v) { return typeof v === 'string' ? CUES[v] : v; }
+  PROGRESS = PROGRESS.map(function (p) { return [cueTime(p[0]), p[1]]; });
 
   /* Responsive framings: pick the first whose min aspect ratio fits. */
   var FRAMES = [
@@ -330,11 +383,21 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
 
   /* Delay/duration helpers - CSS divides its own durations by --tx-speed,
      so JS-supplied times are pre-scaled here to stay in the same clock. */
-  function setDelay(el, seconds) {
-    el.style.setProperty('--tx-d', (seconds / S.speed).toFixed(4) + 's');
+  function setTime(el, prop, seconds) {
+    el.style.setProperty(prop, (seconds / S.speed).toFixed(4) + 's');
   }
-  function setDur(el, seconds) {
-    el.style.setProperty('--tx-dur', (seconds / S.speed).toFixed(4) + 's');
+  function setDelay(el, seconds) { setTime(el, '--tx-d', seconds); }
+  function setDur(el, seconds) { setTime(el, '--tx-dur', seconds); }
+
+  /* A light that runs along a path: a dash `len` long (pathLength units)
+     whose leading edge travels from EDGE0 to edgeEnd(len). splash.css runs
+     stroke-dashoffset from --tx-o0 to --tx-o1; the gap is longer than any
+     run, so the pattern never repeats a second dash onto the path.       */
+  function runner(el, len) {
+    el.setAttribute('pathLength', '100');
+    el.style.strokeDasharray = len + ' 400';
+    el.style.setProperty('--tx-o0', String(len - EDGE0));
+    el.style.setProperty('--tx-o1', String(len - edgeEnd(len)));
   }
 
   function ellipseLength(el) {
@@ -371,17 +434,23 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     return defs;
   }
 
-  /* Terminal line reveal: one primitive for every line. A clip rect over
-     the line's own bounding box scales from p0 to 1 in character steps.
-     Command lines set p0 at the end of the "~ $" prompt so the prompt is
-     present from the start and only the command types.                  */
-  function wireLine(svg, defs, spec, index) {
+  /* Terminal line reveal. Every line is absent until `at`, then present
+     (.tx-line). Output lines need nothing more: a terminal prints a line
+     whole. A command line also gets a clip rect over its own bounding box
+     that scales from p0 to 1 in character steps, with p0 at the end of the
+     "~ $" prompt, so the prompt arrives at `at` and only the command types,
+     and a cursor that appears with the prompt, travels with the typing and
+     leaves when Enter is pressed.                                        */
+  function wireLine(defs, spec, index) {
     var text = byId(spec.id);
     if (!text) { return null; }
+    text.classList.add('tx-line');
+    setDelay(text, spec.at);
+    if (spec.kind !== 'cmd') { return text; }
 
     var box;
-    try { box = text.getBBox(); } catch (e) { return null; }
-    if (!box || !box.width) { return null; }
+    try { box = text.getBBox(); } catch (e) { return text; }
+    if (!box || !box.width) { return text; }
 
     var pad = 3;
     var x = box.x - pad, w = box.width + pad * 2;
@@ -400,37 +469,36 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
 
     /* Where does the typed portion begin? */
     var splitX = x, steps = (text.textContent || '').length;
-    if (spec.kind === 'cmd') {
-      var first = text.querySelector('tspan');
-      var promptLen = first ? (first.textContent || '').length : 0;
-      try {
-        splitX = text.getStartPositionOfChar(promptLen).x;
-        steps = Math.max(1, (text.textContent || '').length - promptLen);
-      } catch (e2) {
-        splitX = x; steps = Math.max(1, (text.textContent || '').length);
-      }
+    var first = text.querySelector('tspan');
+    var promptLen = first ? (first.textContent || '').length : 0;
+    try {
+      splitX = text.getStartPositionOfChar(promptLen).x;
+      steps = Math.max(1, (text.textContent || '').length - promptLen);
+    } catch (e2) {
+      splitX = x; steps = Math.max(1, (text.textContent || '').length);
     }
 
     rect.style.setProperty('--tx-p0', ((splitX - x) / w).toFixed(4));
     rect.style.setProperty('--tx-steps', String(clamp(steps, 1, 200)));
     setDur(rect, spec.dur);
-    setDelay(rect, spec.at);
+    setDelay(rect, spec.type);
 
-    /* Typing caret, command lines only. */
-    if (spec.kind === 'cmd') {
-      var caret = svgEl('rect');
-      caret.setAttribute('class', 'tx-caret');
-      caret.setAttribute('x', splitX);
-      caret.setAttribute('y', (y + 3).toFixed(2));
-      caret.setAttribute('width', '8.5');
-      caret.setAttribute('height', Math.max(12, h - 8).toFixed(2));
-      caret.style.setProperty('--tx-x0', '0px');
-      caret.style.setProperty('--tx-x1', ((x + w - pad) - splitX).toFixed(2) + 'px');
-      caret.style.setProperty('--tx-steps', String(clamp(steps, 1, 200)));
-      setDur(caret, spec.dur);
-      setDelay(caret, spec.at);
-      S.fx.appendChild(caret);
-    }
+    /* The cursor: shown with the prompt (--tx-d0), carried along by the
+       typing (--tx-d), gone on Enter (--tx-d1).                          */
+    var caret = svgEl('rect');
+    caret.setAttribute('class', 'tx-caret');
+    caret.setAttribute('x', splitX);
+    caret.setAttribute('y', (y + 3).toFixed(2));
+    caret.setAttribute('width', '8.5');
+    caret.setAttribute('height', Math.max(12, h - 8).toFixed(2));
+    caret.style.setProperty('--tx-x0', '0px');
+    caret.style.setProperty('--tx-x1', ((x + w - pad) - splitX).toFixed(2) + 'px');
+    caret.style.setProperty('--tx-steps', String(clamp(steps, 1, 200)));
+    setDur(caret, spec.dur);
+    setTime(caret, '--tx-d0', spec.at);
+    setDelay(caret, spec.type);
+    setTime(caret, '--tx-d1', spec.type + spec.dur);
+    S.fx.appendChild(caret);
     return text;
   }
 
@@ -459,6 +527,10 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     if (bg) { bg.classList.add('tx-bg'); setDelay(bg, CUES.field); }
     var tex = byId('background-texture');
     if (tex) { tex.classList.add('tx-grid-tex'); setDelay(tex, CUES.field + 0.12); }
+    /* The "LINUX · TERMUX · ANDROID" line along the foot of the drawing.
+       Looked up inside the drawing: #title is a generic id. */
+    var title = svg.querySelector('#title');
+    if (title) { title.classList.add('tx-bg'); setDelay(title, CUES.field + 0.3); }
 
     var orbit = byId('ellipse9');
     if (orbit) {
@@ -471,24 +543,14 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     var dashed = byId('ellipse10');
     if (dashed) { dashed.classList.add('tx-orbit-dashed'); setDelay(dashed, CUES.orbitDash); }
 
-    /* Comet arcs riding the outer orbit. */
-    if (dashed) {
-      var cl = ellipseLength(dashed);
-      ['tx-comet-head', 'tx-comet-tail'].forEach(function (variant, i) {
-        var c = svgEl('ellipse');
-        c.setAttribute('cx', dashed.getAttribute('cx') || 640);
-        c.setAttribute('cy', dashed.getAttribute('cy') || 416);
-        c.setAttribute('rx', dashed.getAttribute('rx') || 520);
-        c.setAttribute('ry', dashed.getAttribute('ry') || 356);
-        c.setAttribute('class', 'tx-comet ' + variant);
-        var seg = i === 0 ? cl * 0.035 : cl * 0.11;
-        c.style.strokeDasharray = seg.toFixed(2) + ' ' + (cl - seg).toFixed(2);
-        c.style.setProperty('--tx-len', cl.toFixed(2));
-        c.style.setProperty('--tx-lenneg', '-' + cl.toFixed(2));
-        setDelay(c, CUES.orbitDash + (i === 0 ? 0.25 : 0.1));
-        fx.insertBefore(c, fx.firstChild);
-      });
-    }
+    /* Underlay - added geometry that must pass BENEATH the chips. It sits
+       directly before the artwork's foreground group, so it draws over the
+       field and the orbit and under the terminal and the chips. */
+    var under = svgEl('g');
+    under.setAttribute('id', 'tx-under');
+    var fore = svg.querySelector('#foreground-elements');
+    if (fore && fore.parentNode) { fore.parentNode.insertBefore(under, fore); }
+    else { svg.insertBefore(under, fx); }
 
     /* --- terminal chassis ----------------------------------------- */
     var term = byId('terminal-area');
@@ -500,31 +562,34 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     });
     ['terminal-divider', 'metadata'].forEach(function (id, i) {
       var el = byId(id);
-      if (el) { el.classList.add('tx-term-bits'); setDelay(el, CUES.chrome + i * 0.12); }
+      if (el) { el.classList.add('tx-term-bits'); setDelay(el, CUES.chrome + i * 0.08); }
     });
 
     /* --- session lines -------------------------------------------- */
-    LINES.forEach(function (spec, i) { wireLine(svg, defs, spec, i); });
+    LINES.forEach(function (spec, i) { wireLine(defs, spec, i); });
 
     var cursor = byId('cursor-indicator');
     if (cursor) { cursor.classList.add('tx-cursor'); }
 
-    /* --- connector wires ------------------------------------------ */
+    /* --- connector wires, and the dots at their node ends ----------- */
     var wires = byId('indicator-dahses-dots');
     if (wires) { wires.classList.add('tx-wire'); setDelay(wires, CUES.bus); }
+    var ends = byId('g24');
+    if (ends) { ends.classList.add('tx-wire'); setDelay(ends, CUES.bus); }
 
     /* --- per-node traces, sparks, rings, chips, labels ------------- */
     NODES.forEach(function (n, i) {
       var at = CUES.traceAt + i * CUES.traceStep;
-      var land = at + CUES.traceDur * CUES.mountLead;
+      /* the chip mounts as the trace's leading edge reaches the node */
+      var land = edgeTime(at, CUES.traceDur, CUES.traceLen, 100);
 
       var wire = byId(n.wire);
       if (wire) {
         var tr = svgEl('path');
         tr.setAttribute('d', wire.getAttribute('d'));
-        tr.setAttribute('pathLength', '100');
         tr.setAttribute('class', 'tx-trace');
         tr.setAttribute('stroke', n.hue);
+        runner(tr, CUES.traceLen);
         setDur(tr, CUES.traceDur);
         setDelay(tr, at);
         fx.appendChild(tr);
@@ -547,11 +612,6 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
       setDelay(ring, land);
       fx.appendChild(ring);
 
-      var group = byId(n.group);
-      if (group) {
-        group.classList.add('tx-node');
-        group.style.setProperty('--tx-d2', (1 + i * 0.42).toFixed(2) + 's');
-      }
       var chip = byId(n.chip);
       if (chip) { chip.classList.add('tx-chip'); setDelay(chip, land); }
       var label = byId(n.label);
@@ -559,6 +619,9 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
 
       n._mountAt = land;
     });
+
+    /* --- the synchronizing lap ------------------------------------ */
+    wireLap(under, fx, orbit);
 
     /* --- synchronization pulse ------------------------------------ */
     var sync = svgEl('ellipse');
@@ -569,6 +632,81 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     fx.appendChild(sync);
 
     frame();
+  }
+
+  /* One lap of the ring, clockwise from the top chip and back: a short
+     bright head with a fainter tail behind it, beneath the chips. The chips
+     sit ON this ellipse, so the light passes under each one in NODES order,
+     and each chip's frame flares (a halo, above the chip) at the moment the
+     leading edge reaches its centre. The top chip flares when the lap
+     returns to it, which is the moment the sync ring fires. */
+  function wireLap(under, fx, orbit) {
+    var cx = num(orbit && orbit.getAttribute('cx'), 640);
+    var cy = num(orbit && orbit.getAttribute('cy'), 416);
+    var rx = num(orbit && orbit.getAttribute('rx'), 440);
+    var ry = num(orbit && orbit.getAttribute('ry'), 300);
+    /* Two half-arcs from the top, sweep-flag 1: clockwise on screen. */
+    var d = 'M ' + cx + ' ' + (cy - ry) +
+            ' A ' + rx + ' ' + ry + ' 0 0 1 ' + cx + ' ' + (cy + ry) +
+            ' A ' + rx + ' ' + ry + ' 0 0 1 ' + cx + ' ' + (cy - ry);
+
+    var parts = [['tx-lap-tail', CUES.lapTail], ['tx-lap-head', CUES.lapHead]];
+    var probe = null;
+    parts.forEach(function (p) {
+      var el = svgEl('path');
+      el.setAttribute('d', d);
+      el.setAttribute('class', 'tx-lap ' + p[0]);
+      /* Both dashes share one leading edge, so the tail stays attached:
+         each runs its edge from EDGE0 to past the end of the LONGER one. */
+      el.setAttribute('pathLength', '100');
+      el.style.strokeDasharray = p[1] + ' 400';
+      el.style.setProperty('--tx-o0', String(p[1] - EDGE0));
+      el.style.setProperty('--tx-o1', String(p[1] - edgeEnd(CUES.lapTail)));
+      setDur(el, CUES.lapDur);
+      setDelay(el, CUES.lapAt);
+      under.appendChild(el);
+      probe = el;
+    });
+
+    /* Where along the lap is each chip? Sample the path once and take the
+       nearest point to each chip's centre. */
+    var total = 0;
+    try { total = probe.getTotalLength(); } catch (e) { total = 0; }
+    var samples = [];
+    var N = 360;
+    for (var s = 0; total && s <= N; s++) {
+      try { samples.push(probe.getPointAtLength(total * s / N)); }
+      catch (e2) { samples = []; break; }
+    }
+
+    NODES.forEach(function (n) {
+      var chip = byId(n.chip);
+      var plate = chip && chip.querySelector('rect');
+      if (!plate || !samples.length) { return; }
+      var b;
+      try { b = plate.getBBox(); } catch (e3) { return; }
+      var mx = b.x + b.width / 2, my = b.y + b.height / 2;
+      var best = 0, bestD = Infinity;
+      for (var k = 0; k < samples.length; k++) {
+        var dx = samples[k].x - mx, dy = samples[k].y - my;
+        var dd = dx * dx + dy * dy;
+        if (dd < bestD) { bestD = dd; best = k; }
+      }
+      var f = 100 * best / N;
+      if (f < 2) { f = 100; }   /* the top chip is met on the way home */
+
+      var pad = 4;
+      var halo = svgEl('rect');
+      halo.setAttribute('x', (b.x - pad).toFixed(2));
+      halo.setAttribute('y', (b.y - pad).toFixed(2));
+      halo.setAttribute('width', (b.width + pad * 2).toFixed(2));
+      halo.setAttribute('height', (b.height + pad * 2).toFixed(2));
+      halo.setAttribute('rx', String(num(plate.getAttribute('rx'), 18) + pad));
+      halo.setAttribute('stroke', n.hue);
+      halo.setAttribute('class', 'tx-halo');
+      setDelay(halo, edgeTime(CUES.lapAt, CUES.lapDur, CUES.lapTail, f));
+      fx.appendChild(halo);
+    });
   }
 
   /* Choose the viewBox crop that suits the stage's aspect ratio, then seat
@@ -647,19 +785,35 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     emit('phase', { phase: text });
   }
 
+  /* The rail draws the same figure the percentage shows: --tx-fill is how
+     many of its segments are full, fractions included, and splash.css fills
+     each segment from it. A full segment also lights (data-on).          */
   function paintProgress(pct) {
     pct = clamp(pct, 0, 100);
     if (Math.round(pct) !== S.shownPct) {
       S.shownPct = Math.round(pct);
       S.pctEl.textContent = S.shownPct;
       S.rail.setAttribute('aria-valuenow', S.shownPct);
+      var fill = S.shownPct / 100 * S.segs.length;
+      S.rail.style.setProperty('--tx-fill', fill.toFixed(3));
+      for (var i = 0; i < S.segs.length; i++) {
+        var on = fill >= i + 1 - 1e-6 ? '1' : '0';
+        if (S.segs[i].getAttribute('data-on') !== on) { S.segs[i].setAttribute('data-on', on); }
+      }
       emit('progress', { value: pct / 100 });
     }
   }
 
-  function lightSegment(i) {
-    var seg = S.segs[i];
-    if (seg && seg.getAttribute('data-on') !== '1') { seg.setAttribute('data-on', '1'); }
+  /* The boot log's schedule: the fixed LOG lines plus each node's own line
+     at the moment it lands, in time order. Rebuilt on every boot, because
+     the landing times come from wireArtwork. */
+  function buildLog() {
+    var q = LOG.map(function (e) { return [cueTime(e[0]), e[1], e[2]]; });
+    NODES.forEach(function (n) {
+      if (n.log && isFinite(n._mountAt)) { q.push([n._mountAt, n.log, 'ok']); }
+    });
+    q.sort(function (a, b) { return a[0] - b[0]; });
+    return q;
   }
 
   /* ======================================================= sequencing = */
@@ -673,8 +827,9 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     var t = S.t;
 
     /* Fail-safe on the same pause-adjusted clock, so a backgrounded tab
-       cannot trip it while the sequence is frozen. */
-    if (!S.completing && realMs > S.opts.failsafe) {
+       cannot trip it while the sequence is frozen. A slowed replay gets
+       proportionally longer; it would otherwise be cut off mid-sequence. */
+    if (!S.completing && realMs > S.opts.failsafe * Math.max(1, 1 / S.speed)) {
       pushLog('fail-safe timeout \u00b7 handing off', 'warn');
       skip();
       return;
@@ -686,15 +841,10 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     }
 
     /* boot log */
-    while (S.logIndex < LOG.length && t >= LOG[S.logIndex][0]) {
-      var entry = LOG[S.logIndex];
+    while (S.logIndex < S.logQueue.length && t >= S.logQueue[S.logIndex][0]) {
+      var entry = S.logQueue[S.logIndex];
       pushLog(entry[1], entry[2], entry[0]);
       S.logIndex++;
-    }
-
-    /* rail segments follow node mounts */
-    for (var i = 0; i < NODES.length; i++) {
-      if (t >= NODES[i]._mountAt) { lightSegment(i); }
     }
 
     /* cursor becomes visible once the prompt line lands */
@@ -703,7 +853,7 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
       S.root.classList.add('tx-cursor-on');
     }
 
-    /* idle breathing once the constellation is up */
+    /* the constellation is up: the header beacon pulses until ready */
     if (!S.live && t >= CUES.sync) {
       S.live = true;
       S.root.classList.add('tx-live');
@@ -736,7 +886,6 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     if (S.done) { return; }
     S.done = true;
     if (S.raf) { cancelAnimationFrame(S.raf); }
-    for (var i = 0; i < NODES.length; i++) { lightSegment(i); }
     paintProgress(100);
     markReady();
 
@@ -780,8 +929,9 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     S.root.classList.add('tx-static');
     S.completing = true;
     S.t = CUES.ready;
-    while (S.logIndex < LOG.length) {
-      pushLog(LOG[S.logIndex][1], LOG[S.logIndex][2], LOG[S.logIndex][0]);
+    while (S.logIndex < S.logQueue.length) {
+      var e = S.logQueue[S.logIndex];
+      pushLog(e[1], e[2], e[0]);
       S.logIndex++;
     }
     S.root.classList.add('tx-cursor-on');
@@ -840,7 +990,7 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     S = {
       root: root, opts: opts, speed: opts.speed,
       t: 0, t0: performance.now(), pausedFor: 0, pausedAt: 0,
-      logIndex: 0, shownPct: -1, external: 0,
+      logIndex: 0, logQueue: [], shownPct: -1, external: 0,
       ready: false, done: false, completing: false,
       paused: false, cursorOn: false, live: false,
       phaseText: '', frameBox: '',
@@ -860,21 +1010,22 @@ const svg = rawSvg.slice(Math.max(0, rawSvg.indexOf('<svg')));
     if (opts.title) { root.querySelector('[data-tx-title]').textContent = opts.title; }
     if (opts.subtitle) { root.querySelector('[data-tx-subtitle]').textContent = opts.subtitle; }
 
-    /* rail segments, one per constellation node */
+    /* rail segments: eight, one per node, filled in order by the figure */
     S.rail.textContent = '';
-    NODES.forEach(function (n) {
+    for (var i = 0; i < NODES.length; i++) {
       var seg = document.createElement('span');
       seg.className = 'tx-seg';
       seg.setAttribute('data-on', '0');
-      seg.title = n.name;
+      seg.style.setProperty('--i', String(i));
       seg.appendChild(document.createElement('i'));
       S.rail.appendChild(seg);
       S.segs.push(seg);
-    });
+    }
 
     document.documentElement.classList.add('tx-locked');
 
     wireArtwork();
+    S.logQueue = buildLog();
     if (!opts.motion) { root.classList.add('tx-static'); }
 
     /* controls */
