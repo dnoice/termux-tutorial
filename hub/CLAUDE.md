@@ -1,18 +1,23 @@
 <!--
 ✒ Metadata
-    - Title: Series Hub Working Notes (Termux Tutorial Edition - v1.2)
+    - Title: Series Hub Working Notes (Termux Tutorial Edition - v1.3)
     - File Name: CLAUDE.md
     - Relative Path: hub/CLAUDE.md
     - Artifact Type: docs
-    - Version: 1.2.0
-    - Date: 12/06/2026
-    - Update: Sunday, December 06, 2026
+    - Version: 1.3.0
+    - Date: 12/07/2026
+    - Update: Monday, December 07, 2026
     - Author: Dennis 'dendogg' Smaltz
-    - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
-      commit trailer)
+    - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
 
 ✒ Changelog:
+    - 1.3.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — The boot
+      splash section follows the 1.2.0 choreography: the sequence is retimed
+      in the component, not the harness, which now predates it; where the
+      artwork ids live; and three rules the rework found broken (invisible
+      first keyframes, no inherited property in the final-state block,
+      linear dash runners). `npm run check` is down to zero hints.
     - 1.2.0 (12/06/2026) [dendogg + Anthropic - Claude Code] — Records the
       footer colophon Dennis asked for (Colophon.astro, one copy for both
       pages) and closes two known issues that were no longer true: the
@@ -334,11 +339,22 @@ key made it true.
 project that renders one** — the courses each still carry an unmounted copy of
 the older component, deliberately, so a per-course splash stays a mount away.
 
-It began as a port of a standalone review harness that lives outside the repo at
-`scratchpad/load-screen-idea/`, with its own `SPLASH_INTEGRATION.md` covering
-the full cue sheet, public API and event contract. **Retime the sequence
-there**, diff, then re-port — but it is no longer a verbatim copy, and three
-things must survive a re-port (2026-12-05):
+It plays one story in four acts, each caused by the one before: the screen
+powers on, a shell session runs one prompt at a time, the terminal fires a
+trace to each of the eight chips clockwise from the top, and one lap of the
+ring passes beneath every chip, flaring its frame, before the sync ring breathes
+out and the screen holds still. About eight seconds; every timing number is in
+the `LINES`, `CUES`, `PHASES`, `LOG` and `PROGRESS` tables at the top of the
+engine.
+
+**Retime it in the component.** It began as a port of a standalone review
+harness outside the repo at `scratchpad/load-screen-idea/`, with its own
+`SPLASH_INTEGRATION.md` (public API and event contract). The harness predates
+the 12/07/2026 choreography, and re-porting from it would undo that and the
+three fixes below. To review a change frame by frame, run
+`TermuxSplash.replay({ speed: 0.25 })` in the browser console on the hub;
+`TermuxSplash.pause()` freezes it. Three things the component has that the
+harness does not (2026-12-05):
 
 - **The palette is Fire Watch, not the harness's.** `splash.css` takes every
   colour, face and size from `_tokens.css` through its local `--tx-*` block:
@@ -358,18 +374,35 @@ The once-per-session gate (`sessionStorage` `tmx:splash-seen`, the key the
 settings dialog's replay button clears) lives at the top of the engine; the
 first port had dropped it and the splash played on every return to the hub.
 
-Four things about it that are easy to break:
+Things about it that are easy to break:
 
 - **The engine binds artwork by element id and mutates nothing.** The component
   it replaced rewrote the SVG with regex at build time to inject class names.
   That is a bad bet against a hand-authored Inkscape file — attributes sit on
-  their own lines, so a re-export can silently stop matching. If you re-export
-  the artwork, check the `NODES` and `LINES` tables at the top of the script:
-  a renamed id drops that element from the choreography **without throwing**, so
-  a clean console is not proof. Watch for a chip that never mounts.
+  their own lines, so a re-export can silently stop matching. Everything the
+  engine adds lives in two groups of its own, `#tx-under` (beneath the chips)
+  and `#tx-fx` (above them). If you re-export the artwork, check the ids in the
+  `NODES` and `LINES` tables **and** the ones `wireArtwork()` names (field,
+  orbits, terminal chassis, wires, their end dots in `g24`,
+  `#foreground-elements`, `#title`): a renamed id drops that element from the
+  choreography **without throwing**, so a clean console is not proof. An
+  element nothing animates simply sits on screen from the first frame; `g24`
+  did, until 12/07/2026.
 - **CSS owns HOW, the script owns WHEN.** Every `animation-delay` is supplied by
   the engine as `--tx-d`, pre-divided by the speed multiplier. Adding a delay in
   `splash.css` desynchronises the two clocks.
+- **Every entrance starts from an invisible first keyframe.** Animations fill
+  `both`, so the first keyframe is held through the delay. A visible one parks
+  the element on screen until its cue: the cursors, the traces' first dashes
+  and the arrival rings all sat on the empty stage that way until 12/07/2026.
+- **The final-state block (`.tx-static`) must not set an inherited property.**
+  It set `letter-spacing: 3px`, meant for the labels; `.tx-stage` passed it to
+  every terminal line, which widened past its clip and was cut off mid-word on
+  every skip and for every reduced-motion visitor.
+- **The traces and the lap run at constant speed, deliberately.** They are dash
+  runners (`runner()`, `tx-run`, `linear`), and the engine computes from that
+  speed the moment each chip mounts, each halo flares and the sync ring fires.
+  An easing curve there puts every one of those moments in the wrong place.
 - **The artwork brings ~160 element ids into the document.** `#title`,
   `#background`, `#panel`, `#dots`, `#prompt` and `#metadata` are the plausible
   collisions. None collides with the hub today — verified — but check before
@@ -589,10 +622,9 @@ and each keeps one paragraph so nobody reports it again.
 - `tsconfig.json` extends `astro/tsconfigs/strict` and adds only the React JSX
   options. `allowJs` comes from `astro/tsconfigs/base`, which is what lets
   `courses.ts` import `scripts/projects.mjs` and pick up its JSDoc types.
-- `npm run check` is currently green: **0 errors, 0 warnings, 1 hint over 15
-  files** (the hint is an unused `svg` parameter in `BootSplash.astro`'s
-  `wireLine`). CI runs it before the build, so a type error here fails the
-  pipeline for the whole monorepo.
+- `npm run check` is currently green: **0 errors, 0 warnings, 0 hints over 15
+  files** (12/07/2026). CI runs it before the build, so a type error here fails
+  the pipeline for the whole monorepo.
 - Licence: **BSD-3-Clause** — `package.json` line 6, and the full text in
   `hub/LICENSE`. Same as the root and all three courses.
 

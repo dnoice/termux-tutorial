@@ -1,19 +1,27 @@
 /*
  * ============================================================================
  * ✒ Metadata
- *     - Title: Boot Splash Styles (Termux Tutorial Edition - v1.1)
+ *     - Title: Boot Splash Styles (Termux Tutorial Edition - v1.2)
  *     - File Name: splash.css
  *     - Relative Path: hub/src/components/splash/splash.css
  *     - Artifact Type: stylesheet
- *     - Version: 1.1.0
- *     - Date: 12/05/2026
- *     - Update: Saturday, December 05, 2026
+ *     - Version: 1.2.0
+ *     - Date: 12/07/2026
+ *     - Update: Monday, December 07, 2026
  *     - Author: Dennis 'dendogg' Smaltz
- *     - A.I. Acknowledgement: Anthropic - Claude Code (model of record: see the
- *       commit trailer)
+ *     - A.I. Acknowledgement: Anthropic - Claude Opus 5.5
  *     - Signature: ︻デ═─── ✦ ✦ ✦ | Aim Twice, Shoot Once!
  *
  * ✒ Changelog:
+ *     - 1.2.0 (12/07/2026) [dendogg + Anthropic - Claude Opus 5.5] — The look
+ *       for BootSplash 1.2.0's choreography. Every first keyframe is now
+ *       invisible, so nothing is parked on screen before its cue; the caret
+ *       has a life of its own (shown, carried, gone). Comet and node-breathing
+ *       rules removed; the lap, chip halos and line reveal added; traces and
+ *       the lap share one dash runner. The rail fills from --tx-fill. The
+ *       final-state block no longer sets letter-spacing, which every element
+ *       inherited: on skip and under reduced motion it widened each terminal
+ *       line past its clip and cut it off mid-word.
  *     - 1.1.0 (12/05/2026) [dendogg + Anthropic - Claude Code] — Dennis saw the
  *       live site and ruled that the splash did not match the page it opens
  *       onto. Rebound every colour, face and size to Fire Watch tokens;
@@ -41,6 +49,9 @@
  *       practice terminals.
  *     - One clock: every animation-delay arrives from the engine as the tx-d
  *       custom property, already divided by the speed multiplier.
+ *     - Invisible first frames: every animation fills backwards, so its first
+ *       keyframe is what shows until its cue, and every entrance's first
+ *       keyframe is invisible. An element is absent until its moment.
  *     - Bezel and artwork share one measurement: the engine publishes the
  *       letterbox insets and the artwork is clipped to them.
  *     - Phone layouts: portrait, short landscape and 360px-wide viewports each
@@ -323,13 +334,17 @@ html.tx-locked, html.tx-locked body { overflow:hidden; }
   position:relative; overflow:hidden; border-radius:2px;
   background:var(--tx-well); box-shadow:inset 0 0 0 1px var(--tx-line);
 }
+/* Each segment fills from the rail's --tx-fill (how many segments are full,
+   fractions included, written by the engine with the percentage), so the
+   rail and the figure beside it can never disagree. --i is the segment's
+   index. The transition only smooths the engine's one-percent steps. */
 .tx-seg i {
   position:absolute; inset:0; display:block; border-radius:2px;
   background:linear-gradient(90deg, var(--tx-accent), var(--tx-accent-strong));
-  transform:scaleX(0); transform-origin:left center;
-  transition:transform calc(.42s / var(--tx-speed)) cubic-bezier(.2,.7,.3,1);
+  transform:scaleX(clamp(0, calc(var(--tx-fill, 0) - var(--i, 0)), 1));
+  transform-origin:left center;
+  transition:transform calc(.16s / var(--tx-speed)) linear;
 }
-.tx-seg[data-on="1"] i { transform:scaleX(1); }
 .tx-seg[data-on="1"] {
   box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--tx-accent) 42%, transparent),
              0 0 12px -2px color-mix(in srgb, var(--tx-accent) 45%, transparent);
@@ -385,17 +400,6 @@ html.tx-locked, html.tx-locked body { overflow:hidden; }
 #termux-splash .tx-orbit-dashed {
   animation: tx-fade calc(1.1s / var(--tx-speed)) ease var(--tx-d) both;
 }
-#termux-splash .tx-comet {
-  fill:none; stroke:var(--tx-glass-accent); stroke-width:2.4; stroke-linecap:round;
-  opacity:0;
-  animation:
-    tx-fade calc(.9s / var(--tx-speed)) ease var(--tx-d) both,
-    tx-comet calc(11s / var(--tx-speed)) linear var(--tx-d) infinite;
-}
-#termux-splash .tx-comet.tx-comet-tail {
-  stroke:var(--tx-glass-accent); stroke-width:1.2; stroke-opacity:.32; filter:none;
-}
-#termux-splash .tx-comet.tx-comet-head { filter:url(#tx-glow); }
 
 #termux-splash .tx-term {
   transform-box:fill-box; transform-origin:50% 96%;
@@ -404,12 +408,24 @@ html.tx-locked, html.tx-locked body { overflow:hidden; }
 #termux-splash .tx-term-bits {
   animation: tx-fade calc(.5s / var(--tx-speed)) ease var(--tx-d) both;
 }
+/* A session line is absent until its cue, then simply there: terminals
+   print a line whole. Commands type through their clip rect below. */
+#termux-splash .tx-line {
+  animation: tx-fade calc(.06s / var(--tx-speed)) linear var(--tx-d) both;
+}
+/* The cursor's three moments, each on its own property so no animation's
+   held frame can mask another's: it appears with the prompt (opacity, at
+   --tx-d0), rides the typing (transform, at --tx-d), and goes on Enter
+   (visibility, at --tx-d1). The two switches are steps(1, start), not
+   linear: a 1ms animation finishes at a progress of 0.9999999, and
+   visibility reads anything short of 1 as still visible, so a linear
+   tx-gone left every command's cursor behind after Enter. */
 #termux-splash .tx-caret {
   fill:var(--tx-glass-accent);
   animation:
+    tx-fade .001s steps(1, start) var(--tx-d0,0s) both,
     tx-caret-run var(--tx-dur,.6s) steps(var(--tx-steps,14), end) var(--tx-d,0s) both,
-    tx-caret-off calc(.2s / var(--tx-speed)) linear
-                 calc(var(--tx-d,0s) + var(--tx-dur,.6s)) both;
+    tx-gone .001s steps(1, start) var(--tx-d1,0s) both;
 }
 #termux-splash .tx-clip-rect {
   transform-box:fill-box; transform-origin:left center;
@@ -421,11 +437,26 @@ html.tx-locked, html.tx-locked body { overflow:hidden; }
 #termux-splash .tx-wire {
   animation: tx-fade calc(.7s / var(--tx-speed)) ease var(--tx-d) both;
 }
+/* Traces and the lap are dash runners: the engine sets the dash array and
+   the two offsets (--tx-o0/--tx-o1) so the dash starts and ends off the
+   path, and the leading edge moves at constant speed. Linear is
+   load-bearing: the engine computes each chip's moment from that speed. */
 #termux-splash .tx-trace {
   fill:none; stroke-linecap:round; stroke-width:3;
-  stroke-dasharray:16 84; stroke-dashoffset:100;
   filter:url(#tx-glow);
-  animation: tx-trace-run var(--tx-dur,.55s) cubic-bezier(.45,0,.25,1) var(--tx-d,0s) both;
+  animation: tx-run var(--tx-dur,.45s) linear var(--tx-d,0s) both;
+}
+#termux-splash .tx-lap {
+  fill:none; stroke:var(--tx-glass-accent); stroke-linecap:round;
+  animation: tx-run var(--tx-dur,1s) linear var(--tx-d,0s) both;
+}
+#termux-splash .tx-lap-head { stroke-width:2.6; filter:url(#tx-glow); }
+#termux-splash .tx-lap-tail { stroke-width:1.6; stroke-opacity:.4; }
+/* A chip's frame flares as the lap passes beneath it. */
+#termux-splash .tx-halo {
+  fill:none; stroke-width:1.6;
+  transform-box:fill-box; transform-origin:50% 50%;
+  animation: tx-halo calc(.7s / var(--tx-speed)) cubic-bezier(.2,.7,.3,1) var(--tx-d) both;
 }
 #termux-splash .tx-spark {
   transform-box:fill-box; transform-origin:50% 50%;
@@ -448,16 +479,16 @@ html.tx-locked, html.tx-locked body { overflow:hidden; }
   transform-box:fill-box; transform-origin:50% 50%;
   animation: tx-sync-pulse calc(1.5s / var(--tx-speed)) cubic-bezier(.15,.7,.25,1) var(--tx-d) both;
 }
-/* Idle: once the constellation is synchronized the whole node group
-   breathes. Applied to the group, not the chip, so it can never collide
-   with the chip's own mount animation in the shorthand.                */
-#termux-splash.tx-live .tx-node {
-  animation: tx-breathe calc(5.2s / var(--tx-speed)) ease-in-out var(--tx-d2,1s) infinite;
-}
+/* After the sync ring the screen holds still. The only motion left is the
+   final prompt's cursor blink and the header beacon. */
 
 /* ========================================================= keyframes == */
+/* Every entrance starts from an invisible first keyframe: with `both` it is
+   held through the delay, so a visible one parks the element on screen
+   before its cue. tx-gone is the one exit, and it only runs on the caret,
+   whose entrance (tx-fade) holds it invisible until later than that.   */
 @keyframes tx-fade      { from { opacity:0 } to { opacity:1 } }
-@keyframes tx-caret-off { from { opacity:1 } to { opacity:0 } }
+@keyframes tx-gone      { from { visibility:visible } to { visibility:hidden } }
 @keyframes tx-stage-in {
   0%   { opacity:0; transform:scale(1.035); filter:blur(9px) brightness(1.6); }
   38%  { opacity:1; }
@@ -483,7 +514,7 @@ html.tx-locked, html.tx-locked body { overflow:hidden; }
   to   { opacity:1; transform:none }
 }
 @keyframes tx-draw    { from { stroke-dashoffset:var(--tx-len) } to { stroke-dashoffset:0 } }
-@keyframes tx-comet   { from { stroke-dashoffset:0 } to { stroke-dashoffset:var(--tx-lenneg) } }
+@keyframes tx-run     { from { stroke-dashoffset:var(--tx-o0) } to { stroke-dashoffset:var(--tx-o1) } }
 @keyframes tx-term-in {
   from { opacity:0; transform:translateY(16px) scale(.986) }
   to   { opacity:1; transform:none }
@@ -496,19 +527,20 @@ html.tx-locked, html.tx-locked body { overflow:hidden; }
   from { transform:translateX(var(--tx-x0,0px)) }
   to   { transform:translateX(var(--tx-x1,0px)) }
 }
-@keyframes tx-trace-run {
-  from { stroke-dashoffset:100; opacity:1 }
-  86%  { opacity:1 }
-  to   { stroke-dashoffset:0;   opacity:0 }
-}
 @keyframes tx-spark-in {
   0%   { opacity:0; transform:scale(.2) }
   60%  { opacity:1; transform:scale(1.5) }
   100% { opacity:1; transform:scale(1) }
 }
 @keyframes tx-ring {
-  0%   { opacity:.95; transform:scale(.25); stroke-width:3 }
+  0%   { opacity:0;   transform:scale(.25); stroke-width:3 }
+  4%   { opacity:.95 }
   100% { opacity:0;   transform:scale(2.1); stroke-width:1 }
+}
+@keyframes tx-halo {
+  0%   { opacity:0;   transform:scale(.97) }
+  30%  { opacity:.9;  transform:scale(1.02) }
+  100% { opacity:0;   transform:scale(1.07) }
 }
 @keyframes tx-chip-pop {
   0%   { opacity:0; transform:scale(.52) }
@@ -525,14 +557,17 @@ html.tx-locked, html.tx-locked body { overflow:hidden; }
   18%  { opacity:.85 }
   100% { opacity:0;   transform:scale(1);   stroke-width:.6 }
 }
-@keyframes tx-breathe {
-  0%,100% { opacity:1 } 50% { opacity:.86 }
-}
 
 /* ========================================== static / final-state block =
    One shared block puts every animated element at its finished appearance.
    Reused by: prefers-reduced-motion, data-motion="off", skip(), and the
-   post-sequence hold. Kept last so it wins the cascade.               === */
+   post-sequence hold. Kept last so it wins the cascade.
+
+   It must not set an inherited property. It once set letter-spacing:3px
+   here, meant for the node labels; .tx-stage and .tx-log-line passed it to
+   every terminal line and log line, which widened past their clip rects
+   and were cut off mid-word on every skip and for every reduced-motion
+   visitor. The labels' 3px is their own letter-spacing attribute.     === */
 #termux-splash.tx-static .tx-stage,
 #termux-splash.tx-static .tx-head,
 #termux-splash.tx-static .tx-bg,
@@ -541,6 +576,7 @@ html.tx-locked, html.tx-locked body { overflow:hidden; }
 #termux-splash.tx-static .tx-orbit-dashed,
 #termux-splash.tx-static .tx-term,
 #termux-splash.tx-static .tx-term-bits,
+#termux-splash.tx-static .tx-line,
 #termux-splash.tx-static .tx-wire,
 #termux-splash.tx-static .tx-chip,
 #termux-splash.tx-static .tx-label,
@@ -551,19 +587,18 @@ html.tx-locked, html.tx-locked body { overflow:hidden; }
   opacity:1 !important;
   transform:none !important;
   filter:none !important;
-  letter-spacing:3px;
 }
 #termux-splash.tx-static .tx-clip-rect { transform:scaleX(1) !important; }
 #termux-splash.tx-static .tx-orbit     { stroke-dashoffset:0 !important; }
 #termux-splash.tx-static .tx-caret,
 #termux-splash.tx-static .tx-trace,
 #termux-splash.tx-static .tx-arrival,
+#termux-splash.tx-static .tx-lap,
+#termux-splash.tx-static .tx-halo,
 #termux-splash.tx-static .tx-sync,
 #termux-splash.tx-static .tx-beam,
 #termux-splash.tx-static .tx-flash { animation:none !important; opacity:0 !important; }
 #termux-splash.tx-static .tx-spark { animation:none !important; opacity:1 !important; transform:none !important; }
-#termux-splash.tx-static .tx-comet { animation:none !important; opacity:0 !important; }
-#termux-splash.tx-static .tx-node  { animation:none !important; opacity:1 !important; }
 #termux-splash.tx-static .tx-scan  { animation:none !important; }
 #termux-splash.tx-static .tx-cursor { visibility:visible; }
 
